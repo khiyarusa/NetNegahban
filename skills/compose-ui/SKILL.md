@@ -79,3 +79,5 @@ After each stage that uses this skill, append one dated line under a `## Lessons
 2026-12-24 (stage 07): Phase change morphs label+icon+gauge colour (download teal → upload amber); full result v2 keeps download/upload hero numbers, loaded-ping chip and plain-language bufferbloat grade with collapsed details.
 
 2026-12-24 (stage 08): Ping screen keeps median + jitter/loss chips and visible method label; custom target errors are plain Persian; graph highlights spikes with icon+text, never colour alone.
+
+2026-12-24 (stage 09): DNS screen shows ranked rows with recommendation reasoning, hijack chip with icon+text, and explanation/guidance collapsed until requested; system DNS is shown but never edited.

@@ -58,3 +58,5 @@ After each stage that uses this skill, append one dated line under a `## Lessons
 2026-12-24 (stage 06): Download engine egress only goes to the bundled cloudflare allowlist after explicit user start; bytes are counted and capped, TLS verified, and fixture tests use a local server so CI never touches external network.
 
 2026-12-24 (stage 08): Ping is single-target, rate-capped, duration-capped, no port scan/flood; ICMP explicitly Unsupported on Android; targets and results stay on device.
+
+2026-12-24 (stage 09): DNS guidance only deep-links to Android Private DNS settings with manual fallback and states what DNS cannot fix; catalogue labels who sees queries; no DNS/VPN changes are performed by the app.

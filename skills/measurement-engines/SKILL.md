@@ -61,3 +61,5 @@ After each stage that uses this skill, append one dated line under a `## Lessons
 2026-12-24 (stage 07): Upload over loopback can finish into kernel buffers before server reads; fixture must not claim shaped rate from bytes-written accounting. Loaded latency uses separate TCP-connect probes; label method, show raw ms, and grade only when idle+loaded samples exist (else None/نامشخص).
 
 2026-12-24 (stage 08): On Android raw ICMP is unavailable; always label TCP-connect fallback and return typed Unsupported for explicit ICMP. Automatic method selection uses one short UDP probe before committing to TCP; fixture UDP echo with deterministic drops verifies loss/jitter math.
+
+2026-12-24 (stage 09): DNS benchmark uses UDP first with labelled TCP fallback, unique/validated query set and timeout bounds; results show median, worst-case and success count, and ranking excludes failed/suspicious resolvers.

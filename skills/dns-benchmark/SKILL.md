@@ -46,3 +46,5 @@ Golden rules from `AGENTS.md` always apply: beginner brain never hangs (max 3 ma
 
 ## Update this skill
 After each stage that uses this skill, append one dated line under a `## Lessons learned` heading: what surprised you, what broke, what to do differently. Keep it factual and short; delete lessons that stop being true.
+
+2026-12-24 (stage 09): Hand-rolled DNS wire codec with strict label/pointer bounds and compression hop limit; malformed corpus never panics. Hijack heuristic flags only known sinkholes and excludes suspicious resolvers from recommendation with calm wording; never change DNS automatically.

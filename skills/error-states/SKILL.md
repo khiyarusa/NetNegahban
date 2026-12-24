@@ -55,3 +55,5 @@ After each stage that uses this skill, append one dated line under a `## Lessons
 2026-12-24 (stage 05): Missing READ_PHONE_STATE degrades the hero to transport-only/unknown RAT instead of requesting a permission or crashing; captive portal/VPN/airplane each show icon+text guidance.
 
 2026-12-24 (stage 07): Upload endpoint refusal/stall marks only upload as ناموفق with reason while keeping download result; cancel during upload keeps download partial and is labelled uncompleted.
+
+2026-12-24 (stage 09): All-skipped/UDP-blocked/TCP-fallback and suspicious-answer states are explicit plain-language states; settings intent failure shows manual path text.
