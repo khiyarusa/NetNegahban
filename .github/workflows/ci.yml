@@ -162,7 +162,7 @@ jobs:
   android:
     name: Android (lint, unit/screenshot tests, debug+release build)
     needs: changes
-    if: needs.changes.outputs.android == 'true'
+    if: needs.changes.outputs.android == 'true' && hashFiles('android/gradlew') != ''
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:

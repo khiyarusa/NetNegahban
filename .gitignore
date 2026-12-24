@@ -19,6 +19,9 @@ android/.gradle/
 android/build/
 android/**/build/
 core/**/target/
+android/app/generated/
+android/generated/
+android/app/src/main/jniLibs/
 .idea/
 *.iml
 .DS_Store
