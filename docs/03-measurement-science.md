@@ -893,3 +893,19 @@ that affects comparability bumps engine major version.
 - Fixture evidence: local UDP echo dropping every 4th probe (25% loss, +20 ms delay) measured
   sent=12, received=9, loss_bp=2500, p50≈21.5 ms, jitter≈0.5 ms; TCP-only fixture verified
   fallback method is reported as TcpConnect (3/3 replies, 0 loss).
+
+---
+
+## Stage 09 DNS wire format and benchmark
+
+- Hand-rolled wire encoder/decoder in nn-measure::dns with strict bounds (labels <=63,
+  name <=253, compression pointer bounds + hop limit 16, truncated packet errors). Property/fixture
+  malformed corpus never panics; borrowed-slice parser returns owned answers only at the edge.
+- Query set: example.com, dns.google, nic.ir; rounds 1–5 (default 3); timeout 300–5000 ms
+  (default 1200). UDP first; truncated or failed UDP falls back to TCP (2-byte length prefix)
+  and result method is labelled UDP or TCP fallback. No system DNS change ever; guidance
+  deep-links to Android Private DNS settings only.
+- Hijack heuristic is conservative: flags only known sinkhole/block-page answers (0.0.0.0,
+  loopback, 10.10.34.34/35/36) as «مشکوک»; suspicious resolvers are excluded from the
+  recommendation, never accused as certain. Catalogue labels Shecan/403 as Iran sanctions
+  resolvers whose third party sees queries; Cloudflare/Google/Quad9 labelled global.

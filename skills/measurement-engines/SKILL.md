@@ -59,3 +59,5 @@ After each stage that uses this skill, append one dated line under a `## Lessons
 2026-12-24 (stage 07): Loopback upload writes burst into kernel buffers so tick-delta median contains zero runs; measure upload steady phase as bytes/elapsed over the 20% ramp window and keep the positive-rate assertion. Bufferbloat is grade of delta between loaded and idle latency with raw ms always shown, never guessed when samples missing.
 
 2026-12-24 (stage 07): Upload over loopback can finish into kernel buffers before server reads; fixture must not claim shaped rate from bytes-written accounting. Loaded latency uses separate TCP-connect probes; label method, show raw ms, and grade only when idle+loaded samples exist (else None/نامشخص).
+
+2026-12-24 (stage 08): On Android raw ICMP is unavailable; always label TCP-connect fallback and return typed Unsupported for explicit ICMP. Automatic method selection uses one short UDP probe before committing to TCP; fixture UDP echo with deterministic drops verifies loss/jitter math.
