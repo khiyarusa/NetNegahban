@@ -508,6 +508,37 @@ object CoreFacade {
         null
     }
 
+    fun analyzeWifiChannels(networks: List<com.netnegahban.app.core.model.WifiNetworkData>): com.netnegahban.app.core.model.WifiAnalysisData? = try {
+        val out = uniffi.netnegahban_core.analyzeWifiChannels(
+            networks.map { n ->
+                uniffi.netnegahban_core.WifiNetworkFfi(
+                    id = n.id,
+                    channel = n.channel.coerceIn(1, 196).toUByte(),
+                    frequencyMhz = n.frequencyMhz.coerceIn(0, 65_535).toUShort(),
+                    signalDbm = n.signalDbm.coerceIn(-120, 0),
+                    widthMhz = n.widthMhz.coerceIn(1, 320).toUShort(),
+                    isOwn = n.own,
+                )
+            },
+        )
+        com.netnegahban.app.core.model.WifiAnalysisData(
+            scores = out.scores.map {
+                com.netnegahban.app.core.model.ChannelScoreData(
+                    channel = it.channel.toInt(),
+                    band = it.band,
+                    congestion = it.congestion,
+                    ownNetwork = it.ownNetwork,
+                )
+            },
+            recommendedChannel = out.recommendedChannel.toInt(),
+            recommendedBand = out.recommendedBand,
+            confidence = out.confidence,
+            reason = out.reason,
+        )
+    } catch (_: Throwable) {
+        null
+    }
+
     fun jalaliForMillis(ms: Long): Triple<Int, Int, Int>? = try {
         val cal = java.util.Calendar.getInstance().apply { timeInMillis = ms }
         val j = uniffi.netnegahban_core.gregorianToJalaliDate(

@@ -166,7 +166,7 @@ impl CoreError {
 /// FFI schema version. Bump additive = minor in `ffi_schema_version_minor`; this value
 /// is the major contract used by Kotlin at startup.
 pub const FFI_SCHEMA_VERSION: u32 = 1;
-pub const FFI_SCHEMA_MINOR: u32 = 9;
+pub const FFI_SCHEMA_MINOR: u32 = 10;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
 pub enum LogLevel {
@@ -1437,6 +1437,72 @@ pub fn series_trend_percent(previous: f64, current: f64) -> Option<f64> {
     nn_stats::series::trend_percent(previous, current)
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct WifiNetworkFfi {
+    pub id: String,
+    pub channel: u8,
+    pub frequency_mhz: u16,
+    pub signal_dbm: i32,
+    pub width_mhz: u16,
+    pub is_own: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct ChannelScoreFfi {
+    pub channel: u8,
+    pub band: String,
+    pub congestion: f64,
+    pub own_network: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct WifiAnalysisFfi {
+    pub scores: Vec<ChannelScoreFfi>,
+    pub recommended_channel: u8,
+    pub recommended_band: String,
+    pub confidence: f64,
+    pub reason: String,
+}
+
+#[uniffi::export]
+pub fn analyze_wifi_channels(networks: Vec<WifiNetworkFfi>) -> Result<WifiAnalysisFfi, CoreError> {
+    catch_ffi(|| {
+        nn_core::error::validate::bounded_len("networks", &networks, 500)
+            .map_err(CoreError::from)?;
+        let inputs: Vec<nn_core::wifi::WifiNetwork> = networks
+            .into_iter()
+            .filter(|n| {
+                n.channel >= 1 && n.channel <= 196 && n.signal_dbm >= -120 && n.signal_dbm <= 0
+            })
+            .map(|n| nn_core::wifi::WifiNetwork {
+                id: n.id,
+                channel: n.channel,
+                frequency_mhz: n.frequency_mhz,
+                signal_dbm: n.signal_dbm,
+                width_mhz: n.width_mhz,
+                is_own: n.is_own,
+            })
+            .collect();
+        let out = nn_core::wifi::analyze_channels(&inputs);
+        Ok(WifiAnalysisFfi {
+            scores: out
+                .scores
+                .into_iter()
+                .map(|s| ChannelScoreFfi {
+                    channel: s.channel,
+                    band: s.band.to_owned(),
+                    congestion: s.congestion,
+                    own_network: s.own_network,
+                })
+                .collect(),
+            recommended_channel: out.recommended_channel,
+            recommended_band: out.recommended_band.to_owned(),
+            confidence: out.confidence,
+            reason: out.reason.to_owned(),
+        })
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1522,9 +1588,34 @@ mod tests {
     }
 
     #[test]
+    fn wifi_ffi_analysis_scores_and_recommends() {
+        let out = analyze_wifi_channels(vec![
+            WifiNetworkFfi {
+                id: "own".into(),
+                channel: 6,
+                frequency_mhz: 2437,
+                signal_dbm: -55,
+                width_mhz: 20,
+                is_own: true,
+            },
+            WifiNetworkFfi {
+                id: "b".into(),
+                channel: 6,
+                frequency_mhz: 2437,
+                signal_dbm: -50,
+                width_mhz: 20,
+                is_own: false,
+            },
+        ])
+        .unwrap();
+        assert_eq!(out.recommended_band, "2.4ghz");
+        assert!(out.scores.iter().any(|s| s.own_network && s.channel == 6));
+    }
+
+    #[test]
     fn version_is_stable() {
         assert_eq!(ffi_schema_version(), 1);
-        assert_eq!(ffi_version_string(), "1.9");
+        assert_eq!(ffi_version_string(), "1.10");
         assert!(!core_version().is_empty());
     }
 
