@@ -9,6 +9,7 @@ import com.netnegahban.app.tile.GuardianTileService
 import com.netnegahban.app.widget.WidgetDataProvider
 import com.netnegahban.app.widget.WidgetUpdateBus
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.io.File
 
