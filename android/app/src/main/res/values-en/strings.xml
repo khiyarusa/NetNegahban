@@ -414,5 +414,5 @@
     <string name="wifi_walk_start">Start measuring</string>
     <string name="wifi_router_guide">Router guide</string>
     <string name="wifi_router_guide_body">Place the router high in an open spot. 2.4 GHz reaches farther and 5 GHz is faster. Change the channel in router settings; the app never logs in to the router.</string>
-    <string name="wifi_privacy_note">Other people's network names are shown only on this phone and never stored.</string>
+    <string name="wifi_privacy_note">Other people’s network names are shown only on this phone and never stored.</string>
 </resources>
