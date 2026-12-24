@@ -80,6 +80,7 @@ data class HomeActions(
     val onSignal: () -> Unit = {},
     val onDns: () -> Unit = {},
     val onSettings: () -> Unit = {},
+    val onPing: () -> Unit = {},
 )
 
 @Composable
@@ -200,6 +201,7 @@ fun HomeScreen(
                     horizontalArrangement = Arrangement.spacedBy(NnSpacing.sm),
                 ) {
                     QuietChip(Icons.Default.DateRange, stringResource(R.string.home_history), actions.onHistory)
+                    QuietChip(Icons.Default.PlayArrow, stringResource(R.string.home_ping), actions.onPing)
                     QuietChip(Icons.Default.Info, stringResource(R.string.home_wifi), actions.onWifi)
                     QuietChip(Icons.Default.Star, stringResource(R.string.home_signal), actions.onSignal)
                     QuietChip(Icons.Default.Search, stringResource(R.string.home_dns), actions.onDns)

@@ -189,6 +189,79 @@ object CoreFacade {
         }
     }
 
+    suspend fun runPingSession(
+        config: com.netnegahban.app.core.model.PingSessionConfig,
+        onProgress: (com.netnegahban.app.core.model.PingProgressData) -> Unit,
+        handle: CancelHandle,
+    ): com.netnegahban.app.core.model.PingRunOutcome =
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            val sink = object : uniffi.netnegahban_core.PingProgressSink {
+                override fun onPing(progress: uniffi.netnegahban_core.PingProgressFfi) {
+                    runCatching {
+                        onProgress(
+                            com.netnegahban.app.core.model.PingProgressData(
+                                seq = progress.seq.toInt(),
+                                total = progress.total.toInt(),
+                                rttUs = progress.rttUs?.toLong(),
+                                method = mapPingMethod(progress.method),
+                                received = progress.received.toInt(),
+                                sent = progress.sent.toInt(),
+                            ),
+                        )
+                    }
+                }
+            }
+            val ffiConfig = uniffi.netnegahban_core.PingConfigFfi(
+                targetLabel = config.targetLabel,
+                host = config.host,
+                port = config.port.coerceIn(1, 65_535).toUShort(),
+                count = config.count.coerceIn(1, 120).toUInt(),
+                intervalMs = config.intervalMs.coerceIn(200, 5_000).toULong(),
+                timeoutMs = config.timeoutMs.coerceIn(200, 5_000).toULong(),
+                preferUdp = config.preferUdp,
+            )
+            try {
+                val r = uniffi.netnegahban_core.runPingSession(ffiConfig, sink, handle.token)
+                com.netnegahban.app.core.model.PingRunOutcome.Completed(
+                    com.netnegahban.app.core.model.PingResultData(
+                        targetLabel = r.targetLabel,
+                        host = r.host,
+                        method = mapPingMethod(r.method),
+                        sent = r.sent.toInt(),
+                        received = r.received.toInt(),
+                        lossBp = r.lossBp.toInt(),
+                        minUs = r.minUs?.toLong(),
+                        p50Us = r.p50Us?.toLong(),
+                        p95Us = r.p95Us?.toLong(),
+                        maxUs = r.maxUs?.toLong(),
+                        jitterUs = r.jitterUs,
+                        samples = r.samples.map {
+                            com.netnegahban.app.core.model.PingSampleData(
+                                seq = it.seq.toInt(),
+                                rttUs = it.rttUs?.toLong(),
+                            )
+                        },
+                    ),
+                )
+            } catch (e: CoreException) {
+                if (e is CoreException.Cancelled) {
+                    com.netnegahban.app.core.model.PingRunOutcome.Cancelled
+                } else {
+                    val mapped = mapError(e)
+                    com.netnegahban.app.core.model.PingRunOutcome.Failed(mapped.code, mapped.i18nKey)
+                }
+            } catch (_: Throwable) {
+                com.netnegahban.app.core.model.PingRunOutcome.Failed(1099, "error.native_load")
+            }
+        }
+
+    private fun mapPingMethod(m: uniffi.netnegahban_core.ProbeMethodFfi): com.netnegahban.app.core.model.PingMethod =
+        when (m) {
+            uniffi.netnegahban_core.ProbeMethodFfi.ICMP -> com.netnegahban.app.core.model.PingMethod.ICMP
+            uniffi.netnegahban_core.ProbeMethodFfi.UDP_ECHO -> com.netnegahban.app.core.model.PingMethod.UDP_ECHO
+            uniffi.netnegahban_core.ProbeMethodFfi.TCP_CONNECT -> com.netnegahban.app.core.model.PingMethod.TCP_CONNECT
+        }
+
     fun mapError(e: CoreException): CoreResult.Err = when (e) {
         is CoreException.Cancelled -> CoreResult.Err(1000, "error.cancelled")
         is CoreException.InvalidInput -> CoreResult.Err(1001, "error.invalid_input")

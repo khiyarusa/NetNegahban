@@ -71,6 +71,7 @@ import com.netnegahban.app.core.model.SpeedPhaseOption
 import com.netnegahban.app.core.model.SpeedProgress
 import com.netnegahban.app.core.model.SpeedResult
 import com.netnegahban.app.core.model.Transport
+import com.netnegahban.app.ui.components.LiveGraph
 import com.netnegahban.app.ui.components.NnCard
 import com.netnegahban.app.ui.components.NnPrimaryButton
 import com.netnegahban.app.ui.components.NnSecondaryButton
@@ -469,45 +470,6 @@ private fun InfoPill(text: String) {
             .padding(horizontal = NnSpacing.md, vertical = NnSpacing.xs),
     ) {
         Text(text = text, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
-@Composable
-fun LiveGraph(history: List<Float>, modifier: Modifier = Modifier) {
-    val lineColor = MaterialTheme.colorScheme.primary
-    val fillColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-    val path = remember { Path() }
-    val fill = remember { Path() }
-    Canvas(modifier = modifier) {
-        if (history.size < 2) {
-            drawLine(
-                color = lineColor.copy(alpha = 0.25f),
-                start = Offset(0f, size.height / 2),
-                end = Offset(size.width, size.height / 2),
-                strokeWidth = 2.dp.toPx(),
-            )
-            return@Canvas
-        }
-        val max = history.maxOrNull()?.coerceAtLeast(0.01f) ?: 1f
-        val stepX = size.width / (history.size - 1)
-        path.reset()
-        fill.reset()
-        history.forEachIndexed { index, value ->
-            val x = index * stepX
-            val y = size.height - (value / max).coerceIn(0f, 1f) * (size.height - 6.dp.toPx()) - 3.dp.toPx()
-            if (index == 0) {
-                path.moveTo(x, y)
-                fill.moveTo(x, size.height)
-                fill.lineTo(x, y)
-            } else {
-                path.lineTo(x, y)
-                fill.lineTo(x, y)
-            }
-        }
-        fill.lineTo(size.width, size.height)
-        fill.close()
-        drawPath(fill, fillColor)
-        drawPath(path, lineColor, style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round))
     }
 }
 

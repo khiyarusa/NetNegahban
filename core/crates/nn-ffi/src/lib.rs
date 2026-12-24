@@ -165,7 +165,7 @@ impl CoreError {
 /// FFI schema version. Bump additive = minor in `ffi_schema_version_minor`; this value
 /// is the major contract used by Kotlin at startup.
 pub const FFI_SCHEMA_VERSION: u32 = 1;
-pub const FFI_SCHEMA_MINOR: u32 = 3;
+pub const FFI_SCHEMA_MINOR: u32 = 4;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
 pub enum LogLevel {
@@ -861,6 +861,131 @@ pub fn run_full_speed_test(
     })
 }
 
+// ---------------------------------------------------------------------------
+// Ping / jitter / loss session (stage 08).
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum ProbeMethodFfi {
+    Icmp,
+    UdpEcho,
+    TcpConnect,
+}
+
+impl From<nn_measure::ping::ProbeMethod> for ProbeMethodFfi {
+    fn from(m: nn_measure::ping::ProbeMethod) -> Self {
+        match m {
+            nn_measure::ping::ProbeMethod::Icmp => Self::Icmp,
+            nn_measure::ping::ProbeMethod::UdpEcho => Self::UdpEcho,
+            nn_measure::ping::ProbeMethod::TcpConnect => Self::TcpConnect,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct PingConfigFfi {
+    pub target_label: String,
+    pub host: String,
+    pub port: u16,
+    pub count: u32,
+    pub interval_ms: u64,
+    pub timeout_ms: u64,
+    pub prefer_udp: Option<bool>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct PingSampleFfi {
+    pub seq: u32,
+    pub rtt_us: Option<u64>,
+}
+
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct PingResultFfi {
+    pub target_label: String,
+    pub host: String,
+    pub method: ProbeMethodFfi,
+    pub sent: u32,
+    pub received: u32,
+    pub loss_bp: u16,
+    pub min_us: Option<u64>,
+    pub p50_us: Option<u64>,
+    pub p95_us: Option<u64>,
+    pub max_us: Option<u64>,
+    pub jitter_us: Option<f64>,
+    pub samples: Vec<PingSampleFfi>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Record)]
+pub struct PingProgressFfi {
+    pub seq: u32,
+    pub total: u32,
+    pub rtt_us: Option<u64>,
+    pub method: ProbeMethodFfi,
+    pub received: u32,
+    pub sent: u32,
+}
+
+#[uniffi::export(callback_interface)]
+pub trait PingProgressSink: Send + Sync {
+    fn on_ping(&self, progress: PingProgressFfi);
+}
+
+#[uniffi::export]
+pub fn run_ping_session(
+    config: PingConfigFfi,
+    progress: Box<dyn PingProgressSink>,
+    cancel: Arc<CancelToken>,
+) -> Result<PingResultFfi, CoreError> {
+    catch_ffi(|| {
+        nn_core::error::validate::host("host", &config.host).map_err(CoreError::from)?;
+        nn_core::error::validate::label("target_label", &config.target_label)
+            .map_err(CoreError::from)?;
+        let engine_cfg = nn_measure::ping::PingConfig {
+            target_label: config.target_label,
+            host: config.host,
+            port: config.port,
+            count: config.count,
+            interval_ms: config.interval_ms,
+            timeout_ms: config.timeout_ms,
+            prefer_udp: config.prefer_udp,
+        };
+        engine_cfg.validate().map_err(CoreError::from)?;
+        let sink = |p: nn_measure::ping::PingProgress| {
+            progress.on_ping(PingProgressFfi {
+                seq: p.seq,
+                total: p.total,
+                rtt_us: p.rtt_us,
+                method: p.method.into(),
+                received: p.received,
+                sent: p.sent,
+            });
+        };
+        let result = nn_measure::ping::run_ping(&engine_cfg, sink, Arc::clone(&cancel.flag))
+            .map_err(CoreError::from)?;
+        Ok(PingResultFfi {
+            target_label: result.target_label,
+            host: result.host,
+            method: result.method.into(),
+            sent: result.sent,
+            received: result.received,
+            loss_bp: result.loss_bp,
+            min_us: result.min_us,
+            p50_us: result.p50_us,
+            p95_us: result.p95_us,
+            max_us: result.max_us,
+            jitter_us: result.jitter_us,
+            samples: result
+                .samples
+                .into_iter()
+                .map(|s| PingSampleFfi {
+                    seq: s.seq,
+                    rtt_us: s.rtt_us,
+                })
+                .collect(),
+        })
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -905,7 +1030,7 @@ mod tests {
     #[test]
     fn version_is_stable() {
         assert_eq!(ffi_schema_version(), 1);
-        assert_eq!(ffi_version_string(), "1.3");
+        assert_eq!(ffi_version_string(), "1.4");
         assert!(!core_version().is_empty());
     }
 
@@ -1006,6 +1131,37 @@ mod tests {
             Arc::new(CancelToken::new()),
         )
         .unwrap_err();
+        assert_eq!(err2.numeric_code(), 1001);
+    }
+
+    #[test]
+    fn ping_session_validates_host_and_rate_caps() {
+        struct NullPing;
+        impl PingProgressSink for NullPing {
+            fn on_ping(&self, _progress: PingProgressFfi) {}
+        }
+        let token = Arc::new(CancelToken::new());
+        let base = PingConfigFfi {
+            target_label: "dns".to_owned(),
+            host: "1.1.1.1".to_owned(),
+            port: 53,
+            count: 3,
+            interval_ms: 200,
+            timeout_ms: 500,
+            prefer_udp: Some(true),
+        };
+        let bad_host = PingConfigFfi {
+            host: "bad host".to_owned(),
+            ..base.clone()
+        };
+        let err = run_ping_session(bad_host, Box::new(NullPing), Arc::clone(&token)).unwrap_err();
+        assert_eq!(err.numeric_code(), 1001);
+        let bad_rate = PingConfigFfi {
+            interval_ms: 20,
+            ..base
+        };
+        let err2 = run_ping_session(bad_rate, Box::new(NullPing), Arc::new(CancelToken::new()))
+            .unwrap_err();
         assert_eq!(err2.numeric_code(), 1001);
     }
 

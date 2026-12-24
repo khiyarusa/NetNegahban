@@ -44,6 +44,7 @@ import com.netnegahban.app.ui.home.HomeActions
 import com.netnegahban.app.ui.home.HomeScreen
 import com.netnegahban.app.ui.i18n.LocalAppSettings
 import com.netnegahban.app.ui.onboarding.OnboardingScreen
+import com.netnegahban.app.ui.ping.PingRoute
 import com.netnegahban.app.ui.screens.PlaceholderScreen
 import com.netnegahban.app.ui.settings.SettingsScreen
 import com.netnegahban.app.ui.speed.SpeedRoute
@@ -62,6 +63,7 @@ object Routes {
     const val WIFI = "wifi"
     const val SIGNAL = "signal"
     const val DNS = "dns"
+    const val PING = "ping"
     const val SETTINGS = "settings"
 }
 
@@ -183,6 +185,7 @@ fun NetNegahbanApp(
                         onSignal = { navController.navigate(Routes.SIGNAL) },
                         onDns = { navController.navigate(Routes.DNS) },
                         onSettings = { navController.navigate(Routes.SETTINGS) },
+                        onPing = { navController.navigate(Routes.PING) },
                     ),
                     showCoachMarks = showCoachMarks,
                     onDismissCoachMarks = onDismissCoachMarks,
@@ -226,6 +229,9 @@ fun NetNegahbanApp(
                     title = stringResource(R.string.home_dns),
                     onBack = { navController.popBackStack() },
                 )
+            }
+            composable(Routes.PING) {
+                PingRoute(onBack = { navController.popBackStack() })
             }
             composable(Routes.SETTINGS) {
                 SettingsScreen(

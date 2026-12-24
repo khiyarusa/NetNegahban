@@ -870,3 +870,26 @@ that affects comparability bumps engine major version.
   18 samples, exact 5,000,000-byte cap); upload fixture verifies protocol completion and cap
   accounting (loopback kernel buffers make shaped upload rate infeasible in local fixture);
   grade boundaries unit-tested at every band edge and invalid inputs rejected.
+
+---
+
+## Stage 08 ping, jitter and loss (honest method labels)
+
+- Methods: UDP probe (DNS-wire query to port 53 or echo payload for fixtures) preferred; if
+  no reply, TCP-connect handshake fallback is used and labelled «روش: TCP — چون ICMP روی این
+  شبکه بسته است»; ICMP is never claimed on Android because raw sockets are not permitted
+  (explicit request returns typed `Unsupported{feature:"icmp_not_permitted_on_android"}`).
+- Targets: home gateway (detected via default route when available, TCP port 80), global DNS
+  1.1.1.1 / 8.8.8.8 (UDP/TCP port 53), custom single host/address (TCP port 443). Custom input
+  rejects schemes, spaces, paths, commas/multiple targets; private IP allowed only as single
+  target with the same rate caps.
+- Rate limits: interval 200–5000 ms (default 500 ms), count 1–120 (default 10), per-probe
+  timeout 200–5000 ms (default 1000 ms); no port scan/flood features exist.
+- Statistics: sent/received/loss basis points; min, P50, P95, max (linear interpolation over
+  sorted real samples); jitter = mean absolute successive-difference of RTTs (docs/03 );
+  sample count always shown.
+- Cancellation: checked between probes and inside 50 ms sleeps; cancel returns promptly and
+  never blocks UI. Timeouts are typed `Timeout{phase:Ping}`.
+- Fixture evidence: local UDP echo dropping every 4th probe (25% loss, +20 ms delay) measured
+  sent=12, received=9, loss_bp=2500, p50≈21.5 ms, jitter≈0.5 ms; TCP-only fixture verified
+  fallback method is reported as TcpConnect (3/3 replies, 0 loss).
