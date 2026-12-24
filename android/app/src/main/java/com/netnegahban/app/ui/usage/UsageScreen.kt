@@ -34,6 +34,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.netnegahban.app.R
+import com.netnegahban.app.core.data.UsageDayRecord
+import com.netnegahban.app.core.data.UsageHistoryStore
 import com.netnegahban.app.core.ffi.CoreFacade
 import com.netnegahban.app.core.model.RankedAppData
 import com.netnegahban.app.core.model.UsageSummaryData
