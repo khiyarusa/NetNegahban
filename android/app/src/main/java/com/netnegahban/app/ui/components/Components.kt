@@ -260,15 +260,11 @@ fun NnChip(
         MaterialTheme.colorScheme.onSurfaceVariant
     }
     val shape = RoundedCornerShape(NnRadius.pill)
-    val base = modifier
-        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
-        .clip(shape)
-        .background(container)
-        .padding(horizontal = NnSpacing.lg, vertical = NnSpacing.sm)
     val interaction = remember { MutableInteractionSource() }
-    val clickableModifier = if (onClick != null) {
+    val interactive = if (onClick != null) {
         Modifier
             .pressScale(interaction)
+            .clip(shape)
             .clickable(
                 interactionSource = interaction,
                 indication = LocalIndication.current,
@@ -276,9 +272,14 @@ fun NnChip(
                 onClick = onClick,
             )
     } else {
-        Modifier
+        Modifier.clip(shape)
     }
-    Box(modifier = base.then(clickableModifier), contentAlignment = Alignment.Center) {
+    val base = modifier
+        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+        .then(interactive)
+        .background(container)
+        .padding(horizontal = NnSpacing.lg, vertical = NnSpacing.sm)
+    Box(modifier = base, contentAlignment = Alignment.Center) {
         Text(text, style = MaterialTheme.typography.labelMedium, color = content, maxLines = 1)
     }
 }
