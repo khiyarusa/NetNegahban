@@ -1,0 +1,44 @@
+# PROGRESS
+
+| Stage | Status | Commit | CI | Evidence |
+|---|---|---|---|---|
+| 00 Repo, CI, docs skeleton, quality gates | pending | | | |
+| 01 Rust core workspace, FFI boundary, error model | pending | | | |
+| 02 Kotlin Compose shell, design system tokens | pending | | | |
+| 03 Persian-first i18n, RTL, fa/en/ru, numerals | pending | | | |
+| 04 Onboarding, permissions education, beginner path | pending | | | |
+| 05 Live connection state engine (operator, RAT, signal) | pending | | | |
+| 06 Speed test engine: download, multi-connection | pending | | | |
+| 07 Speed test: upload, latency under load, bufferbloat | pending | | | |
+| 08 Ping, jitter, packet loss probes (ICMP/UDP/TCP fallback) | pending | | | |
+| 09 DNS benchmark and resolver comparison | pending | | | |
+| 10 Per-app data usage (NetworkStatsManager) | pending | | | |
+| 11 Data plan model: Iran operators presets | pending | | | |
+| 12 Plan warnings, thresholds, notifications | pending | | | |
+| 13 Usage history, charts, daily/weekly/monthly | pending | | | |
+| 14 Wi-Fi analysis: channels, signal, neighbours | pending | | | |
+| 15 Mobile signal deep dive: bands, RSRP/RSRQ/SINR | pending | | | |
+| 16 Outage and quality log, timeline | pending | | | |
+| 17 Smart diagnosis: why is internet slow? | pending | | | |
+| 18 Recommendations engine: DNS, band, APN guidance | pending | | | |
+| 19 Gaming mode: ping stability score | pending | | | |
+| 20 Call/streaming readiness scores | pending | | | |
+| 21 Background monitor service, battery-safe | pending | | | |
+| 22 Widgets and quick settings tile | pending | | | |
+| 23 Export/import, reports, share cards | pending | | | |
+| 24 Privacy: offline-first, no tracking, data wipe | pending | | | |
+| 25 Accessibility, reduced motion, large text | pending | | | |
+| 26 Animation system: every button micro-interactions | pending | | | |
+| 27 Spacious UI polish, empty states, skeletons | pending | | | |
+| 28 Performance budgets, weak-phone mode | pending | | | |
+| 29 Security hardening, input validation | pending | | | |
+| 30 Testing: unit, property, UI, screenshot CI | pending | | | |
+| 31 Release pipeline: APK/AAB, checksums, signing notes | pending | | | |
+| 32 Beta hardening, crash-free, ANR watch | pending | | | |
+| 33 Docs, help, FAQ Persian | pending | | | |
+| 34 Final QA, store listing assets | pending | | | |
+| 35 Release 1.0.0 verification pack | pending | | | |
+| 36 Post-release v2 backlog freeze | pending | | | |
+| 37 Accessibility audit final | pending | | | |
+| 38 Performance audit final | pending | | | |
+| 39 Ship verification and handover | pending | | | |

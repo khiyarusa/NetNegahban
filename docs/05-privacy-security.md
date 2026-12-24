@@ -1,0 +1,2 @@
+# Privacy and security
+Offline-first; no tracking/analytics/ads; no account. Permissions minimal and explained before asking (usage access, location for Wi-Fi scan on old Android, notifications). All history local; one-tap wipe; export user-initiated only. No raw identifiers in logs. Dependency audit in CI; reproducible-ish builds; checksums in releases. Signing secrets are owner-only items, documented, never blocking unsigned release.

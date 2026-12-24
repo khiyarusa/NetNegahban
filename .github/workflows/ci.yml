@@ -1,0 +1,13 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify docs completeness
+        run: |
+          test -f AGENTS.md && test -f PROGRESS.md && test -f prompts/master-prompt.md
+          ls docs/stages/stage-*.md | wc -l
+          grep -q "Amin" README.md
+          echo docs-ok
