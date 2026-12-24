@@ -30,12 +30,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -46,7 +41,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -58,28 +52,12 @@ import com.netnegahban.app.core.model.ConnectionSnapshot
 import com.netnegahban.app.core.model.Rat
 import com.netnegahban.app.core.model.SignalQuality
 import com.netnegahban.app.core.model.Transport
-import com.netnegahban.app.core.platform.ConnectionMonitor
 import com.netnegahban.app.ui.components.pressScale
 import com.netnegahban.app.ui.theme.LocalMotionEnabled
 import com.netnegahban.app.ui.theme.NnMotion
 import com.netnegahban.app.ui.theme.NnRadius
 import com.netnegahban.app.ui.theme.NnSpacing
 import com.netnegahban.app.ui.theme.OfflineGrey
-
-/** Tests/previews override live connection state without radio/platform APIs. */
-val LocalConnectionOverride = staticCompositionLocalOf<ConnectionSnapshot?> { null }
-
-@Composable
-fun rememberConnectionSnapshot(): ConnectionSnapshot {
-    val context = LocalContext.current
-    var snapshot by remember { mutableStateOf(ConnectionSnapshot()) }
-    DisposableEffect(context) {
-        val monitor = ConnectionMonitor(context.applicationContext)
-        monitor.start { snapshot = it }
-        onDispose { monitor.stop() }
-    }
-    return snapshot
-}
 
 private fun qualityTextRes(q: SignalQuality): Int = when (q) {
     SignalQuality.EXCELLENT -> R.string.connection_quality_excellent

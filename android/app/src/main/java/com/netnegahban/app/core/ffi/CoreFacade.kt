@@ -13,6 +13,19 @@ sealed interface CoreResult<out T> {
     data class Err(val code: Int, val i18nKey: String) : CoreResult<Nothing>
 }
 
+/** Handle over the Rust cancellation token; UI never touches generated UniFFI types. */
+class CancelHandle internal constructor(internal val token: uniffi.netnegahban_core.CancelToken) {
+    fun cancel() {
+        runCatching { CoreFacade.cancelToken(token) }
+    }
+}
+
+sealed interface SpeedRunOutcome {
+    data class Completed(val result: com.netnegahban.app.core.model.SpeedResult) : SpeedRunOutcome
+    data class Cancelled(val partialBps: Long?) : SpeedRunOutcome
+    data class Failed(val code: Int, val i18nKey: String) : SpeedRunOutcome
+}
+
 object CoreFacade {
     const val EXPECTED_SCHEMA_VERSION: Int = 1
 
@@ -46,6 +59,108 @@ object CoreFacade {
         mapError(e)
     } catch (_: Throwable) {
         CoreResult.Err(1099, "error.native_load")
+    }
+
+    fun createCancelHandle(): CancelHandle = CancelHandle(uniffi.netnegahban_core.CancelToken())
+
+    internal fun cancelToken(token: uniffi.netnegahban_core.CancelToken) {
+        uniffi.netnegahban_core.cancel(token)
+    }
+
+    fun listServers(): List<com.netnegahban.app.core.model.SpeedServer> = runCatching {
+        uniffi.netnegahban_core.listServers().map {
+            com.netnegahban.app.core.model.SpeedServer(
+                id = it.id,
+                nameKey = it.nameKey,
+                city = it.city,
+                host = it.host,
+                protocol = it.protocol,
+                tls = it.tls,
+            )
+        }
+    }.getOrDefault(emptyList())
+
+    suspend fun runSpeedTest(
+        config: com.netnegahban.app.core.model.SpeedRunConfig,
+        onProgress: (com.netnegahban.app.core.model.SpeedProgress) -> Unit,
+        handle: CancelHandle,
+    ): SpeedRunOutcome = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        val partial = java.util.concurrent.atomic.AtomicReference<Long?>(null)
+        val mappedConfig = uniffi.netnegahban_core.SpeedTestConfig(
+            serverId = config.serverId,
+            mode = when (config.mode) {
+                com.netnegahban.app.core.model.SpeedModeOption.LOW ->
+                    uniffi.netnegahban_core.SpeedModeFfi.LOW_DATA
+                com.netnegahban.app.core.model.SpeedModeOption.NORMAL ->
+                    uniffi.netnegahban_core.SpeedModeFfi.NORMAL
+                com.netnegahban.app.core.model.SpeedModeOption.FULL ->
+                    uniffi.netnegahban_core.SpeedModeFfi.FULL
+            },
+            maxConnections = config.maxConnections.coerceIn(1, 8).toUInt(),
+            phaseTimeoutMs = config.phaseTimeoutMs.coerceIn(5_000, 60_000).toULong(),
+            meteredConfirmed = config.meteredConfirmed,
+        )
+        val sink = object : uniffi.netnegahban_core.ProgressSink {
+            override fun onProgress(snapshot: uniffi.netnegahban_core.ProgressSnapshot) {
+                val partialValue = snapshot.partialBps?.toLong()
+                if (partialValue != null) partial.set(partialValue)
+                runCatching {
+                    onProgress(
+                        com.netnegahban.app.core.model.SpeedProgress(
+                            phase = when (snapshot.phase) {
+                                uniffi.netnegahban_core.Phase.SELECTING_SERVER ->
+                                    com.netnegahban.app.core.model.SpeedPhaseOption.SELECTING_SERVER
+                                uniffi.netnegahban_core.Phase.PING ->
+                                    com.netnegahban.app.core.model.SpeedPhaseOption.PING
+                                uniffi.netnegahban_core.Phase.DOWNLOAD ->
+                                    com.netnegahban.app.core.model.SpeedPhaseOption.DOWNLOAD
+                                uniffi.netnegahban_core.Phase.UPLOAD ->
+                                    com.netnegahban.app.core.model.SpeedPhaseOption.UPLOAD
+                                uniffi.netnegahban_core.Phase.FINISHING ->
+                                    com.netnegahban.app.core.model.SpeedPhaseOption.FINISHING
+                            },
+                            elapsedMs = snapshot.elapsedMs.toLong(),
+                            instantBps = snapshot.instantBps.toLong(),
+                            bytesSoFar = snapshot.bytesSoFar.toLong(),
+                            connectionsActive = snapshot.connectionsActive.toInt(),
+                            dataCapBytes = snapshot.dataCapBytes.toLong(),
+                            partialBps = partialValue,
+                        ),
+                    )
+                }
+            }
+        }
+        try {
+            val result = uniffi.netnegahban_core.runSpeedTest(mappedConfig, sink, handle.token)
+            SpeedRunOutcome.Completed(
+                com.netnegahban.app.core.model.SpeedResult(
+                    serverId = result.serverId,
+                    serverCity = result.serverCity,
+                    downloadBps = result.downloadBps.toLong(),
+                    samples = result.samples.toInt(),
+                    bytesUsed = result.bytesUsed.toLong(),
+                    durationMs = result.durationMs.toLong(),
+                    confidence = when (result.confidence) {
+                        uniffi.netnegahban_core.ConfidenceFfi.HIGH ->
+                            com.netnegahban.app.core.model.ResultConfidence.HIGH
+                        uniffi.netnegahban_core.ConfidenceFfi.MEDIUM ->
+                            com.netnegahban.app.core.model.ResultConfidence.MEDIUM
+                        uniffi.netnegahban_core.ConfidenceFfi.LOW ->
+                            com.netnegahban.app.core.model.ResultConfidence.LOW
+                    },
+                    connectionsPeak = result.connectionsPeak.toInt(),
+                ),
+            )
+        } catch (e: CoreException) {
+            if (e is CoreException.Cancelled) {
+                SpeedRunOutcome.Cancelled(partial.get())
+            } else {
+                val mapped = mapError(e)
+                SpeedRunOutcome.Failed(mapped.code, mapped.i18nKey)
+            }
+        } catch (_: Throwable) {
+            SpeedRunOutcome.Failed(1099, "error.native_load")
+        }
     }
 
     fun mapError(e: CoreException): CoreResult.Err = when (e) {

@@ -813,3 +813,30 @@ run_throughput(cfg, transport, clock, cancel) -> Result<ThroughputResult>
 All thresholds/constants live in one `MeasurementConfig`
 struct versioned with `engineVersion`; changing a constant
 that affects comparability bumps engine major version.
+
+---
+
+## Stage 06 throughput implementation (download)
+
+- Transport: HTTP/1.1 over tokio + rustls (webpki roots); TLS certificates are verified and
+  never bypassed. Only the bundled server allowlist (`cloudflare` public speed endpoint) is
+  accepted by the FFI config; fixture endpoints are test-only.
+- Connections: start `min(max_connections, 4)` parallel streams; if `max_connections >= 8`
+  and the first 1.5 s has not consumed the data cap, four additional streams are added once
+  (bounded by config 1..8). Weak-phone/data-saver callers pass `max_connections = 4`.
+- Buffers: one preallocated 64 KiB buffer per connection; reads reuse it. Total bytes are
+  reserved atomically from the configured cap before each read, so measured bytes never
+  exceed Low 5 MB / Normal 25 MB / Full 100 MB and allocations stay out of the read loop.
+- Sampling: a 100 ms tick computes instantaneous bits/s from cumulative bytes into a
+  preallocated sample vec (10 Hz ≤ 15 Hz progress coalescing ceiling). Progress callbacks
+  carry only complete snapshots (elapsed, instant bps, bytes, active connections, cap).
+- Ramp/steady statistics: the first 20% of samples are excluded from the steady window
+  (`nn-stats::summarize_throughput`); reported download speed is the steady-window median
+  with sample count and confidence (High ≥8 samples and CV ≤0.25; Medium CV ≤0.5; else Low).
+- Cancellation: checked every 100 ms and at every read/connect with a 50 ms poll; socket
+  tasks are aborted and dropped, returning `Cancelled`; a last progress snapshot carries
+  `partial_bps` when a steady window exists. Partial results are never saved as final.
+- Timeouts: connect/TLS 5 s, phase deadline from config (5–60 s). No operation hangs.
+- Fixture accuracy: shaped local TCP server at 4 × (16 KiB / 25 ms ≈ 0.655 MB/s per stream ≈ 5.24 Mbps)
+  measured 20.89 Mbps vs expected 20.97 Mbps (ratio 1.00, 18 samples) in CI; cancellation
+  returned in <350 ms with partial snapshot; bytes used 5,000,000 exactly (cap respected).

@@ -9,6 +9,9 @@ publish = false
 [dependencies]
 nn-core = { path = "../nn-core", version = "0.1.0" }
 nn-stats = { path = "../nn-stats", version = "0.1.0" }
+tokio.workspace = true
+tokio-rustls.workspace = true
+webpki-roots.workspace = true
 
 [dev-dependencies]
 proptest.workspace = true

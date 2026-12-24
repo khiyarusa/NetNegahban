@@ -23,7 +23,7 @@ import com.netnegahban.app.core.model.ConnectionSnapshot
 import com.netnegahban.app.core.model.Rat
 import com.netnegahban.app.core.model.SignalQuality
 import com.netnegahban.app.core.model.Transport
-import com.netnegahban.app.ui.home.LocalConnectionOverride
+import com.netnegahban.app.ui.connection.LocalConnectionOverride
 import com.netnegahban.app.core.data.AppSettings
 import com.netnegahban.app.core.data.NumeralStyle
 import com.netnegahban.app.ui.home.HomeActions

@@ -10,11 +10,13 @@
 //! or `SystemTime`/`Instant` reads inside pure logic. Rust returns stable ids/codes;
 //! Kotlin localizes them.
 
+pub mod cancellation;
 pub mod clock;
 pub mod connection;
 pub mod error;
 pub mod types;
 
+pub use cancellation::CancelFlag;
 pub use clock::{Clock, FakeClock, FakeRng, Rng};
 pub use connection::{
     ConnectionEvent, ConnectionState, ConnectionTransport, QualityBand, Rat, SignalReducer,

@@ -6,6 +6,7 @@
 //! explicit user-started operation (or opt-in guardian check with strict data cap).
 
 pub mod dns;
+pub mod http;
 pub mod ping;
 pub mod throughput;
 

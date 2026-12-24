@@ -46,6 +46,7 @@ import com.netnegahban.app.ui.i18n.LocalAppSettings
 import com.netnegahban.app.ui.onboarding.OnboardingScreen
 import com.netnegahban.app.ui.screens.PlaceholderScreen
 import com.netnegahban.app.ui.settings.SettingsScreen
+import com.netnegahban.app.ui.speed.SpeedRoute
 import com.netnegahban.app.ui.theme.LocalMotionEnabled
 import com.netnegahban.app.ui.theme.NetNegahbanTheme
 import com.netnegahban.app.ui.theme.NnMotion
@@ -188,10 +189,7 @@ fun NetNegahbanApp(
                 )
             }
             composable(Routes.SPEED) {
-                PlaceholderScreen(
-                    title = stringResource(R.string.home_speed_title),
-                    onBack = { navController.popBackStack() },
-                )
+                SpeedRoute(onBack = { navController.popBackStack() })
             }
             composable(Routes.USAGE) {
                 PlaceholderScreen(

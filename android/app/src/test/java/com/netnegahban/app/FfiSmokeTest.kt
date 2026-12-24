@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import uniffi.netnegahban_core.CancelToken
 import uniffi.netnegahban_core.CoreConfig
 import uniffi.netnegahban_core.CoreException
 import uniffi.netnegahban_core.LogLevel
@@ -12,6 +13,8 @@ import uniffi.netnegahban_core.coreVersion
 import uniffi.netnegahban_core.engineStatus
 import uniffi.netnegahban_core.ffiSchemaVersion
 import uniffi.netnegahban_core.initCore
+import uniffi.netnegahban_core.cancel
+import uniffi.netnegahban_core.listServers
 import uniffi.netnegahban_core.speedModes
 
 /**
@@ -60,6 +63,18 @@ class FfiSmokeTest {
             e
         }
         assertTrue(bad is CoreException.InvalidInput)
+    }
+
+    @Test
+    fun speedServersAndCancelTokenWorkThroughFfi() {
+        val servers = listServers()
+        assertEquals(1, servers.size)
+        assertEquals("cloudflare", servers[0].id)
+        assertTrue(servers[0].tls)
+        val token = CancelToken()
+        assertTrue(!token.isCancelled())
+        cancel(token)
+        assertTrue(token.isCancelled())
     }
 
     @Test

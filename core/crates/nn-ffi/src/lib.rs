@@ -165,7 +165,7 @@ impl CoreError {
 /// FFI schema version. Bump additive = minor in `ffi_schema_version_minor`; this value
 /// is the major contract used by Kotlin at startup.
 pub const FFI_SCHEMA_VERSION: u32 = 1;
-pub const FFI_SCHEMA_MINOR: u32 = 1;
+pub const FFI_SCHEMA_MINOR: u32 = 2;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
 pub enum LogLevel {
@@ -281,7 +281,7 @@ pub fn compute_stats_summary(samples: Vec<f64>) -> Result<StatsSummary, CoreErro
 #[uniffi::export]
 pub fn engine_status() -> Result<String, CoreError> {
     catch_ffi(|| {
-        let cfg = nn_measure::throughput::ThroughputConfig::default();
+        let cfg = nn_measure::throughput::DownloadConfig::default();
         nn_measure::throughput::validate_config(&cfg).map_err(CoreError::from)?;
         let _ = nn_measure::SpeedMode::Normal.data_cap_bytes();
         let _ = DomainPhase::Download;
@@ -555,6 +555,195 @@ impl ConnectionReducer {
     }
 }
 
+// ---------------------------------------------------------------------------
+// Speed test (stage 06 download; upload/loaded latency extend in stage 07).
+// ---------------------------------------------------------------------------
+
+use std::sync::Arc;
+
+use nn_core::CancelFlag as DomainCancelFlag;
+use nn_measure::throughput::{self as throughput_engine, DownloadConfig, ProgressUpdate};
+use nn_measure::SpeedMode as DomainSpeedMode;
+
+#[derive(uniffi::Object)]
+pub struct CancelToken {
+    flag: Arc<DomainCancelFlag>,
+}
+
+#[uniffi::export]
+impl CancelToken {
+    #[uniffi::constructor]
+    pub fn new() -> Self {
+        Self {
+            flag: Arc::new(DomainCancelFlag::new()),
+        }
+    }
+
+    pub fn cancel(&self) {
+        self.flag.cancel();
+    }
+
+    pub fn is_cancelled(&self) -> bool {
+        self.flag.is_cancelled()
+    }
+}
+
+impl Default for CancelToken {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+/// Idempotent free-function cancel kept for the canonical FFI contract.
+#[uniffi::export]
+pub fn cancel(token: Arc<CancelToken>) {
+    token.flag.cancel();
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum SpeedModeFfi {
+    LowData,
+    Normal,
+    Full,
+}
+
+impl From<SpeedModeFfi> for DomainSpeedMode {
+    fn from(mode: SpeedModeFfi) -> Self {
+        match mode {
+            SpeedModeFfi::LowData => Self::LowData,
+            SpeedModeFfi::Normal => Self::Normal,
+            SpeedModeFfi::Full => Self::Full,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct SpeedTestConfig {
+    pub server_id: String,
+    pub mode: SpeedModeFfi,
+    pub max_connections: u32,
+    pub phase_timeout_ms: u64,
+    pub metered_confirmed: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum ConfidenceFfi {
+    High,
+    Medium,
+    Low,
+}
+
+impl From<nn_stats::Confidence> for ConfidenceFfi {
+    fn from(c: nn_stats::Confidence) -> Self {
+        match c {
+            nn_stats::Confidence::High => Self::High,
+            nn_stats::Confidence::Medium => Self::Medium,
+            nn_stats::Confidence::Low => Self::Low,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct ProgressSnapshot {
+    pub phase: Phase,
+    pub elapsed_ms: u64,
+    pub instant_bps: u64,
+    pub bytes_so_far: u64,
+    pub connections_active: u32,
+    pub data_cap_bytes: u64,
+    /// Present when a cancelled partial result has at least one steady window.
+    pub partial_bps: Option<u64>,
+}
+
+#[uniffi::export(callback_interface)]
+pub trait ProgressSink: Send + Sync {
+    fn on_progress(&self, snapshot: ProgressSnapshot);
+}
+
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct SpeedTestResult {
+    pub server_id: String,
+    pub server_city: String,
+    pub download_bps: u64,
+    pub samples: u32,
+    pub bytes_used: u64,
+    pub duration_ms: u64,
+    pub confidence: ConfidenceFfi,
+    pub connections_peak: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct ServerInfo {
+    pub id: String,
+    pub name_key: String,
+    pub city: String,
+    pub host: String,
+    pub protocol: String,
+    pub tls: bool,
+}
+
+#[uniffi::export]
+pub fn list_servers() -> Vec<ServerInfo> {
+    throughput_engine::bundled_servers()
+        .into_iter()
+        .map(|s| ServerInfo {
+            id: s.id,
+            name_key: s.name_key,
+            city: s.city,
+            host: s.endpoint.host,
+            protocol: if s.endpoint.tls { "https" } else { "http" }.to_owned(),
+            tls: s.endpoint.tls,
+        })
+        .collect()
+}
+
+fn progress_ffi(u: ProgressUpdate) -> ProgressSnapshot {
+    ProgressSnapshot {
+        phase: u.phase.into(),
+        elapsed_ms: u.elapsed_ms,
+        instant_bps: u.instant_bps.max(0.0) as u64,
+        bytes_so_far: u.bytes_so_far,
+        connections_active: u.connections_active,
+        data_cap_bytes: u.data_cap_bytes,
+        partial_bps: u.partial_bps.map(|v| v.max(0.0) as u64),
+    }
+}
+
+#[uniffi::export]
+pub fn run_speed_test(
+    config: SpeedTestConfig,
+    progress: Box<dyn ProgressSink>,
+    cancel: Arc<CancelToken>,
+) -> Result<SpeedTestResult, CoreError> {
+    catch_ffi(|| {
+        if !config.metered_confirmed {
+            return Err(CoreError::invalid(
+                "metered_confirmed",
+                "data_use_confirmation_required",
+            ));
+        }
+        let download_cfg = DownloadConfig {
+            mode: config.mode.into(),
+            server_id: config.server_id,
+            max_connections: config.max_connections,
+            phase_timeout_ms: config.phase_timeout_ms,
+        };
+        let sink = |u: ProgressUpdate| progress.on_progress(progress_ffi(u));
+        let result = throughput_engine::run_download(&download_cfg, sink, Arc::clone(&cancel.flag))
+            .map_err(CoreError::from)?;
+        Ok(SpeedTestResult {
+            server_id: result.server_id,
+            server_city: result.server_city,
+            download_bps: result.download_bps,
+            samples: result.samples,
+            bytes_used: result.bytes_used,
+            duration_ms: result.duration_ms,
+            confidence: result.confidence.into(),
+            connections_peak: result.connections_peak,
+        })
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -599,7 +788,7 @@ mod tests {
     #[test]
     fn version_is_stable() {
         assert_eq!(ffi_schema_version(), 1);
-        assert_eq!(ffi_version_string(), "1.1");
+        assert_eq!(ffi_version_string(), "1.2");
         assert!(!core_version().is_empty());
     }
 
@@ -639,6 +828,37 @@ mod tests {
         assert_eq!(s2.quality, QualityBandFfi::Excellent);
         let reset = reducer.reset().unwrap();
         assert_eq!(reset.quality, QualityBandFfi::Offline);
+    }
+
+    #[test]
+    fn speed_test_requires_data_use_confirmation_and_valid_allowlist() {
+        struct NullSink;
+        impl ProgressSink for NullSink {
+            fn on_progress(&self, _snapshot: ProgressSnapshot) {}
+        }
+        let token = Arc::new(CancelToken::new());
+        let base = SpeedTestConfig {
+            server_id: "cloudflare".to_owned(),
+            mode: SpeedModeFfi::LowData,
+            max_connections: 4,
+            phase_timeout_ms: 5_000,
+            metered_confirmed: false,
+        };
+        let err = run_speed_test(base.clone(), Box::new(NullSink), Arc::clone(&token)).unwrap_err();
+        assert_eq!(err.numeric_code(), 1001);
+        let bad_server = SpeedTestConfig {
+            metered_confirmed: true,
+            server_id: "evil.example".to_owned(),
+            ..base
+        };
+        let err2 = run_speed_test(bad_server, Box::new(NullSink), Arc::clone(&token)).unwrap_err();
+        assert_eq!(err2.numeric_code(), 1001);
+        cancel(Arc::clone(&token));
+        assert!(token.is_cancelled());
+        let servers = list_servers();
+        assert_eq!(servers.len(), 1);
+        assert_eq!(servers[0].id, "cloudflare");
+        assert!(servers[0].tls);
     }
 
     #[test]

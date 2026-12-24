@@ -10,7 +10,7 @@ import com.netnegahban.app.core.model.Rat
 import com.netnegahban.app.core.model.SignalQuality
 import com.netnegahban.app.core.model.Transport
 import com.netnegahban.app.ui.NetNegahbanApp
-import com.netnegahban.app.ui.home.LocalConnectionOverride
+import com.netnegahban.app.ui.connection.LocalConnectionOverride
 import com.netnegahban.app.ui.theme.NetNegahbanTheme
 import org.junit.Rule
 import org.junit.Test
