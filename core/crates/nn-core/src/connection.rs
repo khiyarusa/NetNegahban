@@ -17,6 +17,7 @@ pub enum Rat {
     Gsm2g,
     Umts3g,
     Lte4g,
+    Nr5g,
     #[default]
     Unknown,
 }
@@ -28,7 +29,7 @@ impl Rat {
             Self::Gsm2g => 2,
             Self::Umts3g => 3,
             Self::Lte4g => 4,
-            // 5G NR is reported via SignalSample later; kept separate so unknown never lies.
+            Self::Nr5g => 5,
             Self::Unknown => 0,
         }
     }
@@ -40,6 +41,7 @@ pub enum QualityBand {
     Good,
     Fair,
     Poor,
+    Unknown,
     #[default]
     Offline,
 }
@@ -52,6 +54,7 @@ impl QualityBand {
             Self::Good => "quality.good",
             Self::Fair => "quality.fair",
             Self::Poor => "quality.poor",
+            Self::Unknown => "quality.unknown",
             Self::Offline => "quality.offline",
         }
     }
@@ -207,12 +210,19 @@ impl SignalReducer {
                 signal_level,
                 roaming,
             } => {
+                let first_observation = self.state.operator.is_none()
+                    && self.state.rat == Rat::Unknown
+                    && self.state.signal_dbm.is_none()
+                    && self.state.signal_level == 0;
                 self.state.operator = operator.filter(|s| !s.trim().is_empty());
                 self.state.rat = rat;
                 self.state.signal_dbm = signal_dbm;
                 self.state.roaming = roaming;
                 let target_level = signal_level.min(4);
-                if target_level == self.state.signal_level {
+                if first_observation {
+                    self.state.signal_level = target_level;
+                    self.pending_level = None;
+                } else if target_level == self.state.signal_level {
                     self.pending_level = None;
                 } else {
                     let accept = match &mut self.pending_level {
@@ -281,7 +291,13 @@ pub fn quality_for(state: &ConnectionState) -> QualityBand {
             Some(rssi) if rssi >= -67 => QualityBand::Good,
             Some(rssi) if rssi >= -75 => QualityBand::Fair,
             Some(_) => QualityBand::Poor,
-            None => level_to_band(state.signal_level),
+            None => {
+                if state.signal_level == 0 {
+                    QualityBand::Unknown
+                } else {
+                    level_to_band(state.signal_level)
+                }
+            }
         },
         ConnectionTransport::Mobile => match state.signal_dbm {
             Some(dbm) => match state.rat {
@@ -291,6 +307,17 @@ pub fn quality_for(state: &ConnectionState) -> QualityBand {
                     } else if dbm >= -95 {
                         QualityBand::Good
                     } else if dbm >= -105 {
+                        QualityBand::Fair
+                    } else {
+                        QualityBand::Poor
+                    }
+                }
+                Rat::Nr5g => {
+                    if dbm >= -90 {
+                        QualityBand::Excellent
+                    } else if dbm >= -100 {
+                        QualityBand::Good
+                    } else if dbm >= -110 {
                         QualityBand::Fair
                     } else {
                         QualityBand::Poor
@@ -319,11 +346,23 @@ pub fn quality_for(state: &ConnectionState) -> QualityBand {
                     }
                 }
             },
-            None => level_to_band(state.signal_level),
+            None => {
+                if state.signal_level == 0 {
+                    QualityBand::Unknown
+                } else {
+                    level_to_band(state.signal_level)
+                }
+            }
         },
         ConnectionTransport::Ethernet => QualityBand::Excellent,
         ConnectionTransport::None => QualityBand::Offline,
-        ConnectionTransport::Unknown => level_to_band(state.signal_level),
+        ConnectionTransport::Unknown => {
+            if state.signal_level == 0 {
+                QualityBand::Unknown
+            } else {
+                level_to_band(state.signal_level)
+            }
+        }
     }
 }
 
@@ -374,15 +413,18 @@ mod tests {
             0,
         );
         r.apply(tele(4, -80, 0), 0);
-        assert_eq!(r.state().signal_level, 0); // first sample pending only
+        assert_eq!(r.state().signal_level, 4); // first observation accepted immediately
+                                               // One noisy sample does not flip the level.
+        r.apply(tele(1, -110, 1_000_000), 1_000_000);
+        assert_eq!(r.state().signal_level, 4);
+        // Returning to the old level cancels the pending crossing.
         r.apply(tele(4, -80, 2_000_000), 2_000_000);
         assert_eq!(r.state().signal_level, 4);
-
-        // One noisy sample does not flip the level.
-        r.apply(tele(1, -110, 4_000_000), 4_000_000);
+        // Sustained crossing (2 samples + min hold) is accepted.
+        r.apply(tele(1, -110, 3_000_000), 3_000_000);
         assert_eq!(r.state().signal_level, 4);
-        r.apply(tele(4, -80, 5_000_000), 5_000_000);
-        assert_eq!(r.state().signal_level, 4);
+        r.apply(tele(1, -110, 5_000_000), 5_000_000);
+        assert_eq!(r.state().signal_level, 1);
     }
 
     #[test]

@@ -54,6 +54,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.netnegahban.app.R
+import com.netnegahban.app.core.model.ConnectionSnapshot
 import com.netnegahban.app.ui.components.NnChip
 import com.netnegahban.app.ui.components.NnHeroChoiceCard
 import com.netnegahban.app.ui.components.NnSectionLabel
@@ -89,6 +90,8 @@ fun HomeScreen(
     onDismissCoachMarks: () -> Unit = {},
 ) {
     val motion = LocalMotionEnabled.current
+    val connectionOverride = LocalConnectionOverride.current
+    val connection = if (connectionOverride != null) connectionOverride else rememberConnectionSnapshot()
     var visible by remember { mutableStateOf(!motion) }
     LaunchedEffect(motion) {
         if (!motion) {
@@ -145,8 +148,9 @@ fun HomeScreen(
         }
 
         item(key = "connection") {
-            ConnectionHero(
-                statusText = connectionStatus ?: stringResource(R.string.home_state_unknown),
+            ConnectionHeroLive(
+                snapshot = connection,
+                onTap = actions.onSignal,
                 modifier = Modifier.alpha(entryAlpha),
             )
         }

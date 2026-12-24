@@ -165,7 +165,7 @@ impl CoreError {
 /// FFI schema version. Bump additive = minor in `ffi_schema_version_minor`; this value
 /// is the major contract used by Kotlin at startup.
 pub const FFI_SCHEMA_VERSION: u32 = 1;
-pub const FFI_SCHEMA_MINOR: u32 = 0;
+pub const FFI_SCHEMA_MINOR: u32 = 1;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
 pub enum LogLevel {
@@ -310,6 +310,251 @@ pub fn speed_modes() -> Vec<SpeedModeInfo> {
         .collect()
 }
 
+// ---------------------------------------------------------------------------
+// Live connection state reducer (stage 05). Single batched call per platform
+// event; atomic state updates inside Rust; hysteresis smoothing stays in Rust.
+// ---------------------------------------------------------------------------
+
+use std::sync::Mutex;
+
+use nn_core::connection::{
+    ConnectionEvent as DomainEvent, ConnectionTransport as DomainTransport,
+    QualityBand as DomainQuality, Rat as DomainRat, SignalReducer,
+};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum ConnectionTransportFfi {
+    Wifi,
+    Mobile,
+    Ethernet,
+    None,
+    Unknown,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum RatFfi {
+    Gsm2g,
+    Umts3g,
+    Lte4g,
+    Nr5g,
+    Unknown,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum QualityBandFfi {
+    Excellent,
+    Good,
+    Fair,
+    Poor,
+    Unknown,
+    Offline,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct ConnectionStateFfi {
+    pub transport: ConnectionTransportFfi,
+    pub operator_name: Option<String>,
+    pub rat: RatFfi,
+    pub signal_dbm: Option<i32>,
+    pub signal_level: u8,
+    pub metered: bool,
+    pub roaming: bool,
+    pub vpn: bool,
+    pub captive_portal: bool,
+    pub validated: bool,
+    pub airplane_mode: bool,
+    pub quality: QualityBandFfi,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
+pub enum ConnectionEventFfi {
+    Transport {
+        transport: ConnectionTransportFfi,
+        metered: bool,
+        vpn: bool,
+        captive_portal: bool,
+        validated: bool,
+    },
+    Telephony {
+        operator_name: Option<String>,
+        rat: RatFfi,
+        signal_dbm: Option<i32>,
+        signal_level: u8,
+        roaming: bool,
+    },
+    AirplaneMode {
+        enabled: bool,
+    },
+    Reset,
+}
+
+impl From<DomainTransport> for ConnectionTransportFfi {
+    fn from(t: DomainTransport) -> Self {
+        match t {
+            DomainTransport::Wifi => Self::Wifi,
+            DomainTransport::Mobile => Self::Mobile,
+            DomainTransport::Ethernet => Self::Ethernet,
+            DomainTransport::None => Self::None,
+            DomainTransport::Unknown => Self::Unknown,
+        }
+    }
+}
+
+impl From<ConnectionTransportFfi> for DomainTransport {
+    fn from(t: ConnectionTransportFfi) -> Self {
+        match t {
+            ConnectionTransportFfi::Wifi => Self::Wifi,
+            ConnectionTransportFfi::Mobile => Self::Mobile,
+            ConnectionTransportFfi::Ethernet => Self::Ethernet,
+            ConnectionTransportFfi::None => Self::None,
+            ConnectionTransportFfi::Unknown => Self::Unknown,
+        }
+    }
+}
+
+impl From<DomainRat> for RatFfi {
+    fn from(r: DomainRat) -> Self {
+        match r {
+            DomainRat::Gsm2g => Self::Gsm2g,
+            DomainRat::Umts3g => Self::Umts3g,
+            DomainRat::Lte4g => Self::Lte4g,
+            DomainRat::Nr5g => Self::Nr5g,
+            DomainRat::Unknown => Self::Unknown,
+        }
+    }
+}
+
+impl From<RatFfi> for DomainRat {
+    fn from(r: RatFfi) -> Self {
+        match r {
+            RatFfi::Gsm2g => Self::Gsm2g,
+            RatFfi::Umts3g => Self::Umts3g,
+            RatFfi::Lte4g => Self::Lte4g,
+            RatFfi::Nr5g => Self::Nr5g,
+            RatFfi::Unknown => Self::Unknown,
+        }
+    }
+}
+
+impl From<DomainQuality> for QualityBandFfi {
+    fn from(q: DomainQuality) -> Self {
+        match q {
+            DomainQuality::Excellent => Self::Excellent,
+            DomainQuality::Good => Self::Good,
+            DomainQuality::Fair => Self::Fair,
+            DomainQuality::Poor => Self::Poor,
+            DomainQuality::Unknown => Self::Unknown,
+            DomainQuality::Offline => Self::Offline,
+        }
+    }
+}
+
+fn state_to_ffi(s: &nn_core::ConnectionState) -> ConnectionStateFfi {
+    ConnectionStateFfi {
+        transport: s.transport.into(),
+        operator_name: s.operator.clone(),
+        rat: s.rat.into(),
+        signal_dbm: s.signal_dbm,
+        signal_level: s.signal_level,
+        metered: s.metered,
+        roaming: s.roaming,
+        vpn: s.vpn,
+        captive_portal: s.captive_portal,
+        validated: s.validated,
+        airplane_mode: s.airplane_mode,
+        quality: s.quality.into(),
+    }
+}
+
+fn event_from_ffi(e: ConnectionEventFfi) -> DomainEvent {
+    match e {
+        ConnectionEventFfi::Transport {
+            transport,
+            metered,
+            vpn,
+            captive_portal,
+            validated,
+        } => DomainEvent::Transport {
+            transport: transport.into(),
+            metered,
+            vpn,
+            captive_portal,
+            validated,
+        },
+        ConnectionEventFfi::Telephony {
+            operator_name,
+            rat,
+            signal_dbm,
+            signal_level,
+            roaming,
+        } => DomainEvent::Telephony {
+            operator: operator_name,
+            rat: rat.into(),
+            signal_dbm,
+            signal_level,
+            roaming,
+        },
+        ConnectionEventFfi::AirplaneMode { enabled } => DomainEvent::AirplaneMode { enabled },
+        ConnectionEventFfi::Reset => DomainEvent::Reset,
+    }
+}
+
+/// Stateful connection reducer exported to Kotlin. Platform callbacks map to events
+/// (low-rate, event-driven) and Rust owns smoothing/hysteresis and quality bands.
+#[derive(uniffi::Object)]
+pub struct ConnectionReducer {
+    inner: Mutex<SignalReducer>,
+}
+
+#[uniffi::export]
+impl ConnectionReducer {
+    #[uniffi::constructor]
+    pub fn new(hysteresis_samples: u8, hysteresis_ms: u64) -> Self {
+        Self {
+            inner: Mutex::new(SignalReducer::new(nn_core::connection::Hysteresis {
+                required_samples: hysteresis_samples.max(1),
+                min_hold_micros: hysteresis_ms.saturating_mul(1_000),
+            })),
+        }
+    }
+
+    pub fn apply(
+        &self,
+        event: ConnectionEventFfi,
+        now_micros: u64,
+    ) -> Result<ConnectionStateFfi, CoreError> {
+        catch_ffi(|| {
+            let mut guard = self
+                .inner
+                .lock()
+                .map_err(|_| CoreError::internal("connection_lock"))?;
+            let state = guard.apply(event_from_ffi(event), now_micros);
+            Ok(state_to_ffi(&state))
+        })
+    }
+
+    pub fn state(&self) -> Result<ConnectionStateFfi, CoreError> {
+        catch_ffi(|| {
+            let guard = self
+                .inner
+                .lock()
+                .map_err(|_| CoreError::internal("connection_lock"))?;
+            Ok(state_to_ffi(guard.state()))
+        })
+    }
+
+    pub fn reset(&self) -> Result<ConnectionStateFfi, CoreError> {
+        catch_ffi(|| {
+            let mut guard = self
+                .inner
+                .lock()
+                .map_err(|_| CoreError::internal("connection_lock"))?;
+            guard.reset();
+            Ok(state_to_ffi(guard.state()))
+        })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -354,12 +599,46 @@ mod tests {
     #[test]
     fn version_is_stable() {
         assert_eq!(ffi_schema_version(), 1);
-        assert_eq!(ffi_version_string(), "1.0");
+        assert_eq!(ffi_version_string(), "1.1");
         assert!(!core_version().is_empty());
     }
 
     fn ffi_version_string() -> String {
         format!("{}.{}", ffi_schema_version(), ffi_schema_minor())
+    }
+
+    #[test]
+    fn connection_reducer_ffi_applies_events_and_validates_hysteresis() {
+        let reducer = ConnectionReducer::new(2, 1000);
+        let s = reducer
+            .apply(
+                ConnectionEventFfi::Transport {
+                    transport: ConnectionTransportFfi::Mobile,
+                    metered: true,
+                    vpn: false,
+                    captive_portal: false,
+                    validated: true,
+                },
+                0,
+            )
+            .unwrap();
+        assert_eq!(s.transport, ConnectionTransportFfi::Mobile);
+        assert_eq!(s.quality, QualityBandFfi::Unknown);
+        let tele = ConnectionEventFfi::Telephony {
+            operator_name: Some("Irancell".into()),
+            rat: RatFfi::Nr5g,
+            signal_dbm: Some(-80),
+            signal_level: 4,
+            roaming: false,
+        };
+        reducer.apply(tele.clone(), 1_000_000).unwrap();
+        let s2 = reducer.apply(tele, 3_000_000).unwrap();
+        assert_eq!(s2.rat, RatFfi::Nr5g);
+        assert_eq!(s2.operator_name.as_deref(), Some("Irancell"));
+        assert_eq!(s2.signal_level, 4);
+        assert_eq!(s2.quality, QualityBandFfi::Excellent);
+        let reset = reducer.reset().unwrap();
+        assert_eq!(reset.quality, QualityBandFfi::Offline);
     }
 
     #[test]

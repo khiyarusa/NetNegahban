@@ -19,6 +19,11 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.netnegahban.app.core.data.AppLanguage
+import com.netnegahban.app.core.model.ConnectionSnapshot
+import com.netnegahban.app.core.model.Rat
+import com.netnegahban.app.core.model.SignalQuality
+import com.netnegahban.app.core.model.Transport
+import com.netnegahban.app.ui.home.LocalConnectionOverride
 import com.netnegahban.app.core.data.AppSettings
 import com.netnegahban.app.core.data.NumeralStyle
 import com.netnegahban.app.ui.home.HomeActions
@@ -77,7 +82,19 @@ class ScreenshotTest {
                 LocalLayoutDirection provides LayoutDirection.Rtl,
                 LocalDensity provides Density(density.density, fontScale),
             ) {
-                NetNegahbanTheme(darkTheme = dark, motionEnabled = false, content = content)
+                CompositionLocalProvider(
+                    LocalConnectionOverride provides ConnectionSnapshot(
+                        transport = Transport.MOBILE,
+                        operatorName = "ایرانسل",
+                        rat = Rat.LTE_4G,
+                        signalLevel = 4,
+                        signalDbm = -80,
+                        validated = true,
+                        quality = SignalQuality.EXCELLENT,
+                    ),
+                ) {
+                    NetNegahbanTheme(darkTheme = dark, motionEnabled = false, content = content)
+                }
             }
         }
         saveScreenshot(compose, name)
@@ -138,7 +155,19 @@ class ScreenshotEnTest {
                 LocalLayoutDirection provides LayoutDirection.Ltr,
                 LocalDensity provides Density(density.density, fontScale),
             ) {
-                NetNegahbanTheme(darkTheme = dark, motionEnabled = false, content = content)
+                CompositionLocalProvider(
+                    LocalConnectionOverride provides ConnectionSnapshot(
+                        transport = Transport.MOBILE,
+                        operatorName = "ایرانسل",
+                        rat = Rat.LTE_4G,
+                        signalLevel = 4,
+                        signalDbm = -80,
+                        validated = true,
+                        quality = SignalQuality.EXCELLENT,
+                    ),
+                ) {
+                    NetNegahbanTheme(darkTheme = dark, motionEnabled = false, content = content)
+                }
             }
         }
         saveScreenshot(compose, name)
@@ -183,7 +212,19 @@ class ScreenshotRuTest {
                 LocalLayoutDirection provides LayoutDirection.Ltr,
                 LocalDensity provides Density(density.density, fontScale),
             ) {
-                NetNegahbanTheme(darkTheme = dark, motionEnabled = false, content = content)
+                CompositionLocalProvider(
+                    LocalConnectionOverride provides ConnectionSnapshot(
+                        transport = Transport.MOBILE,
+                        operatorName = "ایرانسل",
+                        rat = Rat.LTE_4G,
+                        signalLevel = 4,
+                        signalDbm = -80,
+                        validated = true,
+                        quality = SignalQuality.EXCELLENT,
+                    ),
+                ) {
+                    NetNegahbanTheme(darkTheme = dark, motionEnabled = false, content = content)
+                }
             }
         }
         saveScreenshot(compose, name)
