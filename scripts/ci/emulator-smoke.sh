@@ -12,7 +12,7 @@ if [ -z "$APP" ] || [ -z "$TEST" ]; then
 fi
 adb install -r "$APP"
 adb install -r "$TEST"
-adb logcat -c
+adb logcat -c || true
 adb shell am instrument -w -e weakProfile "$WEAK" \
   com.netnegahban.app.debug.test/androidx.test.runner.AndroidJUnitRunner
 adb logcat -d -s NN_PERF:I
