@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import androidx.test.core.app.ApplicationProvider
 import com.netnegahban.app.core.ffi.CoreFacade
 import com.netnegahban.app.core.ffi.CoreResult
+import com.netnegahban.app.core.model.ExportSettingsData
 import com.netnegahban.app.core.model.PingValidation
 import com.netnegahban.app.core.model.TargetError
 import com.netnegahban.app.service.BootReceiver
@@ -90,7 +91,7 @@ class SecurityHardeningTest {
 
     @Test
     fun maliciousImportStringsAreRejectedWithTypedErrors() {
-        val settings = com.netnegahban.app.core.data.ExportSettingsData("PERSIAN", "LATIN", true, listOf(80), true, 23, 7)
+        val settings = ExportSettingsData("PERSIAN", "LATIN", true, listOf(80), true, 23, 7)
         val current = com.netnegahban.app.core.model.ExportBundleData(
             exportedAtMs = 1L,
             tests = emptyList(),
