@@ -60,3 +60,5 @@ After each stage that uses this skill, append one dated line under a `## Lessons
 2026-12-24 (stage 07): Upload phase reuses Motion tokens and live graph; frozen screenshots verify state without waiting on progress ticks.
 
 2026-12-24 (stage 08): Live ping graph draws only real probe samples into ring buffer; frozen screenshot states cover running/result/all-lost without looping fake activity.
+
+2026-12-24 (stage 11): Plan ring arc animates fraction via Motion token; reduced-motion uses tween(0) and screenshots freeze motion.

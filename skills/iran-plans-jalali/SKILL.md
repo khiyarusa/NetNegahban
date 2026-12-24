@@ -46,3 +46,5 @@ Golden rules from `AGENTS.md` always apply: beginner brain never hangs (max 3 ma
 After each stage that uses this skill, append one dated line under a `## Lessons learned` heading: what surprised you, what broke, what to do differently. Keep it factual and short; delete lessons that stop being true.
 
 2026-12-24 (stage 07): Bufferbloat thresholds (A<=30,B<=60,C<=100,D<=150,E<=250,F>250 ms delta) live in nn-stats with boundary tests; Kotlin only renders grade ids and explanations.
+
+2026-12-24 (stage 11): Jalaali-js break-year math needs JS-style signed modulo for leap detection (`(n+1)%33-1)%4` with -1 -> 4) and r.leap from the original year in d2j; verify 1403-12-30 leap and 1404-01-01 vectors. Presets are editable templates labelled as such, dated 2026-12-24; Jalali conversion stays in nn-plan.

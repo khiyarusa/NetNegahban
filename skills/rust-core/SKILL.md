@@ -73,3 +73,5 @@ line in stage-01 brief; verified panic→`Internal{code:"panic.ffi"}` at the FFI
 2026-12-24 (stage 08): Probe methods are labelled honestly (UDP echo vs TCP connect, never claim ICMP on Android); validators reject schemes/paths/multi-targets; rate/timeout caps enforced in Rust.
 
 2026-12-24 (stage 09): DNS parser is borrowing/bounded with no panic paths; catalogue/purpose labels are data returned to Kotlin, all localization stays in resources.
+
+2026-12-24 (stage 11): Pure Jalali + plan math lives in nn-plan with proptest JDN round-trips; FFI additive minor bumped and version snapshot updated in same commit.
