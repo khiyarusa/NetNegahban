@@ -52,7 +52,7 @@ private fun configured(base: Context, tag: String, dark: Boolean, scale: Float =
     val config = Configuration(base.resources.configuration).apply {
         setLocale(Locale(tag))
         setLayoutDirection(Locale(tag))
-        this.fontScale = scale
+        fontScale = scale
         uiMode = (uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or
             (if (dark) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO)
     }
