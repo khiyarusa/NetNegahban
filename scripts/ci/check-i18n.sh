@@ -14,6 +14,7 @@ keys() {
 FA="$RES/values/strings.xml"
 EN="$RES/values-en/strings.xml"
 RU="$RES/values-ru/strings.xml"
+FA_LOCALE="$RES/values-fa/strings.xml"
 for f in "$FA" "$EN" "$RU"; do
   [ -s "$f" ] || fail "missing locale strings: $f"
 done
@@ -28,6 +29,14 @@ if [ "$kf" != "$kr" ]; then
   echo "Missing/extra in values-ru (vs fa):" >&2
   diff <(echo "$kf") <(echo "$kr") >&2 || true
   fail "values-ru key set differs from Persian source"
+fi
+if [ -s "$FA_LOCALE" ]; then
+  kfa=$(keys "$FA_LOCALE")
+  if [ "$kf" != "$kfa" ]; then
+    echo "Missing/extra in values-fa (vs default Persian values):" >&2
+    diff <(echo "$kf") <(echo "$kfa") >&2 || true
+    fail "values-fa key set differs from default Persian source"
+  fi
 fi
 n=$(echo "$kf" | wc -l | tr -d ' ')
 echo "i18n keys per locale: $n"
