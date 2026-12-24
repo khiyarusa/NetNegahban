@@ -188,6 +188,8 @@ fun SettingsScreen(
                     }
                 }
             }
+
+            PlanWarningSettingsCard()
         }
     }
 }

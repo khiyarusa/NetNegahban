@@ -426,6 +426,64 @@ object CoreFacade {
         null
     }
 
+    fun evaluatePlanWarnings(
+        draft: com.netnegahban.app.core.model.PlanDraft,
+        todayYear: Int,
+        todayMonth: Int,
+        todayDay: Int,
+        planKey: String,
+        enabled: Boolean,
+        thresholds: List<Int>,
+        paceWarning: Boolean,
+        quietStartHour: Int,
+        quietEndHour: Int,
+        alreadyWarned: List<Int>,
+        paceWarned: Boolean,
+        nowHour: Int,
+    ): com.netnegahban.app.core.model.PlanWarningsData? = try {
+        val out = uniffi.netnegahban_core.evaluatePlanWarnings(
+            uniffi.netnegahban_core.PlanInputFfi(
+                volumeBytes = draft.volumeBytes.coerceAtLeast(0).toULong(),
+                rolloverBytes = draft.rolloverBytes.coerceAtLeast(0).toULong(),
+                rolloverCapBytes = draft.rolloverCapBytes.coerceAtLeast(0).toULong(),
+                usedBytes = draft.usedBytes.coerceAtLeast(0).toULong(),
+                manualOffsetBytes = draft.manualOffsetBytes,
+                periodDays = draft.periodDays.coerceIn(1, 400).toUShort(),
+                elapsedDays = draft.elapsedDays.coerceIn(0, draft.periodDays.coerceIn(1, 400)).toUShort(),
+                nightVolumeBytes = draft.nightVolumeBytes.coerceAtLeast(0).toULong(),
+                nightUsedBytes = draft.nightUsedBytes.coerceAtLeast(0).toULong(),
+            ),
+            todayYear,
+            todayMonth.toUByte(),
+            todayDay.toUByte(),
+            planKey,
+            enabled,
+            thresholds.map { it.toUInt() },
+            paceWarning,
+            quietStartHour.coerceIn(0, 23).toUByte(),
+            quietEndHour.coerceIn(0, 23).toUByte(),
+            alreadyWarned.map { it.toUInt() },
+            paceWarned,
+            nowHour.coerceIn(0, 23).toUByte(),
+        )
+        com.netnegahban.app.core.model.PlanWarningsData(
+            events = out.events.map { e ->
+                com.netnegahban.app.core.model.PlanWarningEventData(
+                    id = e.id,
+                    kind = e.kind,
+                    thresholdPercent = e.thresholdPercent.toInt(),
+                    deliverNotification = e.deliverNotification,
+                    quietSuppressed = e.quietSuppressed,
+                    critical = e.critical,
+                )
+            },
+            newThresholds = out.newThresholds.map { it.toInt() },
+            paceFired = out.paceFired,
+        )
+    } catch (_: Throwable) {
+        null
+    }
+
     fun todayJalali(): Triple<Int, Int, Int>? = try {
         val cal = java.util.Calendar.getInstance()
         val j = uniffi.netnegahban_core.gregorianToJalaliDate(

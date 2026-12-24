@@ -15,6 +15,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        PlanWarningNotifier.ensureChannels(applicationContext)
+        PlanWarningScheduler.schedule(applicationContext)
         enableEdgeToEdge()
         setContent {
             NetNegahbanRoot(onLanguageChanged = { recreate() })

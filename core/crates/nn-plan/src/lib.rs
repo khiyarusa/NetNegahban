@@ -327,6 +327,128 @@ pub fn compute_plan_status(input: PlanInput, today_jdn: i64) -> PlanStatus {
     }
 }
 
+/// Warning thresholds and quiet hours (stage 12).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct WarningSettings {
+    pub enabled: bool,
+    pub thresholds: Vec<u8>,
+    pub pace_warning: bool,
+    pub quiet_start_hour: u8,
+    pub quiet_end_hour: u8,
+}
+
+impl Default for WarningSettings {
+    fn default() -> Self {
+        Self {
+            enabled: true,
+            thresholds: vec![50, 80, 90, 100],
+            pace_warning: true,
+            quiet_start_hour: 23,
+            quiet_end_hour: 7,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct WarningEvent {
+    pub id: String,
+    pub kind: &'static str,
+    pub threshold_percent: u8,
+    pub deliver_notification: bool,
+    pub quiet_suppressed: bool,
+    pub critical: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct WarningOutput {
+    pub events: Vec<WarningEvent>,
+    pub new_thresholds: Vec<u8>,
+    pub pace_fired: bool,
+}
+
+/// Evaluate plan warnings: threshold crossings (once per threshold), pace early warning,
+/// quiet-hours suppression for non-critical, and single combined event on big jumps.
+#[must_use]
+pub fn evaluate_warnings(
+    input: PlanInput,
+    today_jdn: i64,
+    plan_key: &str,
+    settings: &WarningSettings,
+    already_warned: &[u8],
+    pace_warned: bool,
+    now_hour: u8,
+) -> WarningOutput {
+    if !settings.enabled {
+        return WarningOutput {
+            events: Vec::new(),
+            new_thresholds: Vec::new(),
+            pace_fired: false,
+        };
+    }
+    let status = compute_plan_status(input, today_jdn);
+    let used_pct = if status.effective_volume_bytes > 0 {
+        ((status.effective_used_bytes as f64 / status.effective_volume_bytes as f64) * 100.0)
+            .round()
+            .clamp(0.0, 200.0) as u8
+    } else {
+        0
+    };
+    let mut thresholds = settings.thresholds.clone();
+    thresholds.sort_unstable();
+    thresholds.dedup();
+    let crossed: Vec<u8> = thresholds
+        .iter()
+        .copied()
+        .filter(|t| used_pct >= *t && !already_warned.contains(t))
+        .collect();
+    let mut events = Vec::new();
+    if let Some(&highest) = crossed.last() {
+        let quiet =
+            night_window_contains(now_hour, settings.quiet_start_hour, settings.quiet_end_hour);
+        let critical = highest >= 90 || status.exhausted;
+        events.push(WarningEvent {
+            id: format!("{plan_key}:threshold:{highest}"),
+            kind: if status.exhausted || highest >= 100 {
+                "exhausted"
+            } else {
+                "threshold"
+            },
+            threshold_percent: highest,
+            deliver_notification: !quiet || critical,
+            quiet_suppressed: quiet && !critical,
+            critical,
+        });
+    }
+    let mut pace_fired = false;
+    if settings.pace_warning
+        && !pace_warned
+        && !status.exhausted
+        && status.days_left > 0
+        && status.daily_pace_bytes > 0
+    {
+        let projected_days = status.remaining_bytes / status.daily_pace_bytes;
+        let early_days = i64::from(status.days_left) - projected_days as i64;
+        if early_days >= 2 {
+            let quiet =
+                night_window_contains(now_hour, settings.quiet_start_hour, settings.quiet_end_hour);
+            events.push(WarningEvent {
+                id: format!("{plan_key}:pace"),
+                kind: "pace",
+                threshold_percent: 0,
+                deliver_notification: !quiet,
+                quiet_suppressed: quiet,
+                critical: false,
+            });
+            pace_fired = true;
+        }
+    }
+    WarningOutput {
+        events,
+        new_thresholds: crossed,
+        pace_fired,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -443,5 +565,126 @@ mod tests {
             let g = d2g(jdn);
             prop_assert_eq!(g2d(g.year, g.month, g.day), jdn);
         }
+    }
+    fn warning_input(used: u64) -> PlanInput {
+        PlanInput {
+            volume_bytes: 10_000_000_000,
+            rollover_bytes: 0,
+            rollover_cap_bytes: 0,
+            used_bytes: used,
+            manual_offset_bytes: 0,
+            period_days: 30,
+            elapsed_days: 10,
+            night_volume_bytes: 0,
+            night_used_bytes: 0,
+        }
+    }
+
+    #[test]
+    fn warnings_combine_big_jump_and_dedup() {
+        let settings = WarningSettings::default();
+        let out = evaluate_warnings(
+            warning_input(8_500_000_000),
+            g2d(2025, 3, 21),
+            "p",
+            &settings,
+            &[],
+            true,
+            12,
+        );
+        assert_eq!(out.events.len(), 1);
+        assert_eq!(out.events[0].threshold_percent, 80);
+        assert_eq!(out.new_thresholds, vec![50, 80]);
+        let again = evaluate_warnings(
+            warning_input(8_600_000_000),
+            g2d(2025, 3, 21),
+            "p",
+            &settings,
+            &[50, 80],
+            true,
+            12,
+        );
+        assert!(again.events.is_empty());
+    }
+
+    #[test]
+    fn warnings_quiet_hours_suppress_noncritical_only() {
+        let settings = WarningSettings::default();
+        let low = evaluate_warnings(
+            warning_input(5_500_000_000),
+            g2d(2025, 3, 21),
+            "p",
+            &settings,
+            &[],
+            true,
+            23,
+        );
+        assert!(low.events[0].quiet_suppressed);
+        assert!(!low.events[0].deliver_notification);
+        let high = evaluate_warnings(
+            warning_input(9_500_000_000),
+            g2d(2025, 3, 21),
+            "p",
+            &settings,
+            &[],
+            true,
+            2,
+        );
+        assert!(!high.events[0].quiet_suppressed);
+        assert!(high.events[0].deliver_notification);
+    }
+
+    #[test]
+    fn warnings_pace_warning_fires_once() {
+        let settings = WarningSettings::default();
+        // 50% used after 10/30 days -> projected empty at day 20 -> 10 days early.
+        let out = evaluate_warnings(
+            warning_input(5_000_000_000),
+            g2d(2025, 3, 21),
+            "p",
+            &settings,
+            &[50],
+            false,
+            12,
+        );
+        assert!(out.pace_fired);
+        let again = evaluate_warnings(
+            warning_input(5_100_000_000),
+            g2d(2025, 3, 21),
+            "p",
+            &settings,
+            &[50],
+            true,
+            12,
+        );
+        assert!(!again.pace_fired);
+    }
+
+    #[test]
+    fn warnings_disabled_and_renewal_reset() {
+        let settings = WarningSettings {
+            enabled: false,
+            ..WarningSettings::default()
+        };
+        let off = evaluate_warnings(
+            warning_input(9_900_000_000),
+            g2d(2025, 3, 21),
+            "p1",
+            &settings,
+            &[],
+            false,
+            12,
+        );
+        assert!(off.events.is_empty());
+        let renewed = evaluate_warnings(
+            warning_input(0),
+            g2d(2025, 3, 21),
+            "p2",
+            &WarningSettings::default(),
+            &[],
+            false,
+            12,
+        );
+        assert!(renewed.events.is_empty());
     }
 }

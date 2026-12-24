@@ -42,6 +42,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.netnegahban.app.R
 import com.netnegahban.app.core.data.PlanRepository
+import com.netnegahban.app.core.data.WarningRepository
 import com.netnegahban.app.core.ffi.CoreFacade
 import com.netnegahban.app.core.model.PlanDraft
 import com.netnegahban.app.core.model.PlanPresetData
@@ -70,6 +71,7 @@ private val fallbackPresets = listOf(
 fun PlanRoute(onBack: () -> Unit) {
     val context = LocalContext.current
     val repo = remember(context.applicationContext) { PlanRepository(context.applicationContext) }
+    val warningRepo = remember(context.applicationContext) { WarningRepository(context.applicationContext) }
     val scope = rememberCoroutineScope()
     var draft by remember { mutableStateOf<PlanDraft?>(null) }
     var editing by remember { mutableStateOf(true) }
@@ -92,7 +94,10 @@ fun PlanRoute(onBack: () -> Unit) {
             presets = CoreFacade.planPresets().ifEmpty { fallbackPresets },
             onDraftChange = { draft = it },
             onSave = {
-                scope.launch { repo.save(it) }
+                scope.launch {
+                    repo.save(it)
+                    warningRepo.resetForRenewal()
+                }
                 draft = it
                 editing = false
             },
@@ -400,6 +405,23 @@ fun PlanRingContent(
                         ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            if (status != null && status.effectiveVolumeBytes > 0L && status.effectiveUsedBytes * 100 >= status.effectiveVolumeBytes * 50) {
+                val pct = (status.effectiveUsedBytes * 100 / status.effectiveVolumeBytes).coerceIn(0L, 100L)
+                NnCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f),
+                ) {
+                    Text(
+                        text = stringResource(
+                            R.string.warning_banner_threshold,
+                            formatter.digits(pct.toString()),
+                            formatter.bytes(status.remainingBytes),
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                 }
             }

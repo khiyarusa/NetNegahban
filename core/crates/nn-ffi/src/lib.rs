@@ -166,7 +166,7 @@ impl CoreError {
 /// FFI schema version. Bump additive = minor in `ffi_schema_version_minor`; this value
 /// is the major contract used by Kotlin at startup.
 pub const FFI_SCHEMA_VERSION: u32 = 1;
-pub const FFI_SCHEMA_MINOR: u32 = 7;
+pub const FFI_SCHEMA_MINOR: u32 = 8;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
 pub enum LogLevel {
@@ -1322,6 +1322,100 @@ pub fn compute_plan_status(
     })
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct PlanWarningEventFfi {
+    pub id: String,
+    pub kind: String,
+    pub threshold_percent: u8,
+    pub deliver_notification: bool,
+    pub quiet_suppressed: bool,
+    pub critical: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct PlanWarningsFfi {
+    pub events: Vec<PlanWarningEventFfi>,
+    pub new_thresholds: Vec<u8>,
+    pub pace_fired: bool,
+}
+
+#[uniffi::export]
+#[allow(clippy::too_many_arguments)]
+pub fn evaluate_plan_warnings(
+    input: PlanInputFfi,
+    today_year: i32,
+    today_month: u8,
+    today_day: u8,
+    plan_key: String,
+    enabled: bool,
+    thresholds: Vec<u32>,
+    pace_warning: bool,
+    quiet_start_hour: u8,
+    quiet_end_hour: u8,
+    already_warned: Vec<u32>,
+    pace_warned: bool,
+    now_hour: u8,
+) -> Result<PlanWarningsFfi, CoreError> {
+    catch_ffi(|| {
+        if input.period_days == 0 || input.period_days > 400 || input.volume_bytes == 0 {
+            return Err(CoreError::invalid("plan", "range"));
+        }
+        let domain = PlanInput {
+            volume_bytes: input.volume_bytes,
+            rollover_bytes: input.rollover_bytes,
+            rollover_cap_bytes: input.rollover_cap_bytes,
+            used_bytes: input.used_bytes,
+            manual_offset_bytes: input.manual_offset_bytes,
+            period_days: input.period_days,
+            elapsed_days: input.elapsed_days,
+            night_volume_bytes: input.night_volume_bytes,
+            night_used_bytes: input.night_used_bytes,
+        };
+        let settings = nn_plan::WarningSettings {
+            enabled,
+            thresholds: thresholds
+                .into_iter()
+                .filter(|t| (1..=100).contains(t))
+                .map(|t| t as u8)
+                .collect(),
+            pace_warning,
+            quiet_start_hour: quiet_start_hour.min(23),
+            quiet_end_hour: quiet_end_hour.min(23),
+        };
+        let warned: Vec<u8> = already_warned
+            .into_iter()
+            .filter(|t| (0..=100).contains(t))
+            .map(|t| t as u8)
+            .collect();
+        let today_jdn = nn_plan::g2d(today_year, today_month, today_day);
+        let out = nn_plan::evaluate_warnings(
+            domain,
+            today_jdn,
+            &plan_key,
+            &settings,
+            &warned,
+            pace_warned,
+            now_hour.min(23),
+        );
+        Ok(PlanWarningsFfi {
+            events: out
+                .events
+                .into_iter()
+                .map(|e| PlanWarningEventFfi {
+                    id: e.id,
+                    kind: e.kind.to_owned(),
+                    threshold_percent: e.threshold_percent,
+                    deliver_notification: e.deliver_notification,
+                    quiet_suppressed: e.quiet_suppressed,
+                    critical: e.critical,
+                })
+                .collect(),
+            new_thresholds: out.new_thresholds,
+            pace_fired: out.pace_fired,
+        })
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1364,9 +1458,44 @@ mod tests {
     }
 
     #[test]
+    fn warnings_ffi_combined_and_quiet() {
+        let input = PlanInputFfi {
+            volume_bytes: 10_000_000_000,
+            rollover_bytes: 0,
+            rollover_cap_bytes: 0,
+            used_bytes: 9_500_000_000,
+            manual_offset_bytes: 0,
+            period_days: 30,
+            elapsed_days: 10,
+            night_volume_bytes: 0,
+            night_used_bytes: 0,
+        };
+        let out = evaluate_plan_warnings(
+            input,
+            2025,
+            3,
+            21,
+            "p1".into(),
+            true,
+            vec![50, 80, 90, 100],
+            true,
+            23,
+            7,
+            vec![],
+            true,
+            2,
+        )
+        .unwrap();
+        assert_eq!(out.events.len(), 1);
+        assert_eq!(out.events[0].threshold_percent, 90);
+        assert!(out.events[0].deliver_notification);
+        assert!(!out.new_thresholds.is_empty());
+    }
+
+    #[test]
     fn version_is_stable() {
         assert_eq!(ffi_schema_version(), 1);
-        assert_eq!(ffi_version_string(), "1.7");
+        assert_eq!(ffi_version_string(), "1.8");
         assert!(!core_version().is_empty());
     }
 

@@ -41,3 +41,18 @@ data class PlanStatusData(
     val predictedEndMonth: Int,
     val predictedEndDay: Int,
 )
+
+data class PlanWarningEventData(
+    val id: String,
+    val kind: String,
+    val thresholdPercent: Int,
+    val deliverNotification: Boolean,
+    val quietSuppressed: Boolean,
+    val critical: Boolean,
+)
+
+data class PlanWarningsData(
+    val events: List<PlanWarningEventData>,
+    val newThresholds: List<Int>,
+    val paceFired: Boolean,
+)
