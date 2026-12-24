@@ -16,11 +16,13 @@ sealed interface CoreResult<out T> {
 object CoreFacade {
     const val EXPECTED_SCHEMA_VERSION: Int = 1
 
-    fun coreVersion(): CoreResult<String> = runCatching { coreVersion() }
-        .fold(
-            onSuccess = { CoreResult.Ok(it) },
-            onFailure = { CoreResult.Err(1099, "error.internal") },
-        )
+    fun coreVersion(): CoreResult<String> = try {
+        CoreResult.Ok(uniffi.netnegahban_core.coreVersion())
+    } catch (e: CoreException) {
+        mapError(e)
+    } catch (_: Throwable) {
+        CoreResult.Err(1099, "error.internal")
+    }
 
     fun schemaVersion(): CoreResult<Int> = try {
         CoreResult.Ok(ffiSchemaVersion().toInt())
