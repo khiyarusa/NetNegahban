@@ -166,7 +166,7 @@ impl CoreError {
 /// FFI schema version. Bump additive = minor in `ffi_schema_version_minor`; this value
 /// is the major contract used by Kotlin at startup.
 pub const FFI_SCHEMA_VERSION: u32 = 1;
-pub const FFI_SCHEMA_MINOR: u32 = 15;
+pub const FFI_SCHEMA_MINOR: u32 = 16;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
 pub enum LogLevel {
@@ -1794,6 +1794,44 @@ pub fn compute_gaming_score(
     })
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct ReadinessItemFfi {
+    pub id: String,
+    pub score: u32,
+    pub verdict: String,
+    pub limiting_factor: String,
+}
+
+#[uniffi::export]
+pub fn compute_readiness_scores(
+    download_bps: u64,
+    upload_bps: u64,
+    ping_ms: f64,
+    jitter_ms: f64,
+    loss_bp: u16,
+) -> Result<Vec<ReadinessItemFfi>, CoreError> {
+    catch_ffi(|| {
+        if !ping_ms.is_finite() || !jitter_ms.is_finite() || ping_ms < 0.0 || jitter_ms < 0.0 {
+            return Err(CoreError::invalid("metric", "finite_non_negative"));
+        }
+        Ok(nn_stats::readiness_scores(
+            download_bps.min(100_000_000_000),
+            upload_bps.min(100_000_000_000),
+            ping_ms,
+            jitter_ms,
+            loss_bp.min(10_000),
+        )
+        .into_iter()
+        .map(|i| ReadinessItemFfi {
+            id: i.id.to_owned(),
+            score: i.score,
+            verdict: i.verdict.to_owned(),
+            limiting_factor: i.limiting_factor.to_owned(),
+        })
+        .collect())
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -2020,9 +2058,18 @@ mod tests {
     }
 
     #[test]
+    fn readiness_ffi_returns_limiting_factor() {
+        let out = compute_readiness_scores(1_000_000, 200_000, 300.0, 90.0, 500).unwrap();
+        assert_eq!(out.len(), 5);
+        let call = out.iter().find(|i| i.id == "video_call").unwrap();
+        assert_eq!(call.verdict, "not_ready");
+        assert!(compute_readiness_scores(1, 1, f64::NAN, 1.0, 0).is_err());
+    }
+
+    #[test]
     fn version_is_stable() {
         assert_eq!(ffi_schema_version(), 1);
-        assert_eq!(ffi_version_string(), "1.15");
+        assert_eq!(ffi_version_string(), "1.16");
         assert!(!core_version().is_empty());
     }
 

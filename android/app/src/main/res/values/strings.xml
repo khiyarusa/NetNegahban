@@ -540,4 +540,21 @@
     <string name="gaming_loss_component">افت بسته</string>
     <string name="gaming_spike_component">پرش</string>
     <string name="gaming_note">این عدد از همان اندازه‌گیری‌های واقعی پینگ ساخته می‌شود؛ هیچ بوستری در کار نیست.</string>
+    <string name="readiness_title">آمادگی تماس و پخش</string>
+    <string name="readiness_video_call">تماس تصویری</string>
+    <string name="readiness_streaming_sd">پخش SD</string>
+    <string name="readiness_streaming_hd">پخش HD</string>
+    <string name="readiness_streaming_4k">پخش 4K</string>
+    <string name="readiness_browsing">وب‌گردی</string>
+    <string name="readiness_ready">آماده</string>
+    <string name="readiness_limited">محدود</string>
+    <string name="readiness_not_ready">آماده نیست</string>
+    <string name="readiness_limiting">محدودکننده: %1$s</string>
+    <string name="readiness_factor_ping">پینگ</string>
+    <string name="readiness_factor_jitter">لرزش</string>
+    <string name="readiness_factor_loss">افت بسته</string>
+    <string name="readiness_factor_download">دانلود</string>
+    <string name="readiness_factor_upload">آپلود</string>
+    <string name="readiness_factor_none">ندارد</string>
+    <string name="readiness_note">این نتیجه از آخرین اندازه‌گیری واقعی ساخته شده و تخمینی است.</string>
 </resources>

@@ -99,3 +99,10 @@ data class GamingScoreData(
     val lossComponent: Int,
     val spikeComponent: Int,
 )
+
+data class ReadinessItemData(
+    val id: String,
+    val score: Int,
+    val verdict: String,
+    val limitingFactor: String,
+)

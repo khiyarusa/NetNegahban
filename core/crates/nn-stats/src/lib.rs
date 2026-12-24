@@ -320,6 +320,121 @@ pub fn gaming_score(
     })
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ReadinessItem {
+    pub id: &'static str,
+    pub score: u32,
+    pub verdict: &'static str,
+    pub limiting_factor: &'static str,
+}
+
+fn ratio_score(value: f64, required: f64) -> u32 {
+    if !value.is_finite() || value <= 0.0 || required <= 0.0 {
+        return 0;
+    }
+    ((value / required).clamp(0.0, 1.0) * 100.0).round() as u32
+}
+
+fn latency_score(value_ms: f64, good: f64, bad: f64) -> u32 {
+    if !value_ms.is_finite() || value_ms < 0.0 {
+        return 0;
+    }
+    if value_ms <= good {
+        100
+    } else if value_ms >= bad {
+        0
+    } else {
+        (((bad - value_ms) / (bad - good)) * 100.0).round() as u32
+    }
+}
+
+/// Call/streaming readiness scores with required thresholds and limiting factor.
+#[must_use]
+#[allow(clippy::vec_init_then_push)]
+pub fn readiness_scores(
+    download_bps: u64,
+    upload_bps: u64,
+    ping_ms: f64,
+    jitter_ms: f64,
+    loss_bp: u16,
+) -> Vec<ReadinessItem> {
+    let down_mbps = download_bps as f64 / 1_000_000.0;
+    let up_mbps = upload_bps as f64 / 1_000_000.0;
+    let call_components = [
+        ("upload", ratio_score(up_mbps, 0.75)),
+        ("download", ratio_score(down_mbps, 1.5)),
+        ("ping", latency_score(ping_ms, 80.0, 250.0)),
+        ("jitter", latency_score(jitter_ms, 20.0, 80.0)),
+        ("loss", ratio_score(1.0 - loss_bp as f64 / 10_000.0, 0.98)),
+    ];
+    let mut items = Vec::new();
+    items.push(readiness_item("video_call", 1.5, 0.75, &call_components));
+    items.push(readiness_item(
+        "streaming_sd",
+        3.0,
+        0.0,
+        &[
+            ("download", ratio_score(down_mbps, 3.0)),
+            ("ping", latency_score(ping_ms, 120.0, 400.0)),
+        ],
+    ));
+    items.push(readiness_item(
+        "streaming_hd",
+        8.0,
+        0.0,
+        &[
+            ("download", ratio_score(down_mbps, 8.0)),
+            ("ping", latency_score(ping_ms, 120.0, 400.0)),
+        ],
+    ));
+    items.push(readiness_item(
+        "streaming_4k",
+        25.0,
+        0.0,
+        &[
+            ("download", ratio_score(down_mbps, 25.0)),
+            ("ping", latency_score(ping_ms, 120.0, 400.0)),
+        ],
+    ));
+    items.push(readiness_item(
+        "browsing",
+        2.0,
+        0.0,
+        &[
+            ("download", ratio_score(down_mbps, 2.0)),
+            ("ping", latency_score(ping_ms, 100.0, 350.0)),
+        ],
+    ));
+    items
+}
+
+fn readiness_item(
+    id: &'static str,
+    _down: f64,
+    _up: f64,
+    components: &[(&'static str, u32)],
+) -> ReadinessItem {
+    let (limiting, min_score) = components
+        .iter()
+        .min_by_key(|(_, score)| *score)
+        .copied()
+        .unwrap_or(("unknown", 0));
+    let score = min_score;
+    let verdict = if score >= 85 {
+        "ready"
+    } else if score >= 60 {
+        "limited"
+    } else {
+        "not_ready"
+    };
+    ReadinessItem {
+        id,
+        score,
+        verdict,
+        limiting_factor: if score >= 85 { "none" } else { limiting },
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -422,5 +537,17 @@ mod tests {
         assert_eq!(poor.band, "poor");
         assert!(gaming_score(f64::NAN, 1.0, 0, 0, 10).is_none());
         assert!(gaming_score(10.0, 1.0, 0, 0, 0).is_none());
+    }
+    #[test]
+    fn readiness_scores_have_limiting_factor_and_thresholds() {
+        let good = readiness_scores(30_000_000, 5_000_000, 30.0, 8.0, 0);
+        assert_eq!(good.len(), 5);
+        assert!(good.iter().all(|i| i.verdict == "ready"));
+        let bad = readiness_scores(1_000_000, 200_000, 300.0, 90.0, 500);
+        let call = bad.iter().find(|i| i.id == "video_call").unwrap();
+        assert_eq!(call.verdict, "not_ready");
+        assert_ne!(call.limiting_factor, "none");
+        let four_k = bad.iter().find(|i| i.id == "streaming_4k").unwrap();
+        assert_eq!(four_k.limiting_factor, "download");
     }
 }

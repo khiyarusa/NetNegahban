@@ -11,6 +11,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.netnegahban.app.core.ffi.CoreFacade
 
 class SpeedModelTest {
     @Test
@@ -69,5 +70,15 @@ class SpeedModelTest {
         assertEquals(result.confidence, round.second.confidence)
         assertEquals(null, SpeedHistoryCodec.decode("garbage"))
         assertEquals(null, SpeedHistoryCodec.decode("NNSPEED1|a|b"))
+    }
+
+    @Test
+    fun readinessScoresComeFromRust() {
+        val good = CoreFacade.computeReadinessScores(30_000_000, 5_000_000, 30.0, 8.0, 0)
+        org.junit.Assert.assertEquals(5, good.size)
+        org.junit.Assert.assertEquals("ready", good.first().verdict)
+        val bad = CoreFacade.computeReadinessScores(1_000_000, 200_000, 300.0, 90.0, 500)
+        org.junit.Assert.assertEquals("not_ready", bad.first().verdict)
+        org.junit.Assert.assertNotEquals("none", bad.first().limitingFactor)
     }
 }
