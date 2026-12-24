@@ -96,7 +96,7 @@ fun PlanRoute(onBack: () -> Unit) {
             onSave = {
                 scope.launch {
                     repo.save(it)
-                    warningRepo.resetForRenewal()
+                    warningRepo.syncPlan(it)
                 }
                 draft = it
                 editing = false
