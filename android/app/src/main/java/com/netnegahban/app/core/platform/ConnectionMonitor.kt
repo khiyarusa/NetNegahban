@@ -1,9 +1,12 @@
 package com.netnegahban.app.core.platform
 
+import android.Manifest
+import android.annotation.SuppressLint
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
@@ -216,11 +219,19 @@ class ConnectionMonitor(
         }
     }
 
+    @SuppressLint("MissingPermission")
+    private fun safeDataNetworkType(tm: TelephonyManager): Int {
+        val granted = context.checkSelfPermission(Manifest.permission.READ_PHONE_STATE) ==
+            PackageManager.PERMISSION_GRANTED
+        if (!granted) return TelephonyManager.NETWORK_TYPE_UNKNOWN
+        return runCatching { tm.dataNetworkType }.getOrDefault(TelephonyManager.NETWORK_TYPE_UNKNOWN)
+    }
+
     private fun emitInitialTelephony(tm: TelephonyManager) {
         runCatching {
             val operator = tm.networkOperatorName?.takeIf { it.isNotBlank() }
                 ?: tm.simOperatorName?.takeIf { it.isNotBlank() }
-            val rat = ConnectionEventMapper.ratFromNetworkType(tm.dataNetworkType)
+            val rat = ConnectionEventMapper.ratFromNetworkType(safeDataNetworkType(tm))
             val roaming = runCatching { tm.isNetworkRoaming }.getOrDefault(false)
             emit(bridge.applyTelephony(operator, rat, null, 0, roaming))
         }
@@ -247,7 +258,7 @@ class ConnectionMonitor(
             val dbm = extractDbm(signalStrength)
             val operator = tm.networkOperatorName?.takeIf { it.isNotBlank() }
                 ?: tm.simOperatorName?.takeIf { it.isNotBlank() }
-            val rat = ConnectionEventMapper.ratFromNetworkType(tm.dataNetworkType)
+            val rat = ConnectionEventMapper.ratFromNetworkType(safeDataNetworkType(tm))
             val roaming = runCatching { tm.isNetworkRoaming }.getOrDefault(false)
             emit(bridge.applyTelephony(operator, rat, dbm, level, roaming))
         }
