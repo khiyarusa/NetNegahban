@@ -1,3 +1,6 @@
+import java.io.File
+import java.util.zip.ZipFile
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -138,11 +141,11 @@ tasks.register("extractJnaNative") {
         val jar = jnaDesktop.singleFile
         val outDir = jnaNativeDir.get().asFile
         outDir.mkdirs()
-        java.util.zip.ZipFile(jar).use { zip ->
+        ZipFile(jar).use { zip ->
             for (entry in zip.entries()) {
                 if (entry.name.endsWith("linux-x86-64/libjnidispatch.so")) {
                     zip.getInputStream(entry).use { input ->
-                        java.io.File(outDir, "libjnidispatch.so").outputStream().use { output ->
+                        File(outDir, "libjnidispatch.so").outputStream().use { output ->
                             input.copyTo(output)
                         }
                     }
