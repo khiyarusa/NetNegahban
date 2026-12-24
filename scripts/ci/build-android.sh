@@ -7,12 +7,12 @@ cd "$ROOT/core"
 
 echo "::group::Host FFI library + Kotlin bindings"
 cargo build -p nn-ffi --locked
-rm -rf "$ROOT/android/generated/uniffi"
-mkdir -p "$ROOT/android/generated/uniffi"
+rm -rf "$ROOT/android/app/build/generated/uniffi"
+mkdir -p "$ROOT/android/app/build/generated/uniffi"
 cargo run -p nn-ffi --features cli --bin uniffi-bindgen -- generate \
   --library target/debug/libnetnegahban_core.so \
-  --language kotlin --out-dir "$ROOT/android/generated/uniffi"
-test -s "$ROOT/android/generated/uniffi/uniffi/netnegahban_core/netnegahban_core.kt"
+  --language kotlin --out-dir "$ROOT/android/app/build/generated/uniffi"
+test -s "$ROOT/android/app/build/generated/uniffi/uniffi/netnegahban_core/netnegahban_core.kt"
 echo "::endgroup::"
 
 echo "::group::Cross-compile native library per ABI"

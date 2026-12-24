@@ -270,7 +270,7 @@ class ConnectionMonitor(
             for (cs in strengths) {
                 val value = when (cs) {
                     is CellSignalStrengthLte -> cs.rsrp
-                    is CellSignalStrengthGsm -> cs.rssi
+                    is CellSignalStrengthGsm -> cs.dbm
                     is CellSignalStrengthWcdma -> cs.dbm
                     else -> null
                 }

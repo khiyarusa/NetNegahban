@@ -61,7 +61,7 @@ android {
     }
     sourceSets {
         getByName("main") {
-            java.srcDirs("src/main/java", "$rootDir/generated/uniffi")
+            java.srcDirs("src/main/java", project.layout.buildDirectory.dir("generated/uniffi").get().asFile.absolutePath)
         }
     }
     packaging {
