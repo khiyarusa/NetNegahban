@@ -1,0 +1,4 @@
+[bindings.kotlin]
+# Use the Android-safe cleaner path (SystemCleaner only on API 34+, JNA fallback below)
+# so generated bindings do not reference java.lang.ref.Cleaner on old devices.
+android_cleaner = true
