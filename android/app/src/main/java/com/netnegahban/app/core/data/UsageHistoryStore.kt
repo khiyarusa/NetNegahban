@@ -76,6 +76,10 @@ class UsageHistoryStore(private val context: Context) {
 
     suspend fun readAll(): List<UsageDayRecord> = records.first()
 
+    suspend fun clear() {
+        context.usageHistoryStore.edit { it.clear() }
+    }
+
     suspend fun replaceAll(records: List<UsageDayRecord>) {
         context.usageHistoryStore.edit { prefs ->
             val next = records.filter { it.epochDay >= 0 }

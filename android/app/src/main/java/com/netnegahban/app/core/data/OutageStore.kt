@@ -54,6 +54,10 @@ class OutageStore(private val context: Context) {
     }
 
     suspend fun readAll(): List<OutageSampleData> = samples.first()
+
+    suspend fun clear() {
+        context.outageDataStore.edit { it.clear() }
+    }
 }
 
 object OutageRecorder {

@@ -53,6 +53,7 @@ import com.netnegahban.app.ui.onboarding.OnboardingScreen
 import com.netnegahban.app.ui.ping.PingRoute
 import com.netnegahban.app.ui.screens.PlaceholderScreen
 import com.netnegahban.app.ui.export.ExportScreen
+import com.netnegahban.app.ui.privacy.PrivacyRoute
 import com.netnegahban.app.ui.export.ReportScreen
 import com.netnegahban.app.ui.export.ShareCardsScreen
 import com.netnegahban.app.ui.settings.SettingsScreen
@@ -81,6 +82,7 @@ object Routes {
     const val EXPORT = "export"
     const val SHARE_CARDS = "share_cards"
     const val REPORT = "report"
+    const val PRIVACY = "privacy"
 }
 
 @Composable
@@ -186,7 +188,7 @@ fun NetNegahbanApp(
         NavHost(
             navController = navController,
             startDestination = when (initialDestination) {
-                Routes.SPEED, Routes.USAGE, Routes.PLAN, Routes.SETTINGS, Routes.HOME, Routes.EXPORT, Routes.SHARE_CARDS, Routes.REPORT -> initialDestination
+                Routes.SPEED, Routes.USAGE, Routes.PLAN, Routes.SETTINGS, Routes.HOME, Routes.EXPORT, Routes.SHARE_CARDS, Routes.REPORT, Routes.PRIVACY -> initialDestination
                 else -> Routes.HOME
             },
             modifier = Modifier.safeDrawingPadding(),
@@ -259,6 +261,7 @@ fun NetNegahbanApp(
                     onOpenExport = { navController.navigate(Routes.EXPORT) },
                     onOpenShare = { navController.navigate(Routes.SHARE_CARDS) },
                     onOpenReport = { navController.navigate(Routes.REPORT) },
+                    onOpenPrivacy = { navController.navigate(Routes.PRIVACY) },
                 )
             }
             composable(Routes.EXPORT) {
@@ -272,6 +275,12 @@ fun NetNegahbanApp(
             }
             composable(Routes.REPORT) {
                 ReportScreen(onBack = { navController.popBackStack() })
+            }
+            composable(Routes.PRIVACY) {
+                PrivacyRoute(
+                    onBack = { navController.popBackStack() },
+                    onOpenExport = { navController.navigate(Routes.EXPORT) },
+                )
             }
         }
     }

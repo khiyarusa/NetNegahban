@@ -54,3 +54,5 @@ least-privilege permissions, per-job timeouts and self-tests for the gate script
 existing docs rules and moved them into `scripts/ci/check-docs.sh` (no gate removed). Lesson:
 verify YAML job parsing over the actual `jobs:` block, not the whole file, because `on.push:`
 also matches a naive 2-space key pattern.
+
+2026-12-24 (stage 24): docs job now runs check-privacy.sh on every push; size-budget self-test plants banned SDK and endpoint fixtures to prove the privacy gate fails closed. Gate script accepts a root argument like check-docs/check-secrets so temp fixtures work.

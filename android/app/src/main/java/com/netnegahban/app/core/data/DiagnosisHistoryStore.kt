@@ -57,6 +57,10 @@ class DiagnosisHistoryStore(private val context: Context) {
     suspend fun readAll(): List<ExportDiagnosisData> =
         DiagnosisHistoryCodec.decodeAll(context.diagnosisHistoryDataStore.data.first()[key])
 
+    suspend fun clear() {
+        context.diagnosisHistoryDataStore.edit { it.clear() }
+    }
+
     suspend fun replaceAll(records: List<ExportDiagnosisData>) {
         context.diagnosisHistoryDataStore.edit { prefs ->
             prefs[key] = records.distinctBy { it.createdAtMs to it.primaryCauseId }

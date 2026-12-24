@@ -48,6 +48,10 @@ class OutageArchiveStore(private val context: Context) {
     suspend fun readAll(): List<OutageEpisodeData> =
         OutageArchiveCodec.decodeAll(context.outageArchiveDataStore.data.first()[key])
 
+    suspend fun clear() {
+        context.outageArchiveDataStore.edit { it.clear() }
+    }
+
     suspend fun replaceAll(episodes: List<OutageEpisodeData>) {
         context.outageArchiveDataStore.edit { prefs ->
             prefs[key] = episodes.distinctBy { it.kind to it.startMs }

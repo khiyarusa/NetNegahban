@@ -68,6 +68,7 @@ fun SettingsScreen(
     onOpenExport: () -> Unit = {},
     onOpenShare: () -> Unit = {},
     onOpenReport: () -> Unit = {},
+    onOpenPrivacy: () -> Unit = {},
 ) {
     val systemTag = LocalConfiguration.current.locales[0]?.language ?: "fa"
     val effective = effectiveLanguage(settings.language, systemTag)
@@ -205,6 +206,7 @@ fun SettingsScreen(
                     NnSecondaryButton(text = stringResource(R.string.settings_open_export), onClick = onOpenExport)
                     NnSecondaryButton(text = stringResource(R.string.settings_open_share), onClick = onOpenShare)
                     NnSecondaryButton(text = stringResource(R.string.settings_open_report), onClick = onOpenReport)
+                    NnSecondaryButton(text = stringResource(R.string.settings_open_privacy), onClick = onOpenPrivacy)
                 }
             }
         }

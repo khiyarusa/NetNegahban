@@ -102,6 +102,10 @@ class WarningRepository(private val context: Context) {
         }
     }
 
+    suspend fun clear() {
+        context.warningDataStore.edit { it.clear() }
+    }
+
     suspend fun syncPlan(draft: com.netnegahban.app.core.model.PlanDraft) {
         context.warningDataStore.edit {
             val fingerprint = listOf(

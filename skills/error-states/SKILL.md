@@ -66,3 +66,5 @@ After each stage that uses this skill, append one dated line under a `## Lessons
 2026-12-24 (stage 21): Guardian states: off, active, stale (killed/force-stopped/OEM with kind explanation), fallback (Android 15 timeout/boot WorkManager), notifications denied hint, Android 15 onTimeout graceful fallback; no crash on FGS refusal. Boot receiver handles BOOT_COMPLETED + MY_PACKAGE_REPLACED and routes Android 15+ to fallback.
 
 2026-12-24 (stage 23): Import errors are distinct localized codes: not-bundle (1011), newer app (1012), corrupt/truncated (1013), too large (1014), plus apply-failed; validation happens before writes so corrupt files never half-apply and share-target absence offers save-PNG fallback.
+
+2026-12-24 (stage 24): Privacy wipe has explicit IDLE/CONFIRM/WORKING/DONE/FAILED states; failure offers retry and never claims success because WipeManager re-reads inventory and returns null if anything remains; permission rows show granted/denied text+icon with settings fallback.

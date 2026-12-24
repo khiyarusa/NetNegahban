@@ -94,6 +94,10 @@ class SettingsRepository(private val context: Context) {
         context.settingsDataStore.edit { it[SettingsKeys.COACH_MARKS_DISMISSED] = true }
     }
 
+    suspend fun clear() {
+        context.settingsDataStore.edit { it.clear() }
+    }
+
     suspend fun currentLanguageBlocking(): String = context.settingsDataStore.data
         .catch { emit(androidx.datastore.preferences.core.emptyPreferences()) }
         .first()[SettingsKeys.LANGUAGE] ?: AppLanguage.SYSTEM.name

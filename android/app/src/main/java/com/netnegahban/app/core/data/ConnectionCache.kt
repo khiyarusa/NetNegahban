@@ -35,6 +35,12 @@ object ConnectionSnapshotCache {
         }
     }
 
+    fun clear(context: Context) {
+        runCatching {
+            context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().clear().apply()
+        }
+    }
+
     fun load(context: Context): CachedConnection? = runCatching {
         val prefs = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
         val updated = prefs.getLong(KEY_UPDATED, 0L)

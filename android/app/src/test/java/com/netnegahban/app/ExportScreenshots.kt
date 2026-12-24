@@ -79,7 +79,7 @@ private fun planCard(language: AppLanguage): ShareCardData {
         line1 = formatter.digits("12") + (if (fa) " روز مانده" else " days left"),
         line2 = (if (fa) "تخمین پایان: " else "Estimated end: ") + formatter.jalali(JalaliParts(1404, 1, 12)),
         line3 = if (fa) "تخمینی" else "Estimate",
-        contextLabel = if (fa) "نگهبان اینترنت" else "NetNegahban",
+        contextLabel = formatter.jalali(JalaliParts(1404, 1, 12)),
     )
 }
 
@@ -94,7 +94,7 @@ private fun outageCard(language: AppLanguage): ShareCardData {
         line1 = if (fa) "مدت: ۱۲ دقیقه" else "Duration: 12 min",
         line2 = (if (fa) "آخرین رویداد: " else "Last event: ") + formatter.jalali(JalaliParts(1404, 1, 12)),
         line3 = if (fa) "اینترنت وصل نبود" else "Internet was not reachable",
-        contextLabel = if (fa) "نگهبان اینترنت" else "NetNegahban",
+        contextLabel = formatter.jalali(JalaliParts(1404, 1, 12)),
     )
 }
 

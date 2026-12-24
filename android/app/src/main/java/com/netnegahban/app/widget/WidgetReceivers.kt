@@ -32,6 +32,12 @@ object WidgetUpdateBus {
 
     fun lastRefresh(context: Context): Long =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong(LAST_REFRESH, 0L)
+
+    fun clear(context: Context) {
+        runCatching {
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply()
+        }
+    }
 }
 
 abstract class LocalOnlyWidgetProvider : AppWidgetProvider() {

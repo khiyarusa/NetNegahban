@@ -69,6 +69,8 @@ jobs:
         run: bash scripts/ci/check-architecture.sh
       - name: Check i18n fa/en/ru completeness and hardcoded strings
         run: bash scripts/ci/check-i18n.sh
+      - name: Check privacy gates (banned SDKs, endpoints, cleartext, logs)
+        run: bash scripts/ci/check-privacy.sh
 
   secrets:
     name: Secret scan
@@ -324,4 +326,22 @@ jobs:
             echo "expected check-secrets to fail on planted keystore" >&2; exit 1
           fi
           rm -rf "$tmp2"
+          tmp3=$(mktemp -d)
+          cp -r scripts "$tmp3/scripts"
+          mkdir -p "$tmp3/android/app"
+          echo 'implementation("com.google.firebase:firebase-analytics:1.0.0")' > "$tmp3/android/app/build.gradle.kts"
+          if bash scripts/ci/check-privacy.sh "$tmp3" >/dev/null 2>&1; then
+            echo "expected check-privacy to fail on planted banned SDK" >&2; exit 1
+          fi
+          rm -rf "$tmp3"
+          tmp4=$(mktemp -d)
+          cp -r scripts "$tmp4/scripts"
+          mkdir -p "$tmp4/android/app/src/main/java" "$tmp4/android/app/src/main/res/xml"
+          printf '<network-security-config><base-config cleartextTrafficPermitted="false" /></network-security-config>' > "$tmp4/android/app/src/main/res/xml/network_security_config.xml"
+          printf '<manifest><application android:networkSecurityConfig="@xml/network_security_config" /></manifest>' > "$tmp4/android/app/src/main/AndroidManifest.xml"
+          echo 'val x = "https://tracker.example.com/collect"' > "$tmp4/android/app/src/main/java/Foo.kt"
+          if bash scripts/ci/check-privacy.sh "$tmp4" >/dev/null 2>&1; then
+            echo "expected check-privacy to fail on planted endpoint" >&2; exit 1
+          fi
+          rm -rf "$tmp4"
           echo "gate-self-tests-ok"

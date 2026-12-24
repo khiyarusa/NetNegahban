@@ -18,19 +18,31 @@ copy may not promise more than the code does; code may not do more than the copy
 
 ## 2. Data inventory (complete; anything not listed must not be collected)
 
+Verified in stage 24 against repositories and stores. All storage is app-private
+(Android file-based encryption on modern devices); nothing is backed up
+(`allowBackup=false`, extraction rules exclude everything).
+
 | Data | Where stored | Leaves device? | Retention | User control |
 |---|---|---|---|---|
-| Speed/ping/DNS results | Room DB | Only inside test traffic itself | Until wipe/prune setting | Delete single/all, export |
-| Per-app usage (package names + bytes) | Room DB | Never | Snapshots ≤ 13 months default | Permission revoke, wipe, export warning |
-| Plans (operator, volume, Jalali dates, SIM slot) | Room DB | Never | Until archived/deleted | Edit/delete |
-| Signal/outage samples | Room DB | Never | ≤ 90 days default | Guardian off, wipe |
-| SSID/BSSID | **Live display only**; history stores salted hash | Never | Hash with sample retention | — |
-| Settings (language, theme, thresholds…) | DataStore | Never | Until wipe | Reset |
-| Guardian opt-in, quiet hours, daily local-check counters, heartbeat | DataStore | Never | Until wipe | Guardian off, wipe |
-| Last foreground connection snapshot (transport/operator/RAT/quality) + widget refresh timestamps | App-private SharedPreferences | Never | Overwritten / until wipe | Guardian off, wipe |
-| Saved diagnosis summaries, imported outage archive | DataStore | Never | ≤100 diagnoses / ≤2000 outages, until wipe | Import replace / wipe |
-| Crash records (stack, versions, screen id) | App-private file | Only if user copies/shares | Last 5 | View/delete |
-| Diagnostics report | Generated on demand | Only if user shares | Not stored | Copy button |
+| Speed/ping/DNS results | DataStore `netnegahban_speed_history` (JSON line codec `NNSPEED1`) | Only inside a user-started test itself | Max 200 tests / until wipe | Delete all via wipe; export JSON/CSV |
+| Daily usage snapshots (mobile/Wi-Fi bytes) | DataStore `netnegahban_usage_history` (`NNUSAGE1`) | Never | 3–24 months configurable, ≤400 days | Retention setting, wipe, export |
+| Plan (operator template, volume, Jalali period, night quota) | DataStore `netnegahban_plan` | Never | Until overwritten/wiped | Edit/export/wipe |
+| Plan warning prefs/threshold state | DataStore `netnegahban_plan_warnings` | Never | Until wiped | Settings/wipe |
+| Connection/outage samples | DataStore `netnegahban_outages` (`NNOUT1`, newline capped) | Never | ≤1000 samples / wipe | Guardian off, wipe |
+| Outage episode archive (imported/merged) | DataStore `netnegahban_outage_archive` (`NNARCH1`) | Never | ≤2000 episodes / wipe | Import replace, wipe |
+| Diagnosis history | DataStore `netnegahban_diagnosis_history` (`NNDIAG1`) | Never | ≤100 recent / wipe | Wipe, export |
+| Guardian opt-in, quiet hours, daily counters, heartbeat, fallback state | DataStore `netnegahban_guardian` | Never | Until wipe | Guardian off, wipe |
+| App settings (language, numerals, onboarding, coach marks) | DataStore `netnegahban_settings` | Never | Until wipe | Settings, wipe resets onboarding |
+| Last foreground connection snapshot (transport/operator/RAT/quality) | SharedPreferences `netnegahban_connection_cache` | Never | Overwritten / wiped | Wipe |
+| Widget update timestamps + launcher widget/tile state | SharedPreferences `widget_update_state`, system AppWidget state | Never | Wipe clears prefs and refreshes widgets to empty setup | Wipe |
+| Share-card cache files | App cache `cache/share/*.png` | Only when user shares/saves | Cleared on wipe / cache eviction | Wipe clears cache dir |
+| Exported files / share cards / reports | User-chosen SAF destination or system share target | Only when user explicitly initiates | User-controlled | User chooses destination |
+| Crash records | Not implemented until stage 32 (must be local-only, user-shared) | Only if user copies/shares | Last 5 | View/delete |
+
+**SSID/BSSID and neighbour data:** never persisted; Wi-Fi scan results live in memory
+while the Wi-Fi screen is open. **IP/hostnames:** user-entered ping targets and test
+server hostnames are transient network parameters; no IMEI/IMSI/Android ID/account
+exists anywhere in the schema or stores.
 
 **Never collected, in any form:** name, phone number, email, account credentials (especially operator
 credentials — never ask, never scrape), IMEI/IMSI/serial, advertising ID, Android ID, precise or
@@ -90,22 +102,67 @@ seeing source IP during a user-started test (inherent to any speed test — disc
 
 ## 5. Permissions (minimal, contextual, explained)
 
+Verified against `AndroidManifest.xml` by `PrivacyTest.manifestPermissionSnapshotMatchesAuditedList`.
+The app declares exactly these 10 permissions:
+
 | Permission | Feature | When asked | If denied |
 |---|---|---|---|
-| `INTERNET`, `ACCESS_NETWORK_STATE` | Tests, connection state | Install-time (normal); explained in onboarding | — |
-| `ACCESS_WIFI_STATE`, `CHANGE_WIFI_STATE` (scan only) | Wi-Fi analysis | In context | Channel advice reduced, explained |
-| Location (fine, ≤ Android 12) / `NEARBY_WIFI_DEVICES` (13+) | SSID + scan results | Only when opening Wi-Fi screen, with why | No SSID/neighbours; signal % still shown |
-| `READ_PHONE_STATE` (subset) | Operator/RAT/signal detail | In context on signal screen | Basic operator name only |
-| Usage access (special, settings) | Per-app usage | Education screen → settings deep link | Totals-only mode labelled |
-| `POST_NOTIFICATIONS` (13+) | Plan/outage alerts | When enabling alerts | In-app banners |
-| `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_DATA_SYNC` | Local-only guardian (no background network tests) | When enabling guardian | WorkManager fallback, explained in settings |
-| `RECEIVE_BOOT_COMPLETED` | Restart guardian after reboot (if enabled) | With guardian | Manual restart note |
-| Exact alarm | Only if a threshold reminder truly needs it | Prefer inexact/WorkManager; justify or drop | Inexact reminder |
+| `INTERNET`, `ACCESS_NETWORK_STATE` | User-started speed/ping/DNS tests, connection state | Install-time (normal); explained in onboarding | Tests unavailable; local history/plan/settings still work |
+| `ACCESS_WIFI_STATE` | Wi-Fi channel analysis and current connection | Install-time (normal) | No Wi-Fi info; cellular/plan screens still work |
+| `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` | Nearby Wi-Fi scan list (Android 12 and lower; newer versions may still gate SSID/scan) | In context on Wi-Fi screen, with why + revoke path | Current connection only without neighbour list/SSID |
+| `POST_NOTIFICATIONS` (13+) | Optional plan alerts, guardian status/alerts | Education card then system prompt when enabling | In-app banners and guardian settings hint only |
+| `PACKAGE_USAGE_STATS` (special app access) | Per-app usage breakdown | Education screen → usage-access settings deep-link | Device totals only, labelled; plan/history still work |
+| `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_DATA_SYNC` | Optional local-only guardian (no background network tests; Android 15 timeout falls back to WorkManager) | When enabling guardian in Settings | WorkManager fallback with honest copy |
+| `RECEIVE_BOOT_COMPLETED` | Restart enabled guardian after reboot / app update | When optimising guardian settings | Manual restart next time app opens |
+
+Not declared in v1 (and never requested): `READ_PHONE_STATE`, `CHANGE_WIFI_STATE`,
+`NEARBY_WIFI_DEVICES`, `READ_SMS`, `CALL_PHONE`, `ACCESS_BACKGROUND_LOCATION`,
+`QUERY_ALL_PACKAGES`, `MANAGE_EXTERNAL_STORAGE`, `SYSTEM_ALERT_WINDOW`,
+`REQUEST_INSTALL_PACKAGES`, `WAKE_LOCK`, VPN service, accessibility service.
+Signal/operator detail degrades honestly when the platform does not expose it.
+`RequestedPermissions` snapshot is unit-tested; adding any permission requires an ADR,
+this table, the privacy screen and the manifest snapshot test to change together.
 
 Rules: never ask at first launch (except none); education screen before system dialog (what, why,
 what happens if no, how to revoke); re-check on every use (revocation mid-session is normal);
 never request location for analytics-shaped reasons; permission list in manifest is reviewed per
 release against this table — a new permission = ADR + privacy-screen update + store declaration update.
+
+### 5.1 Encryption at rest decision (stage 24)
+
+Evaluated adding SQLCipher + Keystore-wrapped key. Decision: **not adopted for v1**;
+the app relies on Android file-based encryption (enabled on modern devices) plus the
+app-private sandbox, `allowBackup=false` and no cloud sync. Reasons: SQLCipher's
+native library adds several MB per ABI (APK is 4.65 MB arm64 today against a 15 MB
+budget; SQLCipher would be a large share of the remaining headroom), adds key
+derivation/decryption CPU cost on weak phones, and introduces a key-loss recovery
+path with no data to recover. If a future stage introduces a large room-scale DB
+and measurements show it stays within budgets, SQLCipher can be revisited with
+Keystore + recovery UX; until then this is documented honestly rather than claimed
+as "encrypted by us".
+
+### 5.2 One-tap wipe (stage 24)
+
+`WipeManager` stops the guardian service, cancels WorkManager jobs (guardian
+fallback, plan warnings, widget refresh), cancels notifications, clears all nine
+DataStore stores plus connection/widget SharedPreferences and the share-card cache
+directory, refreshes widgets/tile to the empty setup state and re-reads the
+inventory. The wipe reports success only when the post-wipe inventory is empty;
+otherwise it surfaces a retry error. Settings reset to defaults (onboarding
+version 0) so the app returns to onboarding. Seeded→empty integration test covers
+tests, usage, plan, warnings, guardian, outages, diagnoses, archive and settings.
+
+### 5.3 Network and log audit (stage 24)
+
+`scripts/ci/check-privacy.sh` runs in CI and enforces: no banned tracking/ad SDKs
+(`firebase`, `crashlytics`, `mixpanel`, `amplitude`, `adjust`, `appsflyer`, `sentry`,
+`facebook`, `admob`, `onesignal`, etc.); production code URL literals restricted to
+the bundled `https://speed.cloudflare.com` allowlist; cleartext disabled via
+`network_security_config.xml` (`cleartextTrafficPermitted="false"`) and manifest;
+no production Android `Log.*`/`println`/`printStackTrace` and no Rust production
+`println!/eprintln!/dbg!` statements. CI self-tests plant a banned dependency and
+an unexpected endpoint fixture and require the gate to fail. Crash reporting remains
+local-only (stage 32) and no analytics dependency exists in the Gradle/Cargo graphs.
 
 ## 6. Network egress rules
 

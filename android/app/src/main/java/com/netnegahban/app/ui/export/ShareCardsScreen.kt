@@ -99,7 +99,7 @@ object ShareCardRepository {
                 line1 = localized.getString(R.string.plan_days_left, formatter.digits(status.daysLeft.toString())),
                 line2 = "${localized.getString(R.string.share_predicted_label)}: $predicted",
                 line3 = localized.getString(R.string.plan_estimate_chip),
-                contextLabel = localized.getString(R.string.share_mark),
+                contextLabel = jalaliDate(localized, formatter, System.currentTimeMillis()),
             )
         }.getOrNull()
         val outage = runCatching {
@@ -119,7 +119,7 @@ object ShareCardRepository {
                 line1 = localized.getString(R.string.outage_duration, formatter.digits(minutes.toString())),
                 line2 = "${localized.getString(R.string.share_outage_last_label)}: ${jalaliDate(localized, formatter, last.startMs)}",
                 line3 = localized.getString(outageKindRes(last.kind)),
-                contextLabel = localized.getString(R.string.share_mark),
+                contextLabel = jalaliDate(localized, formatter, System.currentTimeMillis()),
             )
         }.getOrNull()
         return mapOf("speed" to speed, "plan" to plan, "outage" to outage)

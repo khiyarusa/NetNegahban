@@ -66,4 +66,8 @@ class PlanRepository(private val context: Context) {
         }
         WarningRepository(context).syncPlan(draft)
     }
+
+    suspend fun clear() {
+        context.planDataStore.edit { it.clear() }
+    }
 }

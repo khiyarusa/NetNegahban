@@ -223,4 +223,8 @@ class GuardianRepository(private val context: Context) {
     suspend fun markSummary(dayKey: Long) = context.guardianDataStore.edit {
         it[GuardianKeys.LAST_SUMMARY_DAY] = dayKey
     }
+
+    suspend fun clear() {
+        context.guardianDataStore.edit { it.clear() }
+    }
 }
