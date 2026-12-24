@@ -272,7 +272,7 @@
     <string name="dns_guidance_title">Private DNS guidance</string>
     <string name="dns_guidance_body">The app never changes DNS itself. If you want, set Private DNS (DoT) to the recommended resolver in phone settings and test again.</string>
     <string name="dns_open_settings">Open network settings</string>
-    <string name="dns_settings_fallback">If it did not open: Phone settings → Network & internet → Private DNS.</string>
+    <string name="dns_settings_fallback">If it did not open: Phone settings → Network &amp; internet → Private DNS.</string>
     <string name="dns_explain_title">What DNS does and does not do</string>
     <string name="dns_explain_body">DNS only turns names into addresses; it does not increase download speed and does not bypass filtering by itself. Slow or broken DNS makes sites open late.</string>
     <string name="dns_retry">Test again</string>
