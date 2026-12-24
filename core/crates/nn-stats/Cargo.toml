@@ -7,7 +7,7 @@ description = "NetNegahban statistics: percentiles, jitter, loss, thresholds, sc
 publish = false
 
 [dependencies]
-nn-core = { path = "../nn-core" }
+nn-core = { path = "../nn-core", version = "0.1.0" }
 
 [dev-dependencies]
 proptest.workspace = true

@@ -15,11 +15,11 @@ name = "uniffi-bindgen"
 path = "uniffi-bindgen.rs"
 
 [dependencies]
-nn-core = { path = "../nn-core" }
-nn-stats = { path = "../nn-stats" }
-nn-measure = { path = "../nn-measure" }
-nn-diagnosis = { path = "../nn-diagnosis" }
-nn-plan = { path = "../nn-plan" }
+nn-core = { path = "../nn-core", version = "0.1.0" }
+nn-stats = { path = "../nn-stats", version = "0.1.0" }
+nn-measure = { path = "../nn-measure", version = "0.1.0" }
+nn-diagnosis = { path = "../nn-diagnosis", version = "0.1.0" }
+nn-plan = { path = "../nn-plan", version = "0.1.0" }
 uniffi = { workspace = true, features = ["cli"] }
 
 [dev-dependencies]
