@@ -727,8 +727,6 @@
     <string name="report_privacy">این گزارش فقط از داده‌های همین گوشی ساخته شده و نام یا رمز وای‌فای، SSID/BSSID یا موقعیت در آن نیست.</string>
     <string name="report_plan">بسته %1$s با حجم %2$s بایت</string>
     <string name="report_diagnosis_item">تشخیص %1$s: %2$s</string>
-    <string name="export_title">خروجی و اشتراک داده</string>
-    <string name="export_preview_title">چه چیزی از گوشی بیرون می‌رود؟</string>
     <string name="export_preview_body">فقط داده‌های خودت: تست‌ها، مصرف روزانه، بسته، قطعی‌ها، تشخیص‌ها و تنظیمات. هیچ ارسال خودکاری انجام نمی‌شود.</string>
     <string name="export_counts">%1$s تست · %2$s روز مصرف · %3$s قطعی</string>
     <string name="export_plan_included">بسته اینترنت هم داخل فایل است.</string>
@@ -736,7 +734,6 @@
     <string name="export_privacy_note">نام شبکه، BSSID، IP و شناسه دستگاه داخل فایل نیست.</string>
     <string name="export_json">JSON</string>
     <string name="export_csv">CSV</string>
-    <string name="export_action">ساخت و ذخیره خروجی</string>
     <string name="export_busy">در حال ساخت…</string>
     <string name="export_saved">فایل در جای انتخابی تو ذخیره شد.</string>
     <string name="export_failed">ساخت خروجی انجام نشد.</string>
@@ -751,16 +748,4 @@
     <string name="import_too_large">فایل بزرگ‌تر از ۱۰ مگابایت است.</string>
     <string name="share_preview">پیش‌نمایش کارت</string>
     <string name="share_action">اشتراک کارت</string>
-    <string name="share_speed_title">نتیجه تست سرعت</string>
-    <string name="share_plan_title">باقی‌مانده بسته</string>
-    <string name="share_outage_title">خلاصه قطعی‌ها</string>
-    <string name="share_mark">NetNegahban · روی همین گوشی</string>
-    <string name="report_title">گزارش نگهبان اینترنت</string>
-    <string name="report_tests">تعداد تست‌ها: %1$d</string>
-    <string name="report_usage">مصرف موبایل: %1$d بایت · وای‌فای: %2$d بایت</string>
-    <string name="report_outages">رویدادهای قطعی: %1$d</string>
-    <string name="report_diagnoses">تشخیص‌های ذخیره‌شده: %1$d</string>
-    <string name="report_privacy">این گزارش روی همین گوشی ساخته شده و شناسه شبکه یا دستگاه ندارد.</string>
-    <string name="report_plan">اپراتور: %1$s · حجم: %2$d بایت</string>
-    <string name="report_diagnosis_item">%1$d · %2$s</string>
 </resources>

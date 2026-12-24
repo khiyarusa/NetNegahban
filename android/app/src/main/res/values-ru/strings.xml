@@ -727,8 +727,6 @@
     <string name="report_privacy">Этот отчёт построен только по данным этого телефона и не содержит имён или паролей Wi-Fi, SSID/BSSID и геолокации.</string>
     <string name="report_plan">Тариф %1$s объёмом %2$s байт</string>
     <string name="report_diagnosis_item">Диагностика %1$s: %2$s</string>
-    <string name="export_title">Экспорт и отправка данных</string>
-    <string name="export_preview_title">Что покидает телефон?</string>
     <string name="export_preview_body">Только ваши данные: тесты, расход по дням, тариф, сбои, диагностика и настройки. Автоматически ничего не отправляется.</string>
     <string name="export_counts">Тестов: %1$s · дней расхода: %2$s · сбоев: %3$s</string>
     <string name="export_plan_included">Ваш тарифный пакет включён.</string>
@@ -736,7 +734,6 @@
     <string name="export_privacy_note">SSID, BSSID, IP-адрес и идентификаторы устройства не включаются.</string>
     <string name="export_json">JSON</string>
     <string name="export_csv">CSV</string>
-    <string name="export_action">Создать и сохранить экспорт</string>
     <string name="export_busy">Создание…</string>
     <string name="export_saved">Файл сохранён в выбранном месте.</string>
     <string name="export_failed">Не удалось создать экспорт.</string>
@@ -751,16 +748,4 @@
     <string name="import_too_large">Файл больше 10 МБ.</string>
     <string name="share_preview">Предпросмотр карточки</string>
     <string name="share_action">Поделиться карточкой</string>
-    <string name="share_speed_title">Результат теста скорости</string>
-    <string name="share_plan_title">Остаток тарифа</string>
-    <string name="share_outage_title">Сводка сбоев</string>
-    <string name="share_mark">NetNegahban · на этом устройстве</string>
-    <string name="report_title">Отчёт NetNegahban</string>
-    <string name="report_tests">Тестов: %1$d</string>
-    <string name="report_usage">Мобильный трафик: %1$d байт · Wi-Fi: %2$d байт</string>
-    <string name="report_outages">Сбоев: %1$d</string>
-    <string name="report_diagnoses">Сохранённых диагностик: %1$d</string>
-    <string name="report_privacy">Отчёт создан на телефоне и не содержит идентификаторов сети или устройства.</string>
-    <string name="report_plan">Оператор: %1$s · объём: %2$d байт</string>
-    <string name="report_diagnosis_item">%1$d · %2$s</string>
 </resources>
