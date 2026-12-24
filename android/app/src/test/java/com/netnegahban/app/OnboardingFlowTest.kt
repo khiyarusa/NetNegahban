@@ -4,6 +4,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.assertIsDisplayed
 import com.netnegahban.app.core.data.AppSettings
 import com.netnegahban.app.core.platform.PermissionSnapshot
@@ -64,7 +65,7 @@ class OnboardingFlowTest {
         compose.onNodeWithText("ادامه").performClick()
         compose.waitForIdle()
         compose.onNodeWithText("اجازه‌هایی که لازم داریم").assertIsDisplayed()
-        compose.onNodeWithText("اجازه دادن به اعلان").performClick()
+        compose.onNodeWithText("اجازه دادن به اعلان").performScrollTo().performClick()
         compose.waitForIdle()
         assertTrue(notificationsRequested)
         compose.onNodeWithText("شروع استفاده").performClick()

@@ -25,6 +25,8 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.semantics
 import com.netnegahban.app.R
 import com.netnegahban.app.ui.components.NnCard
+import com.netnegahban.app.ui.i18n.Formatters
+import com.netnegahban.app.ui.i18n.LocalAppSettings
 import com.netnegahban.app.ui.components.NnChip
 import com.netnegahban.app.ui.theme.NnSpacing
 
@@ -34,6 +36,10 @@ fun CoachMarksCard(
     modifier: Modifier = Modifier,
 ) {
     var index by rememberSaveable { mutableIntStateOf(0) }
+    val settings = LocalAppSettings.current
+    val formatter = remember(settings.language, settings.numerals) {
+        Formatters(settings.language, settings.numerals)
+    }
     val titles = listOf(
         stringResource(R.string.coach_1_title),
         stringResource(R.string.coach_2_title),
@@ -52,7 +58,11 @@ fun CoachMarksCard(
         Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = stringResource(R.string.coach_progress, index + 1, 3),
+                    text = stringResource(
+                        R.string.coach_progress,
+                        formatter.digits((index + 1).toString()),
+                        formatter.digits("3"),
+                    ),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.weight(1f),
