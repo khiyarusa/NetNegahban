@@ -1,5 +1,6 @@
 package com.netnegahban.app.core.platform
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.net.wifi.WifiManager
 import android.os.Build
@@ -9,6 +10,7 @@ import com.netnegahban.app.core.model.WifiSnapshot
 
 /** Permission-aware Wi-Fi scan/connection reader; scan throttling is surfaced honestly. */
 object WifiRepository {
+    @SuppressLint("MissingPermission")
     fun snapshot(context: Context, allowScan: Boolean = true): WifiSnapshot? {
         val wm = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
             ?: return null
