@@ -56,3 +56,5 @@ Golden rules from `AGENTS.md` always apply: beginner brain never hangs (max 3 ma
 After each stage that uses this skill, append one dated line under a `## Lessons learned` heading: what surprised you, what broke, what to do differently. Keep it factual and short; delete lessons that stop being true.
 
 2026-12-24 (stage 06): gauge needle and live graph animate from real progress snapshots only; frozen frames captured with motion off, no looping fake activity.
+
+2026-12-24 (stage 07): Upload phase reuses Motion tokens and live graph; frozen screenshots verify state without waiting on progress ticks.

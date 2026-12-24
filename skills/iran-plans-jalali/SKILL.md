@@ -44,3 +44,5 @@ Golden rules from `AGENTS.md` always apply: beginner brain never hangs (max 3 ma
 
 ## Update this skill
 After each stage that uses this skill, append one dated line under a `## Lessons learned` heading: what surprised you, what broke, what to do differently. Keep it factual and short; delete lessons that stop being true.
+
+2026-12-24 (stage 07): Bufferbloat thresholds (A<=30,B<=60,C<=100,D<=150,E<=250,F>250 ms delta) live in nn-stats with boundary tests; Kotlin only renders grade ids and explanations.

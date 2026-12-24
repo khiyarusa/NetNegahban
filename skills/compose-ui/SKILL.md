@@ -75,3 +75,5 @@ After each stage that uses this skill, append one dated line under a `## Lessons
 2026-12-24 (stage 05): Hero state lives behind `LocalConnectionOverride` in shared `ui/connection` so screenshots/tests render every state (airplane/captive/VPN/no-net) without radio APIs, while features import shared package instead of each other (architecture gate).
 
 2026-12-24 (stage 06): Speed gauge/result screens keep one hero number, plain verdict first, technical details collapsed; frozen-frame screenshots via motionEnabled=false and no real network in tests.
+
+2026-12-24 (stage 07): Phase change morphs label+icon+gauge colour (download teal → upload amber); full result v2 keeps download/upload hero numbers, loaded-ping chip and plain-language bufferbloat grade with collapsed details.

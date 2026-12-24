@@ -55,3 +55,7 @@ Golden rules from `AGENTS.md` always apply: beginner brain never hangs (max 3 ma
 After each stage that uses this skill, append one dated line under a `## Lessons learned` heading: what surprised you, what broke, what to do differently. Keep it factual and short; delete lessons that stop being true.
 
 2026-12-24 (stage 06): Loopback kernel buffers absorb small uploads; shaped download fixture is reliable for rate accuracy, upload shaping needs real backpressure. Download engine enforces byte cap with atomic reservation before each read, not after counters update, otherwise 4 parallel streams overshoot by up to 4x chunk size.
+
+2026-12-24 (stage 07): Loopback upload shaping is distorted by kernel buffers; assert protocol completion, duration, peak connections and exact cap accounting, and keep rate-statistics tests deterministic on synthetic samples/download fixture. Bufferbloat is grade of delta between loaded and idle latency with raw ms always shown, never guessed when samples missing.
+
+2026-12-24 (stage 07): Upload over loopback can finish into kernel buffers before server reads; fixture must not claim shaped rate from bytes-written accounting. Loaded latency uses separate TCP-connect probes; label method, show raw ms, and grade only when idle+loaded samples exist (else None/نامشخص).
