@@ -439,12 +439,20 @@ pub fn evaluate_warnings(
                 quiet_suppressed: quiet,
                 critical: false,
             });
-            pace_fired = true;
+            pace_fired = !quiet;
         }
     }
+    let delivered_thresholds = if events
+        .first()
+        .is_some_and(|event| event.deliver_notification)
+    {
+        crossed
+    } else {
+        Vec::new()
+    };
     WarningOutput {
         events,
-        new_thresholds: crossed,
+        new_thresholds: delivered_thresholds,
         pace_fired,
     }
 }
@@ -621,6 +629,19 @@ mod tests {
         );
         assert!(low.events[0].quiet_suppressed);
         assert!(!low.events[0].deliver_notification);
+        assert!(low.new_thresholds.is_empty());
+        let deferred = evaluate_warnings(
+            warning_input(5_500_000_000),
+            g2d(2025, 3, 21),
+            "p",
+            &settings,
+            &low.new_thresholds,
+            low.pace_fired,
+            8,
+        );
+        assert!(deferred.events[0].deliver_notification);
+        assert_eq!(deferred.new_thresholds, vec![50]);
+        assert!(deferred.pace_fired);
         let high = evaluate_warnings(
             warning_input(9_500_000_000),
             g2d(2025, 3, 21),
@@ -648,6 +669,27 @@ mod tests {
             12,
         );
         assert!(out.pace_fired);
+        let quiet = evaluate_warnings(
+            warning_input(5_000_000_000),
+            g2d(2025, 3, 21),
+            "p",
+            &settings,
+            &[50],
+            false,
+            23,
+        );
+        assert!(!quiet.pace_fired);
+        assert!(quiet.events[0].quiet_suppressed);
+        let after_quiet = evaluate_warnings(
+            warning_input(5_000_000_000),
+            g2d(2025, 3, 21),
+            "p",
+            &settings,
+            &[50],
+            quiet.pace_fired,
+            8,
+        );
+        assert!(after_quiet.pace_fired);
         let again = evaluate_warnings(
             warning_input(5_100_000_000),
             g2d(2025, 3, 21),

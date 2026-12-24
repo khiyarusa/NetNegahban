@@ -25,6 +25,8 @@ import com.netnegahban.app.core.data.WarningPrefs
 import com.netnegahban.app.core.data.WarningRepository
 import com.netnegahban.app.ui.components.NnCard
 import com.netnegahban.app.ui.components.NnChip
+import com.netnegahban.app.ui.i18n.Formatters
+import com.netnegahban.app.ui.i18n.LocalAppSettings
 import com.netnegahban.app.ui.theme.NnSpacing
 import kotlinx.coroutines.launch
 
@@ -57,7 +59,11 @@ fun PlanWarningSettingsContent(
 ) {
     val twoDaysMs = 2L * 24 * 60 * 60 * 1000
     val delayed = prefs.lastCheckEpochMs > 0L && System.currentTimeMillis() - prefs.lastCheckEpochMs > twoDaysMs
-    val previewPercent = prefs.thresholds.minOrNull() ?: 80
+    val previewPercent = prefs.thresholds.minOrNull()
+    val appSettings = LocalAppSettings.current
+    val formatter = remember(appSettings.language, appSettings.numerals) {
+        Formatters(appSettings.language, appSettings.numerals)
+    }
     NnCard(modifier = modifier.fillMaxWidth()) {
         Column {
             Text(
@@ -88,7 +94,7 @@ fun PlanWarningSettingsContent(
             Row(horizontalArrangement = Arrangement.spacedBy(NnSpacing.sm)) {
                 listOf(50, 80, 90, 100).forEach { p ->
                     NnChip(
-                        text = "$p%",
+                        text = formatter.digits("$p٪"),
                         selected = p in prefs.thresholds,
                         onClick = { onToggleThreshold(p) },
                     )
@@ -109,20 +115,22 @@ fun PlanWarningSettingsContent(
             Spacer(Modifier.height(NnSpacing.xs))
             Row(horizontalArrangement = Arrangement.spacedBy(NnSpacing.sm)) {
                 NnChip(
-                    text = "${stringResource(R.string.warning_quiet_start)} ${prefs.quietStartHour}",
+                    text = "${stringResource(R.string.warning_quiet_start)} ${formatter.digits(prefs.quietStartHour.toString())}",
                     onClick = { onQuietStart(prefs.quietStartHour - 1) },
                 )
                 NnChip(
-                    text = "${stringResource(R.string.warning_quiet_end)} ${prefs.quietEndHour}",
+                    text = "${stringResource(R.string.warning_quiet_end)} ${formatter.digits(prefs.quietEndHour.toString())}",
                     onClick = { onQuietEnd(prefs.quietEndHour + 1) },
                 )
             }
             Spacer(Modifier.height(NnSpacing.md))
-            Text(
-                text = stringResource(R.string.warning_preview, previewPercent.toString()),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.primary,
-            )
+            if (previewPercent != null) {
+                Text(
+                    text = stringResource(R.string.warning_preview, formatter.digits(previewPercent.toString())),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
             Spacer(Modifier.height(NnSpacing.sm))
             Text(
                 text = stringResource(if (delayed) R.string.warning_delayed else R.string.warning_check_hint),

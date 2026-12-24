@@ -355,8 +355,9 @@
     <string name="warning_channel_name">Plan alerts</string>
     <string name="warning_channel_desc">Calm data-plan usage alerts</string>
     <string name="warning_reminder_channel">Plan reminders</string>
-    <string name="warning_threshold_title">%1$d%% of your plan used</string>
-    <string name="warning_threshold_body">About %2$.1f GB left in your plan. Open the app for details.</string>
+    <string name="warning_threshold_title">%1$s of your plan used</string>
+    <string name="warning_threshold_body">About %2$s left in your plan. Open the app for details.</string>
+    <string name="warning_view_usage">View usage</string>
     <string name="warning_pace_title">Your plan will run out early</string>
     <string name="warning_pace_body">At the current pace the plan will end before the period does.</string>
     <string name="warning_exhausted_title">Plan data used up</string>

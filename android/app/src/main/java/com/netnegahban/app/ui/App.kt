@@ -72,7 +72,7 @@ object Routes {
 }
 
 @Composable
-fun NetNegahbanRoot(onLanguageChanged: () -> Unit = {}) {
+fun NetNegahbanRoot(onLanguageChanged: () -> Unit = {}, initialDestination: String? = null) {
     val context = LocalContext.current
     val repository = remember(context.applicationContext) { SettingsRepository(context.applicationContext) }
     val settingsState by repository.settings.collectAsStateWithLifecycle(initialValue = null)
@@ -136,6 +136,7 @@ fun NetNegahbanRoot(onLanguageChanged: () -> Unit = {}) {
                     )
                 } else {
                     NetNegahbanApp(
+                        initialDestination = initialDestination,
                         settings = settings,
                         onLanguageChange = { language: AppLanguage ->
                             scope.launch {
@@ -159,6 +160,7 @@ fun NetNegahbanRoot(onLanguageChanged: () -> Unit = {}) {
 
 @Composable
 fun NetNegahbanApp(
+    initialDestination: String? = null,
     navController: NavHostController = rememberNavController(),
     settings: AppSettings = AppSettings(),
     onLanguageChange: (AppLanguage) -> Unit = {},
@@ -171,7 +173,7 @@ fun NetNegahbanApp(
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         NavHost(
             navController = navController,
-            startDestination = Routes.HOME,
+            startDestination = if (initialDestination == Routes.USAGE) Routes.USAGE else Routes.HOME,
             modifier = Modifier.safeDrawingPadding(),
             enterTransition = { fadeIn(tween(transitionMs)) },
             exitTransition = { fadeOut(tween(transitionMs)) },

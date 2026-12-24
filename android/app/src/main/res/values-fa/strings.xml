@@ -355,8 +355,9 @@
     <string name="warning_channel_name">هشدار بسته</string>
     <string name="warning_channel_desc">هشدار آرام مصرف بسته اینترنت</string>
     <string name="warning_reminder_channel">یادآوری بسته</string>
-    <string name="warning_threshold_title">%1$d٪ بسته مصرف شد</string>
-    <string name="warning_threshold_body">حدود %2$.1f گیگابایت از بسته‌ات مانده. برای جزئیات برنامه را باز کن.</string>
+    <string name="warning_threshold_title">%1$s بسته مصرف شد</string>
+    <string name="warning_threshold_body">حدود %2$s از بسته‌ات مانده. برای جزئیات برنامه را باز کن.</string>
+    <string name="warning_view_usage">مشاهده مصرف</string>
     <string name="warning_pace_title">بسته‌ات زودتر تمام می‌شود</string>
     <string name="warning_pace_body">با سرعت مصرف فعلی، بسته پیش از پایان دوره تمام می‌شود.</string>
     <string name="warning_exhausted_title">حجم بسته تمام شد</string>

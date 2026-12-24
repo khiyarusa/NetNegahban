@@ -64,5 +64,6 @@ class PlanRepository(private val context: Context) {
             p[PlanKeys.NIGHT_VOLUME] = draft.nightVolumeBytes.coerceAtLeast(0L)
             p[PlanKeys.NIGHT_USED] = draft.nightUsedBytes.coerceAtLeast(0L)
         }
+        WarningRepository(context).syncPlan(draft)
     }
 }

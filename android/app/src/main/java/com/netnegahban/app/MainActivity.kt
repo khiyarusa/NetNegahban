@@ -11,6 +11,17 @@ import com.netnegahban.app.ui.NetNegahbanRoot
 import com.netnegahban.app.ui.i18n.LocaleManager
 
 class MainActivity : ComponentActivity() {
+    companion object {
+        const val EXTRA_DESTINATION = "destination"
+        const val DESTINATION_USAGE = "usage"
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        recreate()
+    }
+
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(LocaleManager.wrap(newBase))
     }
@@ -21,7 +32,14 @@ class MainActivity : ComponentActivity() {
         PlanWarningScheduler.schedule(applicationContext)
         enableEdgeToEdge()
         setContent {
-            NetNegahbanRoot(onLanguageChanged = { recreate() })
+            NetNegahbanRoot(
+                onLanguageChanged = { recreate() },
+                initialDestination = if (intent.getStringExtra(EXTRA_DESTINATION) == DESTINATION_USAGE) {
+                    com.netnegahban.app.ui.Routes.USAGE
+                } else {
+                    null
+                },
+            )
         }
     }
 }

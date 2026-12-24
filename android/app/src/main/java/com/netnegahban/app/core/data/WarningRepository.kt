@@ -40,6 +40,7 @@ private object WarningKeys {
     val WARNED = stringPreferencesKey("already_warned")
     val PACE_WARNED = booleanPreferencesKey("pace_warned")
     val LAST_CHECK = longPreferencesKey("last_check_epoch_ms")
+    val PLAN_KEY = stringPreferencesKey("plan_key")
 }
 
 class WarningRepository(private val context: Context) {
@@ -101,10 +102,19 @@ class WarningRepository(private val context: Context) {
         }
     }
 
-    suspend fun resetForRenewal() {
+    suspend fun syncPlan(draft: com.netnegahban.app.core.model.PlanDraft) {
         context.warningDataStore.edit {
-            it[WarningKeys.WARNED] = ""
-            it[WarningKeys.PACE_WARNED] = false
+            val fingerprint = listOf(
+                draft.operatorId,
+                draft.volumeBytes,
+                draft.periodDays,
+                draft.elapsedDays,
+            ).joinToString(":")
+            if (it[WarningKeys.PLAN_KEY] != fingerprint) {
+                it[WarningKeys.PLAN_KEY] = fingerprint
+                it[WarningKeys.WARNED] = ""
+                it[WarningKeys.PACE_WARNED] = false
+            }
         }
     }
 }

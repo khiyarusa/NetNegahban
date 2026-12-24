@@ -47,6 +47,8 @@ Golden rules from `AGENTS.md` always apply: beginner brain never hangs (max 3 ma
 
 2026-12-24 (stage 04): permission denial and settings-intent failure render a plain fallback instruction inside the card instead of crashing or blocking onboarding.
 
+2026-12-24 (stage 12): Quiet-hours suppression is deferred, not dismissed; tests must assert the next daytime check emits the warning. Without usage access, user-entered plan usage remains the explicitly available fallback.
+
 ## Update this skill
 After each stage that uses this skill, append one dated line under a `## Lessons learned` heading: what surprised you, what broke, what to do differently. Keep it factual and short; delete lessons that stop being true.
 

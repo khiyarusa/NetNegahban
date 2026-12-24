@@ -41,5 +41,9 @@ Golden rules from `AGENTS.md` always apply: beginner brain never hangs (max 3 ma
 - Warning/policy property tests green; notification snapshots green.
 - Widget/tile preview artifacts fa/en light/dark reviewed.
 
+## Lessons learned
+
+2026-12-24 (stage 12): Quiet-suppressed warnings must stay unacknowledged or they never arrive after quiet hours. Localize every notification number, use a separate action PendingIntent request code, and reset the warned set from a plan fingerprint on every save/check.
+
 ## Update this skill
 After each stage that uses this skill, append one dated line under a `## Lessons learned` heading: what surprised you, what broke, what to do differently. Keep it factual and short; delete lessons that stop being true.

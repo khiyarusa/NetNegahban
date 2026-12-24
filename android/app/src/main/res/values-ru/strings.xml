@@ -355,8 +355,9 @@
     <string name="warning_channel_name">Оповещения о тарифе</string>
     <string name="warning_channel_desc">Спокойные оповещения о расходе тарифа</string>
     <string name="warning_reminder_channel">Напоминания о тарифе</string>
-    <string name="warning_threshold_title">Израсходовано %1$d%% тарифа</string>
-    <string name="warning_threshold_body">Осталось около %2$.1f ГБ. Откройте приложение для подробностей.</string>
+    <string name="warning_threshold_title">Израсходовано %1$s тарифа</string>
+    <string name="warning_threshold_body">Осталось около %2$s. Откройте приложение для подробностей.</string>
+    <string name="warning_view_usage">Посмотреть расход</string>
     <string name="warning_pace_title">Тариф закончится раньше срока</string>
     <string name="warning_pace_body">При текущем темпе тариф закончится до конца периода.</string>
     <string name="warning_exhausted_title">Трафик тарифа исчерпан</string>
