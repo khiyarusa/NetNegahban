@@ -64,6 +64,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.netnegahban.app.R
+import com.netnegahban.app.core.ffi.CoreFacade
 import com.netnegahban.app.core.model.BufferbloatGrade
 import com.netnegahban.app.core.model.ResultConfidence
 import com.netnegahban.app.core.model.SpeedModeOption
