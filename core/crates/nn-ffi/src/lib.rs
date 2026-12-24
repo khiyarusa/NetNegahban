@@ -166,7 +166,7 @@ impl CoreError {
 /// FFI schema version. Bump additive = minor in `ffi_schema_version_minor`; this value
 /// is the major contract used by Kotlin at startup.
 pub const FFI_SCHEMA_VERSION: u32 = 1;
-pub const FFI_SCHEMA_MINOR: u32 = 8;
+pub const FFI_SCHEMA_MINOR: u32 = 9;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
 pub enum LogLevel {
@@ -1416,6 +1416,27 @@ pub fn evaluate_plan_warnings(
     })
 }
 
+/// Aggregate day-keyed usage values into buckets (stage 13 chart series).
+#[uniffi::export]
+pub fn aggregate_series_buckets(values: Vec<u64>, bucket_days: u32) -> Vec<u64> {
+    let pairs: Vec<(u32, u64)> = values
+        .into_iter()
+        .enumerate()
+        .map(|(i, v)| (u32::try_from(i).unwrap_or(u32::MAX), v))
+        .collect();
+    nn_stats::series::bucket_days(&pairs, bucket_days.clamp(1, 400))
+}
+
+#[uniffi::export]
+pub fn downsample_series(values: Vec<u64>, max_points: u32) -> Vec<u64> {
+    nn_stats::series::downsample_max(&values, max_points as usize)
+}
+
+#[uniffi::export]
+pub fn series_trend_percent(previous: f64, current: f64) -> Option<f64> {
+    nn_stats::series::trend_percent(previous, current)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1493,9 +1514,17 @@ mod tests {
     }
 
     #[test]
+    fn series_ffi_buckets_preserve_totals() {
+        let out = aggregate_series_buckets(vec![1, 2, 3, 4, 5, 6, 7, 8], 7);
+        assert_eq!(out, vec![28, 8]);
+        assert!(downsample_series(out, 1).len() == 1);
+        assert_eq!(series_trend_percent(10.0, 12.0), Some(20.0));
+    }
+
+    #[test]
     fn version_is_stable() {
         assert_eq!(ffi_schema_version(), 1);
-        assert_eq!(ffi_version_string(), "1.8");
+        assert_eq!(ffi_version_string(), "1.9");
         assert!(!core_version().is_empty());
     }
 

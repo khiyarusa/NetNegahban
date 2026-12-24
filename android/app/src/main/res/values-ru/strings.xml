@@ -361,4 +361,27 @@
     <string name="warning_pace_body">При текущем темпе тариф закончится до конца периода.</string>
     <string name="warning_exhausted_title">Трафик тарифа исчерпан</string>
     <string name="warning_exhausted_body">Объём текущего тарифа израсходован; продлите тариф или снизьте расход.</string>
+    <string name="history_title">История</string>
+    <string name="history_empty_title">Пока ничего нет</string>
+    <string name="history_empty_body">Запустите первый тест скорости, и он появится здесь.</string>
+    <string name="history_empty_cta">Перейти к тесту скорости</string>
+    <string name="history_filter_all">Все</string>
+    <string name="history_filter_speed">Скорость</string>
+    <string name="history_filter_ping">Пинг</string>
+    <string name="history_filter_dns">DNS</string>
+    <string name="history_usage_title">График дневного расхода</string>
+    <string name="history_usage_empty">Дневной расход ещё не записан.</string>
+    <string name="history_retention_label">Срок хранения истории</string>
+    <string name="history_retention_months">%1$s мес.</string>
+    <string name="history_trend_more">на %1$s%% больше предыдущего периода</string>
+    <string name="history_trend_less">на %1$s%% меньше предыдущего периода</string>
+    <string name="history_trend_steady">Расход примерно как в прошлом периоде</string>
+    <string name="history_tests_title">Сохранённые тесты</string>
+    <string name="history_storage_note">Все данные хранятся только на этом телефоне.</string>
+    <string name="history_confidence_high">Высокая уверенность</string>
+    <string name="history_confidence_medium">Средняя уверенность</string>
+    <string name="history_confidence_low">Низкая уверенность</string>
+    <string name="history_chart_summary">График дневного расхода; максимум %1$s, минимум %2$s</string>
+    <string name="history_server_unknown">Неизвестный сервер</string>
+    <string name="history_samples">%1$s образцов</string>
 </resources>

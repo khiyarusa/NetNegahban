@@ -484,6 +484,42 @@ object CoreFacade {
         null
     }
 
+    fun aggregateSeriesBuckets(values: List<Long>, bucketDays: Int): List<Long> = try {
+        uniffi.netnegahban_core.aggregateSeriesBuckets(
+            values.map { it.coerceAtLeast(0L).toULong() },
+            bucketDays.coerceIn(1, 400).toUInt(),
+        ).map { it.toLong() }
+    } catch (_: Throwable) {
+        values
+    }
+
+    fun downsampleSeries(values: List<Long>, maxPoints: Int): List<Long> = try {
+        uniffi.netnegahban_core.downsampleSeries(
+            values.map { it.coerceAtLeast(0L).toULong() },
+            maxPoints.coerceIn(1, 2000).toUInt(),
+        ).map { it.toLong() }
+    } catch (_: Throwable) {
+        values.take(maxPoints.coerceAtLeast(1))
+    }
+
+    fun seriesTrendPercent(previous: Double, current: Double): Double? = try {
+        uniffi.netnegahban_core.seriesTrendPercent(previous, current)
+    } catch (_: Throwable) {
+        null
+    }
+
+    fun jalaliForMillis(ms: Long): Triple<Int, Int, Int>? = try {
+        val cal = java.util.Calendar.getInstance().apply { timeInMillis = ms }
+        val j = uniffi.netnegahban_core.gregorianToJalaliDate(
+            cal.get(java.util.Calendar.YEAR),
+            (cal.get(java.util.Calendar.MONTH) + 1).toUByte(),
+            cal.get(java.util.Calendar.DAY_OF_MONTH).toUByte(),
+        )
+        Triple(j.year, j.month.toInt(), j.day.toInt())
+    } catch (_: Throwable) {
+        null
+    }
+
     fun todayJalali(): Triple<Int, Int, Int>? = try {
         val cal = java.util.Calendar.getInstance()
         val j = uniffi.netnegahban_core.gregorianToJalaliDate(

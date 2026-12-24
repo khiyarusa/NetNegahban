@@ -361,4 +361,27 @@
     <string name="warning_pace_body">با سرعت مصرف فعلی، بسته پیش از پایان دوره تمام می‌شود.</string>
     <string name="warning_exhausted_title">حجم بسته تمام شد</string>
     <string name="warning_exhausted_body">حجم بسته فعلی تمام شده است؛ برای جلوگیری از هزینه اضافه بسته را تمدید کن یا مصرف را کم کن.</string>
+    <string name="history_title">تاریخچه</string>
+    <string name="history_empty_title">هنوز چیزی ثبت نشده</string>
+    <string name="history_empty_body">اولین تست سرعتت را بگیر تا اینجا ببینی چطور بوده.</string>
+    <string name="history_empty_cta">رفتن به تست سرعت</string>
+    <string name="history_filter_all">همه</string>
+    <string name="history_filter_speed">سرعت</string>
+    <string name="history_filter_ping">پینگ</string>
+    <string name="history_filter_dns">DNS</string>
+    <string name="history_usage_title">نمودار مصرف روزانه</string>
+    <string name="history_usage_empty">هنوز مصرف روزانه‌ای ثبت نشده است.</string>
+    <string name="history_retention_label">مدت نگه‌داری تاریخچه</string>
+    <string name="history_retention_months">%1$s ماه</string>
+    <string name="history_trend_more">%1$s٪ بیشتر از دوره قبل</string>
+    <string name="history_trend_less">%1$s٪ کمتر از دوره قبل</string>
+    <string name="history_trend_steady">مصرف تقریباً مثل دوره قبل است</string>
+    <string name="history_tests_title">آزمون‌های ذخیره‌شده</string>
+    <string name="history_storage_note">همه داده‌ها فقط روی همین گوشی ذخیره می‌شوند.</string>
+    <string name="history_confidence_high">اعتماد زیاد</string>
+    <string name="history_confidence_medium">اعتماد متوسط</string>
+    <string name="history_confidence_low">اعتماد کم</string>
+    <string name="history_chart_summary">نمودار مصرف روزانه؛ بیشترین %1$s و کمترین %2$s</string>
+    <string name="history_server_unknown">سرور نامشخص</string>
+    <string name="history_samples">%1$s نمونه</string>
 </resources>

@@ -44,6 +44,7 @@ import com.netnegahban.app.ui.home.HomeActions
 import com.netnegahban.app.ui.home.HomeScreen
 import com.netnegahban.app.ui.i18n.LocalAppSettings
 import com.netnegahban.app.ui.dns.DnsRoute
+import com.netnegahban.app.ui.history.HistoryRoute
 import com.netnegahban.app.ui.onboarding.OnboardingScreen
 import com.netnegahban.app.ui.ping.PingRoute
 import com.netnegahban.app.ui.screens.PlaceholderScreen
@@ -214,9 +215,9 @@ fun NetNegahbanApp(
                 )
             }
             composable(Routes.HISTORY) {
-                PlaceholderScreen(
-                    title = stringResource(R.string.home_history),
+                HistoryRoute(
                     onBack = { navController.popBackStack() },
+                    onGoSpeed = { navController.navigate(Routes.SPEED) },
                 )
             }
             composable(Routes.WIFI) {

@@ -74,6 +74,15 @@ fun UsageRoute(onBack: () -> Unit, onOpenPlan: () -> Unit = {}) {
                 if (!raw.permissionGranted) {
                     UsageUiState.Denied(fallback)
                 } else {
+                    runCatching {
+                        UsageHistoryStore(context).record(
+                            UsageDayRecord(
+                                epochDay = UsageHistoryStore.tehranEpochDay(),
+                                mobileBytes = raw.mobileBytes,
+                                wifiBytes = raw.wifiBytes,
+                            ),
+                        )
+                    }
                     val deviceTotal = raw.mobileBytes + raw.wifiBytes
                     val median = raw.apps.map { it.totalBytes }.sorted().let {
                         if (it.isEmpty()) 0L else it[it.size / 2]

@@ -361,4 +361,27 @@
     <string name="warning_pace_body">At the current pace the plan will end before the period does.</string>
     <string name="warning_exhausted_title">Plan data used up</string>
     <string name="warning_exhausted_body">Your current plan volume is used up; renew or slow down to avoid extra charges.</string>
+    <string name="history_title">History</string>
+    <string name="history_empty_title">Nothing recorded yet</string>
+    <string name="history_empty_body">Run your first speed test to see it here.</string>
+    <string name="history_empty_cta">Go to speed test</string>
+    <string name="history_filter_all">All</string>
+    <string name="history_filter_speed">Speed</string>
+    <string name="history_filter_ping">Ping</string>
+    <string name="history_filter_dns">DNS</string>
+    <string name="history_usage_title">Daily usage chart</string>
+    <string name="history_usage_empty">No daily usage recorded yet.</string>
+    <string name="history_retention_label">History retention</string>
+    <string name="history_retention_months">%1$s months</string>
+    <string name="history_trend_more">%1$s% more than the previous period</string>
+    <string name="history_trend_less">%1$s% less than the previous period</string>
+    <string name="history_trend_steady">Usage is about the same as the previous period</string>
+    <string name="history_tests_title">Saved tests</string>
+    <string name="history_storage_note">All data is stored only on this phone.</string>
+    <string name="history_confidence_high">High confidence</string>
+    <string name="history_confidence_medium">Medium confidence</string>
+    <string name="history_confidence_low">Low confidence</string>
+    <string name="history_chart_summary">Daily usage chart; highest %1$s and lowest %2$s</string>
+    <string name="history_server_unknown">Unknown server</string>
+    <string name="history_samples">%1$s samples</string>
 </resources>
