@@ -1,5 +1,6 @@
 package com.netnegahban.app.ui.outage
 
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
