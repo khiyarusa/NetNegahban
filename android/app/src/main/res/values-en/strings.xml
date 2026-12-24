@@ -373,8 +373,8 @@
     <string name="history_usage_empty">No daily usage recorded yet.</string>
     <string name="history_retention_label">History retention</string>
     <string name="history_retention_months">%1$s months</string>
-    <string name="history_trend_more">%1$s% more than the previous period</string>
-    <string name="history_trend_less">%1$s% less than the previous period</string>
+    <string name="history_trend_more">%1$s%% more than the previous period</string>
+    <string name="history_trend_less">%1$s%% less than the previous period</string>
     <string name="history_trend_steady">Usage is about the same as the previous period</string>
     <string name="history_tests_title">Saved tests</string>
     <string name="history_storage_note">All data is stored only on this phone.</string>
