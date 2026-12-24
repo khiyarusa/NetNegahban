@@ -44,3 +44,5 @@ Golden rules from `AGENTS.md` always apply: beginner brain never hangs (max 3 ma
 
 ## Update this skill
 After each stage that uses this skill, append one dated line under a `## Lessons learned` heading: what surprised you, what broke, what to do differently. Keep it factual and short; delete lessons that stop being true.
+
+2026-12-24 (stage 04): POST_NOTIFICATIONS declared only after education card design; usage access/notifications/location each explained (why/seen/never/revoke/degrades) and individually skippable via deep-link with manual-path fallback; app remains useful on denial. Onboarding step persisted in DataStore so Activity recreate on language change resumes same step.

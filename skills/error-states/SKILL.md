@@ -45,3 +45,5 @@ Golden rules from `AGENTS.md` always apply: beginner brain never hangs (max 3 ma
 
 ## Update this skill
 After each stage that uses this skill, append one dated line under a `## Lessons learned` heading: what surprised you, what broke, what to do differently. Keep it factual and short; delete lessons that stop being true.
+
+2026-12-24 (stage 04): Permission denial is a first-class state, not an error: card shows inactive chip + honest degradation line + settings/manual fallback; no nag loop because onboarding completion and coach dismissal are persisted.
