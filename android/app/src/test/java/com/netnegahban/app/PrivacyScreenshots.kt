@@ -73,7 +73,7 @@ private val clearedInventory = WipeInventory()
 class PrivacyScreenshotsFa {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
-    private fun shot(name: String, dark: Boolean, content: @Composable () -> Unit) {
+    private fun shot(name: String, dark: Boolean, scroll: Boolean = true, content: @Composable () -> Unit) {
         compose.setContent {
             val d = LocalDensity.current
             CompositionLocalProvider(
@@ -82,10 +82,9 @@ class PrivacyScreenshotsFa {
                 LocalAppSettings provides AppSettings(AppLanguage.PERSIAN, NumeralStyle.PERSIAN),
             ) {
                 NetNegahbanTheme(darkTheme = dark, motionEnabled = false) {
-                    Column(
-                        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
-                            .verticalScroll(rememberScrollState()).padding(16.dp),
-                    ) { content() }
+                    val base = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
+                    val modifier = if (scroll) base.verticalScroll(rememberScrollState()).padding(16.dp) else base
+                    Column(modifier) { content() }
                 }
             }
         }
@@ -122,7 +121,7 @@ class PrivacyScreenshotsFa {
         )
     }
 
-    @Test fun fullScreenLight() = shot("stage24_privacy_fa_full_light", false) {
+    @Test fun fullScreenLight() = shot("stage24_privacy_fa_full_light", false, scroll = false) {
         PrivacyScreenContent(
             state = PrivacyUiState(inventory = seededInventory, permissions = PermissionSnapshot(true, true, false)),
             onBack = {}, onOpenExport = {}, onOpenNotifications = {}, onOpenUsage = {}, onOpenLocation = {},

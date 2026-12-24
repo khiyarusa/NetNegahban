@@ -103,7 +103,10 @@ seeing source IP during a user-started test (inherent to any speed test — disc
 ## 5. Permissions (minimal, contextual, explained)
 
 Verified against `AndroidManifest.xml` by `PrivacyTest.manifestPermissionSnapshotMatchesAuditedList`.
-The app declares exactly these 10 permissions:
+The app manifest declares these 10 permissions (the merged manifest additionally
+contains AndroidX Core's internal `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` and
+`WAKE_LOCK`, pulled transitively by WorkManager for scheduled local checks; the app
+never acquires wake locks itself and every job is bounded):
 
 | Permission | Feature | When asked | If denied |
 |---|---|---|---|
@@ -114,6 +117,7 @@ The app declares exactly these 10 permissions:
 | `PACKAGE_USAGE_STATS` (special app access) | Per-app usage breakdown | Education screen → usage-access settings deep-link | Device totals only, labelled; plan/history still work |
 | `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_DATA_SYNC` | Optional local-only guardian (no background network tests; Android 15 timeout falls back to WorkManager) | When enabling guardian in Settings | WorkManager fallback with honest copy |
 | `RECEIVE_BOOT_COMPLETED` | Restart enabled guardian after reboot / app update | When optimising guardian settings | Manual restart next time app opens |
+| `WAKE_LOCK` (merged from WorkManager) | Short system wake lock while an opted-in scheduled local check runs | Install-time (transitive library permission) | Jobs delayed; no user data effect; app code holds no wake locks |
 
 Not declared in v1 (and never requested): `READ_PHONE_STATE`, `CHANGE_WIFI_STATE`,
 `NEARBY_WIFI_DEVICES`, `READ_SMS`, `CALL_PHONE`, `ACCESS_BACKGROUND_LOCATION`,
