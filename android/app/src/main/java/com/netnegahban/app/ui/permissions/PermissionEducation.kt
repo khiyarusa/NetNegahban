@@ -39,6 +39,7 @@ import com.netnegahban.app.ui.components.NnCard
 import com.netnegahban.app.ui.components.NnPrimaryButton
 import com.netnegahban.app.ui.components.NnSecondaryButton
 import com.netnegahban.app.ui.theme.LocalMotionEnabled
+import com.netnegahban.app.ui.theme.NnMotion
 import com.netnegahban.app.ui.theme.NnRadius
 import com.netnegahban.app.ui.theme.NnSpacing
 
