@@ -75,6 +75,8 @@ jobs:
         run: bash scripts/ci/check-motion.sh
       - name: Check UI state components (no bare progress indicators)
         run: bash scripts/ci/check-ui-states.sh
+      - name: Check flaky-test quarantine list
+        run: bash scripts/ci/check-quarantine.sh
 
   secrets:
     name: Secret scan
@@ -303,6 +305,14 @@ jobs:
           name: android-apks
           path: android/app/build/outputs/apk/**/*.apk
           if-no-files-found: error
+      - name: Upload instrumented test APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-test-apks
+          path: |
+            android/app/build/outputs/apk/debug/app-x86_64-debug.apk
+            android/app/build/outputs/apk/androidTest/**/*.apk
+          if-no-files-found: error
       - name: Upload screenshots
         uses: actions/upload-artifact@v4
         with:
@@ -318,6 +328,62 @@ jobs:
             android/app/build/reports/
             android/app/build/test-results/
           if-no-files-found: warn
+
+  emulator:
+    name: Emulator smoke (API ${{ matrix.api }}, ${{ matrix.weak && 'weak 1536MB' || 'standard' }})
+    needs: android
+    if: needs.android.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - api: 24
+            memory: 4096
+            weak: false
+          - api: 30
+            memory: 4096
+            weak: false
+          - api: 34
+            memory: 4096
+            weak: false
+          - api: 30
+            memory: 1536
+            weak: true
+    steps:
+      - name: Download test APKs
+        uses: actions/download-artifact@v4
+        with:
+          name: android-test-apks
+          path: test-apks
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run instrumented smoke on emulator
+        uses: ReactiveCircus/android-emulator-runner@v2.38.0
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          emulator-options: -no-window -no-audio -no-boot-anim -memory ${{ matrix.memory }}
+          disable-animations: true
+          script: |
+            set -euo pipefail
+            APP=$(find test-apks -name 'app-x86_64-debug.apk' | head -1)
+            TEST=$(find test-apks -name '*androidTest*.apk' | head -1)
+            test -n "$APP" || { echo "debug x86_64 APK missing"; find test-apks -name '*.apk' >&2; exit 1; }
+            test -n "$TEST" || { echo "instrumented test APK missing"; exit 1; }
+            adb install -r "$APP"
+            adb install -r "$TEST"
+            adb logcat -c
+            adb shell am instrument -w -e weakProfile ${{ matrix.weak }} com.netnegahban.app.debug.test/androidx.test.runner.AndroidJUnitRunner
+            adb logcat -d -s NN_PERF:I
 
   size-budget:
     name: Size budget gate (base APK < 15 MB)

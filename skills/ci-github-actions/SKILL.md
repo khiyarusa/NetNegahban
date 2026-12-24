@@ -60,3 +60,5 @@ also matches a naive 2-space key pattern.
 2026-12-24 (stage 28): Added APK composition artifact job step with per-ABI/DEX/font/baseline gates; remember android lint treats values-fa as a separate locale from default values, so Persian strings live in both files and check-i18n now verifies values-fa key parity.
 
 2026-12-24 (stage 29): Dedicated least-privilege `security` job runs self-tested security gates and OSV querybatch for pinned Gradle deps; release APK secret scan added to size-budget job after APK composition gate.
+
+2026-12-24 (stage 30): Emulator matrix reuses x86_64 debug + androidTest APKs built once in the android job via `assembleDebugAndroidTest`; matrix runs API 24/30/34 plus a 1536 MB weak-profile row with instrumentation arg `weakProfile`; quarantine JSON gate keeps flaky policy expiry-dated and empty.

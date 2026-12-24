@@ -211,6 +211,34 @@ during test; network switch mid-test; low-storage behaviour. Record device/Andro
 
 ---
 
+## 13. Stage 30 test pyramid map and gap decisions
+
+| Layer | Location | What it protects | CI job |
+|---|---|---|---|
+| Rust unit + property | `core/crates/*` (`cargo test --workspace`) | Jalali/plan math, stats, diagnosis rules, DNS codec, export/import bounds, FFI panic boundary | `rust` |
+| Rust fixture probes | `core/crates/nn-measure/tests/*` | throughput/ping against local fake servers only, real caps/cancel | `rust` |
+| Rust micro-budgets | `core/benches-baseline.json` + `check-bench.sh` | `median_10k` <=2ms hard + <=10% regression median-of-3 | `rust` |
+| Kotlin unit/repository/FFI host | `android/app/src/test/**` | policies, stores, codecs, FFI host smoke, fabricated failures, gap tests | `android` |
+| Screenshot matrix | Robolectric software PNGs in `build/screenshots` | fa RTL/en/ru, light/dark, 1.3x/2x font, weak mode, empty/error/loading, crash/help/about | `android` artifact `android-screenshots` |
+| Security gates | `scripts/ci/check-security.sh`, OSV script, APK secret scan | TLS bypass, exported allowlist, backup rules, dependency advisories, packaged secrets | `security`, `size-budget` |
+| Instrumented smoke | `android/app/src/androidTest/**` on API 24/30/34 + weak 1536 MB profile | real `.so` load per ABI, Persian RTL cold start, home 3 choices, emulator proxy launch/PSS log | `emulator` matrix |
+| Manual/device QA | stage 34/35 checklists | real weak phone, TalkBack, operator SIM/Wi-Fi, OEM battery, guardian overnight | owner/release checklist (not CI) |
+
+**Gaps listed honestly (not implied covered):** real weak-device frame timing, TalkBack speech
+quality in Persian and OEM battery killers require physical device QA; CI emulator numbers are
+relative proxies, labelled as emulator in `PROGRESS.md`. Coverage-percentage gates are not used;
+module risk coverage above is the acceptance bar.
+
+**Flaky policy:** `scripts/ci/quarantine.json` starts empty and is checked by
+`scripts/ci/check-quarantine.sh`; any quarantine entry must name the test, issue link, reason and
+an expiry date, and expired entries fail CI. Assertions are never auto-retried; emulator infra
+boot retries are handled by the emulator action and reported in logs.
+
+**CI time budget (target wall time <= 20 min on main):** docs/secrets/workflows/security ~1 min,
+rust ~5 min, android lint/unit/screenshots/build ~7-9 min, emulator matrix runs in parallel
+(~6-10 min incl. boot), size-budget ~1 min. Timings observed for the stage 30 commit are recorded
+in `PROGRESS.md`.
+
 ## Appendix A — CI job specifications (implement exactly; tune only with evidence)
 
 | Job | Runner | Steps (summary) | Artifacts | Timeout |

@@ -43,3 +43,5 @@ After each stage that uses this skill, append one dated line under a `## Lessons
 2026-12-24 (stage 25): Extended matrix with 2.0x font (home/settings/speed pretest+result/plan), reduced-motion home light/dark, and deuteranopia simulation PNGs (Machado matrix applied to captured bitmaps) for colour-blind review; keep simulation in test code only.
 
 2026-12-24 (stage 27): State matrix screenshots for empty/error/skeleton components fa/en light/dark uploaded; dark-mode surface depth and contrast reviewed alongside shared components.
+
+2026-12-24 (stage 30): Emulator smoke records NN_PERF launch/PSS lines to logcat as labelled proxies; screenshot artifacts remain Robolectric software PNGs, rationalized per screen state matrix rather than duplicating every screen at every scale.

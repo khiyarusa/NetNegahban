@@ -81,3 +81,5 @@ line in stage-01 brief; verified panic→`Internal{code:"panic.ffi"}` at the FFI
 2026-12-24 (stage 28): criterion gate already enforces hard stats budgets + 10% regression; startup deferral keeps Rust/service/widget work off the main thread until after first frame. Keep baseline-prof.txt updated when cold-start classes change.
 
 2026-12-24 (stage 29): Boundary hardening belongs in property tests next to each parser/validator (arbitrary DNS packets, arbitrary ping hosts/limits, malicious import shapes, extreme plan math); never panic, always typed CoreError. `proptest::prelude::*` is needed for `any()` + `proptest!` inside tests.
+
+2026-12-24 (stage 30): Stress/soak coverage stays fast and deterministic in host tests (guardian policy 30-day fast-forward, history store bounds, export/import loops); no sleeps or real network in CI.

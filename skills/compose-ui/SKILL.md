@@ -95,3 +95,5 @@ After each stage that uses this skill, append one dated line under a `## Lessons
 2026-12-24 (stage 27): Added shared NnEmptyState, NnErrorState and NnSkeleton (shimmer only when motion enabled, static otherwise); replaced custom empty/loading cards in History, Usage, Outage, Wi-Fi and Report loading with shared components; check-ui-states.sh blocks bare CircularProgressIndicator() in feature UI.
 
 2026-12-24 (stage 28): Weak-phone mode keeps visual life while scaling decoration (graph 60 pts no fill, skeleton static, stagger skipped); settings auto/on/off override is plain language; values-fa must include every default Persian string for lint.
+
+2026-12-24 (stage 30): Robolectric unit tests read the source manifest path `src/main/AndroidManifest.xml` because debug merged manifest includes test-only activities; exported-component audit targets our own manifest plus CI source-manifest gate.

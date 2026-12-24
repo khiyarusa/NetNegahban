@@ -29,6 +29,7 @@ cd "$ROOT/android"
   lintDebug \
   testDebugUnitTest \
   assembleDebug \
+  assembleDebugAndroidTest \
   assembleRelease
 
 echo "Android build + tests complete"
