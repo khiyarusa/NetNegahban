@@ -77,6 +77,10 @@ jobs:
         run: bash scripts/ci/check-ui-states.sh
       - name: Check flaky-test quarantine list
         run: bash scripts/ci/check-quarantine.sh
+      - name: Check version scheme and changelog completeness
+        run: |
+          bash scripts/ci/check-version.sh v1.0.0
+          bash scripts/ci/check-changelog.sh v1.0.0
 
   secrets:
     name: Secret scan
@@ -354,6 +358,7 @@ jobs:
             memory: 1536
             weak: true
     steps:
+      - uses: actions/checkout@v4
       - name: Download test APKs
         uses: actions/download-artifact@v4
         with:
@@ -373,17 +378,7 @@ jobs:
           profile: pixel_2
           emulator-options: -no-window -no-audio -no-boot-anim -memory ${{ matrix.memory }}
           disable-animations: true
-          script: |
-            set -euo pipefail
-            APP=$(find test-apks -name 'app-x86_64-debug.apk' | head -1)
-            TEST=$(find test-apks -name '*androidTest*.apk' | head -1)
-            test -n "$APP" || { echo "debug x86_64 APK missing"; find test-apks -name '*.apk' >&2; exit 1; }
-            test -n "$TEST" || { echo "instrumented test APK missing"; exit 1; }
-            adb install -r "$APP"
-            adb install -r "$TEST"
-            adb logcat -c
-            adb shell am instrument -w -e weakProfile ${{ matrix.weak }} com.netnegahban.app.debug.test/androidx.test.runner.AndroidJUnitRunner
-            adb logcat -d -s NN_PERF:I
+          script: bash scripts/ci/emulator-smoke.sh ${{ matrix.weak }}
 
   size-budget:
     name: Size budget gate (base APK < 15 MB)
