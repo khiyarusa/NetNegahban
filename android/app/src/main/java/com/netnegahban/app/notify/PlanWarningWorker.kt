@@ -1,6 +1,7 @@
 package com.netnegahban.app.notify
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -56,6 +57,7 @@ object PlanWarningNotifier {
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
             PackageManager.PERMISSION_GRANTED
 
+    @SuppressLint("MissingPermission")
     fun show(context: Context, title: String, body: String, critical: Boolean) {
         ensureChannels(context)
         if (!canNotify(context)) return
