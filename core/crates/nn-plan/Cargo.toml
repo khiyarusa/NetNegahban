@@ -1,0 +1,16 @@
+[package]
+name = "nn-plan"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "NetNegahban plan mathematics and exact Jalali calendar conversion. Pure, no operator account access."
+publish = false
+
+[dependencies]
+nn-core = { path = "../nn-core" }
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

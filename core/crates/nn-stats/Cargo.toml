@@ -1,0 +1,21 @@
+[package]
+name = "nn-stats"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "NetNegahban statistics: percentiles, jitter, loss, thresholds, scores, chart downsampling. Pure, deterministic, no I/O."
+publish = false
+
+[dependencies]
+nn-core = { path = "../nn-core" }
+
+[dev-dependencies]
+proptest.workspace = true
+criterion.workspace = true
+
+[[bench]]
+name = "stats"
+harness = false
+
+[lints]
+workspace = true

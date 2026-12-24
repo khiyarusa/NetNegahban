@@ -13,6 +13,42 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
+  changes:
+    name: Detect changed areas
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      core: ${{ steps.filter.outputs.core }}
+      android: ${{ steps.filter.outputs.android }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: filter
+        name: Compute path filter
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            base="${{ github.event.pull_request.base.sha }}"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            base=""
+          else
+            base="${{ github.event.before }}"
+          fi
+          if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+            changed=$(git ls-files)
+          else
+            changed=$(git diff --name-only "$base" "${{ github.sha }}")
+          fi
+          core=false; android=false
+          if printf '%s\n' "$changed" | grep -qE '^(core/|scripts/ci/|\.github/workflows/ci\.yml$)'; then core=true; fi
+          if printf '%s\n' "$changed" | grep -qE '^(android/|core/|scripts/ci/|\.github/workflows/ci\.yml$)'; then android=true; fi
+          echo "core=$core" >> "$GITHUB_OUTPUT"
+          echo "android=$android" >> "$GITHUB_OUTPUT"
+          echo "core=$core android=$android"
+
   docs:
     name: Docs and skills completeness
     runs-on: ubuntu-latest
@@ -55,6 +91,74 @@ jobs:
           bash scripts/ci/check-workflows.sh
           actionlint -color
 
+  rust:
+    name: Rust core (fmt, clippy, tests, audit, benches, bindings)
+    needs: changes
+    if: needs.changes.outputs.core == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@1.92.0
+        with:
+          components: rustfmt, clippy
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: core -> target
+          cache-on-failure: false
+      - name: Install audit/deny tools
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit,cargo-deny
+      - name: Format check
+        working-directory: core
+        run: cargo fmt --all --check
+      - name: Clippy (deny warnings)
+        working-directory: core
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Unit and property tests
+        working-directory: core
+        run: cargo test --workspace --locked
+      - name: Build unstripped host FFI library and generate bindings
+        working-directory: core
+        run: |
+          set -euo pipefail
+          cargo build -p nn-ffi --locked
+          cargo run -p nn-ffi --bin uniffi-bindgen -- generate \
+            --library target/debug/libnetnegahban_core.so \
+            --language kotlin --out-dir ../build/bindings-a
+          cargo run -p nn-ffi --bin uniffi-bindgen -- generate \
+            --library target/debug/libnetnegahban_core.so \
+            --language kotlin --out-dir ../build/bindings-b
+          diff -ru ../build/bindings-a ../build/bindings-b
+          grep -q "fun ffiSchemaVersion" ../build/bindings-a/uniffi/netnegahban_core/netnegahban_core.kt
+          grep -q "fun coreVersion" ../build/bindings-a/uniffi/netnegahban_core/netnegahban_core.kt
+          echo "bindings-diff-check-ok"
+      - name: Audit advisories
+        working-directory: core
+        run: cargo audit
+      - name: Deny licenses and tracker crates
+        working-directory: core
+        run: cargo deny check bans licenses sources
+      - name: Criterion benchmarks
+        working-directory: core
+        run: cargo bench -p nn-stats --bench stats --locked -- --warm-up-time 0.5 --measurement-time 1 --sample-size 10 --noplot
+      - name: Bench budget gate
+        run: bash scripts/ci/check-bench.sh
+      - name: Upload bench artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-bench-stage01
+          path: |
+            bench-results.tsv
+            core/target/criterion/median_10k/new/estimates.json
+            core/target/criterion/summarize_1k/new/estimates.json
+          if-no-files-found: error
+
   size-budget:
     name: Size budgets (reporting-only until stage 02)
     runs-on: ubuntu-latest
@@ -66,11 +170,10 @@ jobs:
       - name: Load budgets
         # Stage 02 turns this job into the enforcing APK size gate.
         run: bash scripts/ci/size-budget.sh
-      - name: Self-test budget scripts
+      - name: Self-test gate scripts
         run: |
           set -euo pipefail
           tmp=$(mktemp -d)
-          # check-docs must fail when a stage file is a stub
           mkdir -p "$tmp/docs/stages" "$tmp/skills/x" "$tmp/prompts"
           cp README.md AGENTS.md PROGRESS.md "$tmp/"
           cp prompts/master-prompt.md "$tmp/prompts/"
@@ -82,7 +185,6 @@ jobs:
             echo "expected check-docs to fail on stub stage" >&2; exit 1
           fi
           rm -rf "$tmp"
-          # check-secrets must catch a planted keystore
           tmp2=$(mktemp -d)
           cp -r scripts "$tmp2/scripts"
           mkdir -p "$tmp2/a"

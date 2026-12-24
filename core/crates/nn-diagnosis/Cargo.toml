@@ -1,0 +1,17 @@
+[package]
+name = "nn-diagnosis"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "NetNegahban explainable diagnosis rules and recommendations. Returns ids + evidence; Kotlin localizes."
+publish = false
+
+[dependencies]
+nn-core = { path = "../nn-core" }
+nn-stats = { path = "../nn-stats" }
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

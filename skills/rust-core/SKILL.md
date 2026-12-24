@@ -58,4 +58,10 @@ Golden rules from `AGENTS.md` always apply: beginner brain never hangs (max 3 ma
 - PROGRESS cites bench/size deltas when hot path or deps changed.
 
 ## Update this skill
-After each stage that uses this skill, append one dated line under a `## Lessons learned` heading: what surprised you, what broke, what to do differently. Keep it factual and short; delete lessons that stop being true.
+After each stage that uses this skill, append one dated line under a `## Lessons learned
+
+2026-12-24 (stage 01): Derived `uniffi::Error`/`Enum` in pure crates requires UniFFI
+scaffolding metadata in that crate (`UniFfiTag`), so keep `nn-core`/`nn-stats` free of UniFFI
+and mirror the error enum once in `nn-ffi` with an exhaustive `From` mapping test for code
+parity. Also `panic = "unwind"` (docs/01 §6.4) overrides the contradictory `panic = "abort"`
+line in stage-01 brief; verified panic→`Internal{code:"panic.ffi"}` at the FFI wrapper.` heading: what surprised you, what broke, what to do differently. Keep it factual and short; delete lessons that stop being true.

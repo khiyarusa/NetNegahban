@@ -1,0 +1,29 @@
+[package]
+name = "nn-ffi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "NetNegahban UniFFI boundary: thin exports only, panic-contained, versioned. No business logic."
+publish = false
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "netnegahban_core"
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "uniffi-bindgen.rs"
+
+[dependencies]
+nn-core = { path = "../nn-core" }
+nn-stats = { path = "../nn-stats" }
+nn-measure = { path = "../nn-measure" }
+nn-diagnosis = { path = "../nn-diagnosis" }
+nn-plan = { path = "../nn-plan" }
+uniffi = { workspace = true, features = ["cli"] }
+
+[dev-dependencies]
+tempfile = "3.15.0"
+
+[lints]
+workspace = true
