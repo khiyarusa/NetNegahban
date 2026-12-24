@@ -69,3 +69,5 @@ line in stage-01 brief; verified panic→`Internal{code:"panic.ffi"}` at the FFI
 2026-12-24 (stage 06): Keep tokio+rustls out of nn-core/nn-domain (only nn-measure uses it), share one lazily created runtime, and reuse 64KiB buffers. UniFFI callback interfaces are regular Kotlin interfaces (`object : ProgressSink`), not fun interfaces. Keep uniffi CLI behind a cargo feature so Android cdylibs do not compile bindgen.
 
 2026-12-24 (stage 07): Upload payload is generated once per connection into a preallocated 64KiB buffer; upload failures are isolated so download result survives with upload_failed flag; avoid tautological assertions and document loopback limitations honestly.
+
+2026-12-24 (stage 08): Probe methods are labelled honestly (UDP echo vs TCP connect, never claim ICMP on Android); validators reject schemes/paths/multi-targets; rate/timeout caps enforced in Rust.
