@@ -30,6 +30,7 @@ import com.netnegahban.app.core.data.OutageStore
 import com.netnegahban.app.core.ffi.CoreFacade
 import com.netnegahban.app.core.model.OutageEpisodeData
 import com.netnegahban.app.ui.components.NnCard
+import com.netnegahban.app.ui.components.NnEmptyState
 import com.netnegahban.app.ui.components.NnChip
 import com.netnegahban.app.ui.components.NnTopBar
 import com.netnegahban.app.ui.i18n.Formatters
@@ -67,22 +68,11 @@ fun OutageScreenContent(
             verticalArrangement = Arrangement.spacedBy(NnSpacing.lg),
         ) {
             if (episodes.isEmpty()) {
-                NnCard(modifier = Modifier.fillMaxWidth()) {
-                    Column {
-                        Text(
-                            text = stringResource(R.string.outage_empty),
-                            style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.semantics { heading() },
-                        )
-                        Spacer(Modifier.height(NnSpacing.sm))
-                        Text(
-                            text = stringResource(R.string.outage_empty_body),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
+                NnEmptyState(
+                    icon = androidx.compose.material.icons.Icons.Default.Info,
+                    title = stringResource(R.string.outage_empty),
+                    body = stringResource(R.string.outage_empty_body),
+                )
             } else {
                 Text(
                     text = stringResource(R.string.outage_summary, formatter.digits(episodes.size.toString())),

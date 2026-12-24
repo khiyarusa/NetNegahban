@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -43,6 +42,7 @@ import com.netnegahban.app.ui.components.NnCard
 import com.netnegahban.app.ui.components.NnChip
 import com.netnegahban.app.ui.components.NnPrimaryButton
 import com.netnegahban.app.ui.components.NnSecondaryButton
+import com.netnegahban.app.ui.components.NnSkeleton
 import com.netnegahban.app.ui.components.NnTopBar
 import com.netnegahban.app.ui.i18n.Formatters
 import com.netnegahban.app.ui.i18n.LocalAppSettings
@@ -562,7 +562,7 @@ fun ReportScreenContent(
                 NnPrimaryButton(text = stringResource(R.string.report_share_text), onClick = onShareText)
                 NnSecondaryButton(text = stringResource(R.string.report_save_html), onClick = onSaveHtml)
             } else {
-                CircularProgressIndicator()
+                NnSkeleton(lines = 5)
             }
         }
     }

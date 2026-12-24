@@ -43,6 +43,7 @@ import com.netnegahban.app.core.platform.PermissionPlatform
 import com.netnegahban.app.core.platform.WifiRepository
 import com.netnegahban.app.ui.components.NnCard
 import com.netnegahban.app.ui.components.NnChip
+import com.netnegahban.app.ui.components.NnSkeleton
 import com.netnegahban.app.ui.components.NnPrimaryButton
 import com.netnegahban.app.ui.components.NnSecondaryButton
 import com.netnegahban.app.ui.components.NnTopBar
@@ -153,6 +154,7 @@ fun WifiScreenContent(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    NnSkeleton(lines = 4)
                 }
                 is WifiUiState.Denied -> {
                     NnCard(modifier = Modifier.fillMaxWidth()) {

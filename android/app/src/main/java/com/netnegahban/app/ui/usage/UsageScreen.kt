@@ -44,6 +44,8 @@ import com.netnegahban.app.core.platform.UsagePlatform
 import com.netnegahban.app.core.platform.UsageRawSnapshot
 import com.netnegahban.app.ui.components.NnCard
 import com.netnegahban.app.ui.components.NnChip
+import com.netnegahban.app.ui.components.NnEmptyState
+import com.netnegahban.app.ui.components.NnSkeleton
 import com.netnegahban.app.ui.components.NnPrimaryButton
 import com.netnegahban.app.ui.components.NnSecondaryButton
 import com.netnegahban.app.ui.components.NnTopBar
@@ -145,7 +147,9 @@ fun UsageScreenContent(
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onBackground,
                     )
-                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    NnCard(modifier = Modifier.fillMaxWidth()) {
+                        NnSkeleton(lines = 4)
+                    }
                 }
                 is UsageUiState.Denied -> {
                     NnCard(modifier = Modifier.fillMaxWidth()) {
@@ -181,23 +185,13 @@ fun UsageScreenContent(
                     }
                 }
                 is UsageUiState.Empty -> {
-                    NnCard(modifier = Modifier.fillMaxWidth()) {
-                        Column {
-                            Text(
-                                text = stringResource(R.string.usage_empty),
-                                style = MaterialTheme.typography.titleLarge,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                            Spacer(Modifier.height(NnSpacing.sm))
-                            Text(
-                                text = stringResource(R.string.usage_empty_body),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            Spacer(Modifier.height(NnSpacing.lg))
-                            NnSecondaryButton(text = stringResource(R.string.usage_retry), onClick = onRetry)
-                        }
-                    }
+                    NnEmptyState(
+                        icon = androidx.compose.material.icons.Icons.Default.List,
+                        title = stringResource(R.string.usage_empty),
+                        body = stringResource(R.string.usage_empty_body),
+                        actionLabel = stringResource(R.string.usage_retry),
+                        onAction = onRetry,
+                    )
                 }
                 is UsageUiState.Content -> {
                     NnCard(

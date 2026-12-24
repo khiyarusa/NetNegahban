@@ -73,6 +73,8 @@ jobs:
         run: bash scripts/ci/check-privacy.sh
       - name: Check motion tokens (no raw durations/springs in feature UI)
         run: bash scripts/ci/check-motion.sh
+      - name: Check UI state components (no bare progress indicators)
+        run: bash scripts/ci/check-ui-states.sh
 
   secrets:
     name: Secret scan

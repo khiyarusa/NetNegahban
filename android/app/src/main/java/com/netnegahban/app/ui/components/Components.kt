@@ -1,6 +1,11 @@
 package com.netnegahban.app.ui.components
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -227,6 +232,128 @@ fun NnCard(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
     ) {
         Box(Modifier.padding(contentPadding)) { content() }
+    }
+}
+
+/** Shared empty state: illustration icon (subtle motion), plain title/body, one clear action. */
+@Composable
+fun NnEmptyState(
+    icon: ImageVector,
+    title: String,
+    body: String,
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
+) {
+    val motion = LocalMotionEnabled.current
+    val scale by animateFloatAsState(
+        targetValue = 1f,
+        animationSpec = if (motion) spring(dampingRatio = NnMotion.PRESS_DAMPING, stiffness = NnMotion.PRESS_STIFFNESS) else tween(0),
+        label = "emptyIcon",
+    )
+    NnCard(modifier = modifier.fillMaxWidth()) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+            Box(
+                modifier = Modifier
+                    .size(64.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primaryContainer)
+                    .graphicsLayer { scaleX = scale; scaleY = scale },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.size(30.dp),
+                )
+            }
+            Spacer(Modifier.height(NnSpacing.md))
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.semantics { heading() },
+            )
+            Spacer(Modifier.height(NnSpacing.xs))
+            Text(
+                text = body,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            )
+            if (actionLabel != null && onAction != null) {
+                Spacer(Modifier.height(NnSpacing.lg))
+                NnPrimaryButton(text = actionLabel, onClick = onAction)
+            }
+        }
+    }
+}
+
+/** Shared error state: plain title, cause and a retry/next-step action. */
+@Composable
+fun NnErrorState(
+    title: String,
+    body: String,
+    retryLabel: String? = null,
+    onRetry: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
+) {
+    NnCard(modifier = modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(NnSpacing.sm)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.semantics { heading() },
+            )
+            Text(
+                text = body,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (retryLabel != null && onRetry != null) {
+                Spacer(Modifier.height(NnSpacing.xs))
+                NnSecondaryButton(text = retryLabel, onClick = onRetry)
+            }
+        }
+    }
+}
+
+/** Layout-matched skeleton; shimmer runs only when motion is enabled (static otherwise). */
+@Composable
+fun NnSkeleton(
+    modifier: Modifier = Modifier,
+    lines: Int = 3,
+    lineHeight: androidx.compose.ui.unit.Dp = 18.dp,
+) {
+    val motion = LocalMotionEnabled.current
+    val alpha = if (motion) {
+        val transition = rememberInfiniteTransition(label = "skeleton")
+        val value by transition.animateFloat(
+            initialValue = 0.35f,
+            targetValue = 0.7f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(NnMotion.EMPHASIS_MS * 2, easing = LinearEasing),
+                repeatMode = RepeatMode.Reverse,
+            ),
+            label = "skeletonAlpha",
+        )
+        value
+    } else {
+        0.5f
+    }
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(NnSpacing.sm)) {
+        repeat(lines.coerceAtLeast(1)) { index ->
+            val fraction = if (index == lines - 1) 0.65f else 1f
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(fraction)
+                    .height(lineHeight)
+                    .clip(RoundedCornerShape(NnRadius.sm))
+                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = alpha)),
+            )
+        }
     }
 }
 

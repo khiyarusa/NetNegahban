@@ -44,6 +44,7 @@ import com.netnegahban.app.core.data.UsageHistoryStore
 import com.netnegahban.app.core.ffi.CoreFacade
 import com.netnegahban.app.ui.components.NnCard
 import com.netnegahban.app.ui.components.NnChip
+import com.netnegahban.app.ui.components.NnEmptyState
 import com.netnegahban.app.ui.components.NnPrimaryButton
 import com.netnegahban.app.ui.components.NnSecondaryButton
 import com.netnegahban.app.ui.components.NnTopBar
@@ -159,24 +160,13 @@ fun HistoryScreenContent(
                 }
             }
             if (items.isEmpty() && usageSeries.all { it == 0L }) {
-                NnCard(modifier = Modifier.fillMaxWidth()) {
-                    Column {
-                        Text(
-                            text = stringResource(R.string.history_empty_title),
-                            style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.semantics { heading() },
-                        )
-                        Spacer(Modifier.height(NnSpacing.sm))
-                        Text(
-                            text = stringResource(R.string.history_empty_body),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Spacer(Modifier.height(NnSpacing.lg))
-                        NnPrimaryButton(text = stringResource(R.string.history_empty_cta), onClick = onGoSpeed)
-                    }
-                }
+                NnEmptyState(
+                    icon = androidx.compose.material.icons.Icons.Default.DateRange,
+                    title = stringResource(R.string.history_empty_title),
+                    body = stringResource(R.string.history_empty_body),
+                    actionLabel = stringResource(R.string.history_empty_cta),
+                    onAction = onGoSpeed,
+                )
             }
             if (usageSeries.isNotEmpty() && usageSeries.any { it > 0L }) {
                 Text(
