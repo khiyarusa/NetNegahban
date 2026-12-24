@@ -11,6 +11,7 @@ use std::sync::OnceLock;
 
 use nn_core::{CoreError as DomainError, PermissionKind as DomainPermission, Phase as DomainPhase};
 use nn_measure::SpeedMode;
+use nn_plan::{JalaliDate, PlanInput, PlanPresetId};
 
 uniffi::setup_scaffolding!();
 
@@ -165,7 +166,7 @@ impl CoreError {
 /// FFI schema version. Bump additive = minor in `ffi_schema_version_minor`; this value
 /// is the major contract used by Kotlin at startup.
 pub const FFI_SCHEMA_VERSION: u32 = 1;
-pub const FFI_SCHEMA_MINOR: u32 = 6;
+pub const FFI_SCHEMA_MINOR: u32 = 7;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
 pub enum LogLevel {
@@ -1149,6 +1150,174 @@ pub fn rank_usage_apps(
                     spike: r.spike,
                 })
                 .collect(),
+        })
+    })
+}
+
+// ---------------------------------------------------------------------------
+// Plan model, Jalali conversion and pace prediction (stage 11).
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Record)]
+pub struct JalaliDateFfi {
+    pub year: i32,
+    pub month: u8,
+    pub day: u8,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Record)]
+pub struct GregorianDateFfi {
+    pub year: i32,
+    pub month: u8,
+    pub day: u8,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct PlanPresetFfi {
+    pub id: String,
+    pub name_key: String,
+    pub template_volume_bytes: u64,
+    pub template_period_days: u16,
+    pub night_start_hour: u8,
+    pub night_end_hour: u8,
+    pub night_volume_bytes: u64,
+    pub guidance_key: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Record)]
+pub struct PlanInputFfi {
+    pub volume_bytes: u64,
+    pub rollover_bytes: u64,
+    pub rollover_cap_bytes: u64,
+    pub used_bytes: u64,
+    pub manual_offset_bytes: i64,
+    pub period_days: u16,
+    pub elapsed_days: u16,
+    pub night_volume_bytes: u64,
+    pub night_used_bytes: u64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Record)]
+pub struct PlanStatusFfi {
+    pub effective_volume_bytes: u64,
+    pub effective_used_bytes: u64,
+    pub remaining_bytes: u64,
+    pub days_left: u16,
+    pub daily_pace_bytes: u64,
+    pub predicted_days_to_empty: u16,
+    pub required_daily_bytes: u64,
+    pub exhausted: bool,
+    pub predicted_end_year: i32,
+    pub predicted_end_month: u8,
+    pub predicted_end_day: u8,
+}
+
+fn preset_id_str(id: PlanPresetId) -> &'static str {
+    match id {
+        PlanPresetId::Mci => "mci",
+        PlanPresetId::Irancell => "irancell",
+        PlanPresetId::Rightel => "rightel",
+        PlanPresetId::ShatelMobile => "shatel_mobile",
+    }
+}
+
+fn to_jalali_ffi(d: JalaliDate) -> JalaliDateFfi {
+    JalaliDateFfi {
+        year: d.year,
+        month: d.month,
+        day: d.day,
+    }
+}
+
+#[uniffi::export]
+pub fn list_plan_presets() -> Vec<PlanPresetFfi> {
+    nn_plan::plan_presets()
+        .into_iter()
+        .map(|p| PlanPresetFfi {
+            id: preset_id_str(p.id).to_owned(),
+            name_key: p.name_key.to_owned(),
+            template_volume_bytes: p.template_volume_bytes,
+            template_period_days: p.template_period_days,
+            night_start_hour: p.night_start_hour,
+            night_end_hour: p.night_end_hour,
+            night_volume_bytes: p.night_volume_bytes,
+            guidance_key: p.guidance_key.to_owned(),
+        })
+        .collect()
+}
+
+#[uniffi::export]
+pub fn gregorian_to_jalali_date(year: i32, month: u8, day: u8) -> Result<JalaliDateFfi, CoreError> {
+    catch_ffi(|| {
+        nn_plan::gregorian_to_jalali(year, month, day)
+            .map(to_jalali_ffi)
+            .ok_or_else(|| CoreError::invalid("date", "gregorian_out_of_range"))
+    })
+}
+
+#[uniffi::export]
+pub fn jalali_to_gregorian_date(
+    year: i32,
+    month: u8,
+    day: u8,
+) -> Result<GregorianDateFfi, CoreError> {
+    catch_ffi(|| {
+        nn_plan::jalali_to_gregorian(year, month, day)
+            .map(|g| GregorianDateFfi {
+                year: g.year,
+                month: g.month,
+                day: g.day,
+            })
+            .ok_or_else(|| CoreError::invalid("date", "jalali_out_of_range"))
+    })
+}
+
+#[uniffi::export]
+pub fn compute_plan_status(
+    input: PlanInputFfi,
+    today_year: i32,
+    today_month: u8,
+    today_day: u8,
+) -> Result<PlanStatusFfi, CoreError> {
+    catch_ffi(|| {
+        if input.period_days == 0 || input.period_days > 400 {
+            return Err(CoreError::invalid("period_days", "range_1_400"));
+        }
+        if input.elapsed_days > input.period_days {
+            return Err(CoreError::invalid("elapsed_days", "exceeds_period"));
+        }
+        if input.volume_bytes == 0 {
+            return Err(CoreError::invalid("volume_bytes", "empty"));
+        }
+        let today_jdn = nn_plan::g2d(today_year, today_month, today_day);
+        let status = nn_plan::compute_plan_status(
+            PlanInput {
+                volume_bytes: input.volume_bytes,
+                rollover_bytes: input.rollover_bytes,
+                rollover_cap_bytes: input.rollover_cap_bytes,
+                used_bytes: input.used_bytes,
+                manual_offset_bytes: input.manual_offset_bytes,
+                period_days: input.period_days,
+                elapsed_days: input.elapsed_days,
+                night_volume_bytes: input.night_volume_bytes,
+                night_used_bytes: input.night_used_bytes,
+            },
+            today_jdn,
+        );
+        let end = nn_plan::d2j(status.predicted_end_jdn)
+            .ok_or_else(|| CoreError::invalid("date", "prediction_out_of_range"))?;
+        Ok(PlanStatusFfi {
+            effective_volume_bytes: status.effective_volume_bytes,
+            effective_used_bytes: status.effective_used_bytes,
+            remaining_bytes: status.remaining_bytes,
+            days_left: status.days_left,
+            daily_pace_bytes: status.daily_pace_bytes,
+            predicted_days_to_empty: status.predicted_days_to_empty,
+            required_daily_bytes: status.required_daily_bytes,
+            exhausted: status.exhausted,
+            predicted_end_year: end.year,
+            predicted_end_month: end.month,
+            predicted_end_day: end.day,
         })
     })
 }

@@ -909,3 +909,17 @@ that affects comparability bumps engine major version.
   loopback, 10.10.34.34/35/36) as «مشکوک»; suspicious resolvers are excluded from the
   recommendation, never accused as certain. Catalogue labels Shecan/403 as Iran sanctions
   resolvers whose third party sees queries; Cloudflare/Google/Quad9 labelled global.
+
+---
+
+## Stage 11 plan model, Jalali calendar and pace prediction
+
+- Jalali conversion uses the Borkowski/jalaali break-year table (supported SH 1300–1500) in
+  nn-plan, with known vectors (1403-01-01 = 2024-03-20, leap Esfand 1403-12-30 = 2025-03-20,
+  1404-01-01 = 2025-03-21, 1400-01-01 = 2021-03-21) and proptest round-trips against JDN.
+- Plan math: effective volume = volume + min(rollover, rollover cap); effective used = max(0,
+  used + manual operator offset); remaining = effective volume − effective used (saturating).
+  Daily pace = effective used / max(1, elapsed days); predicted days to empty = remaining / pace
+  clamped to days left (0 if exhausted); required daily = remaining / max(1, days left).
+  Night-quota windows use [start, end) and support midnight-crossing windows; presets are
+  editable templates dated 2026-12-24, never live offers or prices.

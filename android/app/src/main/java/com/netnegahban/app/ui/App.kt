@@ -49,6 +49,7 @@ import com.netnegahban.app.ui.ping.PingRoute
 import com.netnegahban.app.ui.screens.PlaceholderScreen
 import com.netnegahban.app.ui.settings.SettingsScreen
 import com.netnegahban.app.ui.usage.UsageRoute
+import com.netnegahban.app.ui.plan.PlanRoute
 import com.netnegahban.app.ui.speed.SpeedRoute
 import com.netnegahban.app.ui.theme.LocalMotionEnabled
 import com.netnegahban.app.ui.theme.NetNegahbanTheme
@@ -60,6 +61,7 @@ object Routes {
     const val HOME = "home"
     const val SPEED = "speed"
     const val USAGE = "usage"
+    const val PLAN = "plan"
     const val DIAGNOSIS = "diagnosis"
     const val HISTORY = "history"
     const val WIFI = "wifi"
@@ -197,7 +199,13 @@ fun NetNegahbanApp(
                 SpeedRoute(onBack = { navController.popBackStack() })
             }
             composable(Routes.USAGE) {
-                UsageRoute(onBack = { navController.popBackStack() })
+                UsageRoute(
+                    onBack = { navController.popBackStack() },
+                    onOpenPlan = { navController.navigate(Routes.PLAN) },
+                )
+            }
+            composable(Routes.PLAN) {
+                PlanRoute(onBack = { navController.popBackStack() })
             }
             composable(Routes.DIAGNOSIS) {
                 PlaceholderScreen(

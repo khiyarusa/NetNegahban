@@ -60,7 +60,7 @@ sealed interface UsageUiState {
 }
 
 @Composable
-fun UsageRoute(onBack: () -> Unit) {
+fun UsageRoute(onBack: () -> Unit, onOpenPlan: () -> Unit = {}) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var state by remember { mutableStateOf<UsageUiState>(UsageUiState.Loading) }
@@ -97,6 +97,7 @@ fun UsageRoute(onBack: () -> Unit) {
         state = state,
         onBack = onBack,
         onRetry = { load() },
+        onOpenPlan = onOpenPlan,
         onOpenSettings = {
             fallback = !PermissionPlatform.openUsageAccessSettings(context)
             load()
@@ -111,6 +112,7 @@ fun UsageScreenContent(
     onRetry: () -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenPlan: () -> Unit = {},
     appLabel: (String) -> String = { it },
 ) {
     val settings = LocalAppSettings.current
@@ -124,6 +126,7 @@ fun UsageScreenContent(
                 .padding(horizontal = NnSpacing.screenHorizontal, vertical = NnSpacing.md),
             verticalArrangement = Arrangement.spacedBy(NnSpacing.lg),
         ) {
+            NnSecondaryButton(text = stringResource(R.string.usage_open_plan), onClick = onOpenPlan)
             when (state) {
                 UsageUiState.Loading -> {
                     Text(

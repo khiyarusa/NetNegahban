@@ -369,4 +369,72 @@ object CoreFacade {
         is CoreException.RateLimitedLocal -> CoreResult.Err(1010, "error.rate_limited_local")
         is CoreException.Internal -> CoreResult.Err(1099, "error.internal")
     }
+
+    fun planPresets(): List<com.netnegahban.app.core.model.PlanPresetData> = try {
+        uniffi.netnegahban_core.listPlanPresets().map { p ->
+            com.netnegahban.app.core.model.PlanPresetData(
+                id = p.id,
+                nameKey = p.nameKey,
+                templateVolumeBytes = p.templateVolumeBytes.toLong(),
+                templatePeriodDays = p.templatePeriodDays.toInt(),
+                nightStartHour = p.nightStartHour.toInt(),
+                nightEndHour = p.nightEndHour.toInt(),
+                nightVolumeBytes = p.nightVolumeBytes.toLong(),
+                guidanceKey = p.guidanceKey,
+            )
+        }
+    } catch (_: Throwable) {
+        emptyList()
+    }
+
+    fun computePlanStatus(
+        draft: com.netnegahban.app.core.model.PlanDraft,
+        todayYear: Int,
+        todayMonth: Int,
+        todayDay: Int,
+    ): com.netnegahban.app.core.model.PlanStatusData? = try {
+        val s = uniffi.netnegahban_core.computePlanStatus(
+            uniffi.netnegahban_core.PlanInputFfi(
+                volumeBytes = draft.volumeBytes.toULong(),
+                rolloverBytes = draft.rolloverBytes.toULong(),
+                rolloverCapBytes = draft.rolloverCapBytes.toULong(),
+                usedBytes = draft.usedBytes.toULong(),
+                manualOffsetBytes = draft.manualOffsetBytes,
+                periodDays = draft.periodDays.toUShort(),
+                elapsedDays = draft.elapsedDays.toUShort(),
+                nightVolumeBytes = draft.nightVolumeBytes.toULong(),
+                nightUsedBytes = draft.nightUsedBytes.toULong(),
+            ),
+            todayYear,
+            todayMonth.toUByte(),
+            todayDay.toUByte(),
+        )
+        com.netnegahban.app.core.model.PlanStatusData(
+            effectiveVolumeBytes = s.effectiveVolumeBytes.toLong(),
+            effectiveUsedBytes = s.effectiveUsedBytes.toLong(),
+            remainingBytes = s.remainingBytes.toLong(),
+            daysLeft = s.daysLeft.toInt(),
+            dailyPaceBytes = s.dailyPaceBytes.toLong(),
+            predictedDaysToEmpty = s.predictedDaysToEmpty.toInt(),
+            requiredDailyBytes = s.requiredDailyBytes.toLong(),
+            exhausted = s.exhausted,
+            predictedEndYear = s.predictedEndYear,
+            predictedEndMonth = s.predictedEndMonth.toInt(),
+            predictedEndDay = s.predictedEndDay.toInt(),
+        )
+    } catch (_: Throwable) {
+        null
+    }
+
+    fun todayJalali(): Triple<Int, Int, Int>? = try {
+        val cal = java.util.Calendar.getInstance()
+        val j = uniffi.netnegahban_core.gregorianToJalaliDate(
+            cal.get(java.util.Calendar.YEAR),
+            (cal.get(java.util.Calendar.MONTH) + 1).toUByte(),
+            cal.get(java.util.Calendar.DAY_OF_MONTH).toUByte(),
+        )
+        Triple(j.year, j.month.toInt(), j.day.toInt())
+    } catch (_: Throwable) {
+        null
+    }
 }
