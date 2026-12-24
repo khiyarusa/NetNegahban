@@ -508,6 +508,43 @@ object CoreFacade {
         null
     }
 
+    fun diagnoseNetwork(input: com.netnegahban.app.core.model.DiagnosisInputData): com.netnegahban.app.core.model.DiagnosisReportData? = try {
+        val out = uniffi.netnegahban_core.diagnoseNetwork(
+            uniffi.netnegahban_core.DiagnosisInputFfi(
+                transport = input.transport,
+                validated = input.validated,
+                captivePortal = input.captivePortal,
+                vpn = input.vpn,
+                roaming = input.roaming,
+                dataSaver = input.dataSaver,
+                signalPoor = input.signalPoor,
+                wifiCongested = input.wifiCongested,
+                dnsFailing = input.dnsFailing,
+                dnsSlow = input.dnsSlow,
+                pingHighUs = input.pingHighUs?.coerceAtLeast(0)?.toULong(),
+                jitterHigh = input.jitterHigh,
+                packetLossBp = input.packetLossBp?.coerceIn(0, 10_000)?.toUInt(),
+                backgroundConsumer = input.backgroundConsumer,
+                busyHour = input.busyHour,
+            ),
+        )
+        com.netnegahban.app.core.model.DiagnosisReportData(
+            healthy = out.healthy,
+            causes = out.causes.map { c ->
+                com.netnegahban.app.core.model.DiagnosisCauseData(
+                    causeId = c.causeId,
+                    confidence = c.confidence,
+                    evidence = c.evidence.map {
+                        com.netnegahban.app.core.model.DiagnosisEvidenceData(it.code, it.value)
+                    },
+                    fixStepIds = c.fixStepIds,
+                )
+            },
+        )
+    } catch (_: Throwable) {
+        null
+    }
+
     fun detectOutageEpisodes(samples: List<com.netnegahban.app.core.model.OutageSampleData>): List<com.netnegahban.app.core.model.OutageEpisodeData> = try {
         uniffi.netnegahban_core.detectOutageEpisodes(
             samples.map { s ->

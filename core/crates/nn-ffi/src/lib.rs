@@ -166,7 +166,7 @@ impl CoreError {
 /// FFI schema version. Bump additive = minor in `ffi_schema_version_minor`; this value
 /// is the major contract used by Kotlin at startup.
 pub const FFI_SCHEMA_VERSION: u32 = 1;
-pub const FFI_SCHEMA_MINOR: u32 = 12;
+pub const FFI_SCHEMA_MINOR: u32 = 13;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
 pub enum LogLevel {
@@ -1600,6 +1600,100 @@ pub fn detect_outage_episodes(
     })
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct DiagnosisInputFfi {
+    pub transport: String,
+    pub validated: bool,
+    pub captive_portal: bool,
+    pub vpn: bool,
+    pub roaming: bool,
+    pub data_saver: bool,
+    pub signal_poor: bool,
+    pub wifi_congested: bool,
+    pub dns_failing: bool,
+    pub dns_slow: bool,
+    pub ping_high_us: Option<u64>,
+    pub jitter_high: bool,
+    pub packet_loss_bp: Option<u32>,
+    pub background_consumer: Option<String>,
+    pub busy_hour: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct DiagnosisEvidenceFfi {
+    pub code: String,
+    pub value: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct DiagnosisCauseFfi {
+    pub cause_id: String,
+    pub confidence: String,
+    pub evidence: Vec<DiagnosisEvidenceFfi>,
+    pub fix_step_ids: Vec<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct DiagnosisReportFfi {
+    pub healthy: bool,
+    pub causes: Vec<DiagnosisCauseFfi>,
+}
+
+#[uniffi::export]
+pub fn diagnose_network(input: DiagnosisInputFfi) -> Result<DiagnosisReportFfi, CoreError> {
+    catch_ffi(|| {
+        let transport = match input.transport.as_str() {
+            "wifi" => nn_diagnosis::TransportKind::Wifi,
+            "mobile" => nn_diagnosis::TransportKind::Mobile,
+            "ethernet" => nn_diagnosis::TransportKind::Ethernet,
+            "none" => nn_diagnosis::TransportKind::None,
+            _ => nn_diagnosis::TransportKind::Unknown,
+        };
+        let domain = nn_diagnosis::DiagnosisInput {
+            transport,
+            validated: input.validated,
+            captive_portal: input.captive_portal,
+            vpn: input.vpn,
+            roaming: input.roaming,
+            data_saver: input.data_saver,
+            signal_poor: input.signal_poor,
+            wifi_congested: input.wifi_congested,
+            dns_failing: input.dns_failing,
+            dns_slow: input.dns_slow,
+            ping_high_us: input.ping_high_us.filter(|v| *v <= 60_000_000),
+            jitter_high: input.jitter_high,
+            packet_loss_bp: input.packet_loss_bp.map(|v| v.min(10_000) as u16),
+            background_consumer: input.background_consumer.filter(|s| s.len() <= 256),
+            busy_hour: input.busy_hour,
+        };
+        let report = nn_diagnosis::diagnose(&domain, 0);
+        Ok(DiagnosisReportFfi {
+            healthy: report.healthy,
+            causes: report
+                .causes
+                .into_iter()
+                .map(|c| DiagnosisCauseFfi {
+                    cause_id: c.cause_id,
+                    confidence: match c.confidence {
+                        nn_diagnosis::ConfidenceLevel::High => "high".into(),
+                        nn_diagnosis::ConfidenceLevel::Medium => "medium".into(),
+                        nn_diagnosis::ConfidenceLevel::Low => "low".into(),
+                    },
+                    evidence: c
+                        .evidence
+                        .into_iter()
+                        .map(|e| DiagnosisEvidenceFfi {
+                            code: e.code,
+                            value: e.value,
+                        })
+                        .collect(),
+                    fix_step_ids: c.fix_step_ids,
+                })
+                .collect(),
+        })
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1769,9 +1863,34 @@ mod tests {
     }
 
     #[test]
+    fn diagnosis_ffi_ranks_causes() {
+        let out = diagnose_network(DiagnosisInputFfi {
+            transport: "wifi".into(),
+            validated: true,
+            captive_portal: false,
+            vpn: false,
+            roaming: false,
+            data_saver: false,
+            signal_poor: true,
+            wifi_congested: true,
+            dns_failing: true,
+            dns_slow: false,
+            ping_high_us: None,
+            jitter_high: false,
+            packet_loss_bp: None,
+            background_consumer: None,
+            busy_hour: false,
+        })
+        .unwrap();
+        assert!(!out.healthy);
+        assert!(out.causes.len() <= 5);
+        assert!(!out.causes[0].fix_step_ids.is_empty());
+    }
+
+    #[test]
     fn version_is_stable() {
         assert_eq!(ffi_schema_version(), 1);
-        assert_eq!(ffi_version_string(), "1.12");
+        assert_eq!(ffi_version_string(), "1.13");
         assert!(!core_version().is_empty());
     }
 
