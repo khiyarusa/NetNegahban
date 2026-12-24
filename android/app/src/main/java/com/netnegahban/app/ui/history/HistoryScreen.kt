@@ -71,7 +71,7 @@ data class HistoryTestItem(
 )
 
 @Composable
-fun HistoryRoute(onBack: () -> Unit, onGoSpeed: () -> Unit = onBack) {
+fun HistoryRoute(onBack: () -> Unit, onGoSpeed: () -> Unit = onBack, onOpenOutage: () -> Unit = {}) {
     val context = LocalContext.current
     val store = remember(context.applicationContext) { UsageHistoryStore(context.applicationContext) }
     val scope = rememberCoroutineScope()
@@ -118,6 +118,7 @@ fun HistoryRoute(onBack: () -> Unit, onGoSpeed: () -> Unit = onBack) {
             }
         },
         onGoSpeed = onGoSpeed,
+        onOpenOutage = onOpenOutage,
     )
 }
 
@@ -132,6 +133,7 @@ fun HistoryScreenContent(
     onRetentionChange: (Int) -> Unit,
     onGoSpeed: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenOutage: () -> Unit = {},
 ) {
     val settings = LocalAppSettings.current
     val formatter = remember(settings.language, settings.numerals) { Formatters(settings.language, settings.numerals) }
@@ -288,6 +290,7 @@ fun HistoryScreenContent(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            NnSecondaryButton(text = stringResource(R.string.outage_open), onClick = onOpenOutage)
             if (items.isNotEmpty() || usageSeries.any { it > 0L }) {
                 NnSecondaryButton(text = stringResource(R.string.history_empty_cta), onClick = onGoSpeed)
             }

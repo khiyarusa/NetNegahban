@@ -441,4 +441,18 @@
     <string name="signal_dual_sim">Активная SIM: %1$s</string>
     <string name="signal_raw_values">Сырые значения: %1$s</string>
     <string name="signal_manual_note">Данные видны только на этом телефоне.</string>
+    <string name="outage_title">Обрывы и падение качества</string>
+    <string name="outage_empty">Обрывов ещё нет</string>
+    <string name="outage_empty_body">Если интернет пропадёт или качество упадёт, событие сохранится здесь с временем и длительностью.</string>
+    <string name="outage_summary">Записано событий: %1$s</string>
+    <string name="outage_kind_transport">Сеть недоступна</string>
+    <string name="outage_kind_internet">Интернет не подтверждён</string>
+    <string name="outage_kind_captive">Сеть с окном входа</string>
+    <string name="outage_kind_quality">Качество сигнала упало</string>
+    <string name="outage_inferred">Выведено по разрыву времени</string>
+    <string name="outage_ongoing">Продолжается</string>
+    <string name="outage_duration">Длительность: %1$s мин</string>
+    <string name="outage_context">Транспорт: %1$s</string>
+    <string name="outage_note">Наблюдение идёт только при открытом приложении; разрывы помечены как выведенные.</string>
+    <string name="outage_open">Открыть обрывы</string>
 </resources>

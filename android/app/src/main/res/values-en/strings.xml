@@ -441,4 +441,18 @@
     <string name="signal_dual_sim">Active data SIM: %1$s</string>
     <string name="signal_raw_values">Raw values: %1$s</string>
     <string name="signal_manual_note">Data is shown only on this phone.</string>
+    <string name="outage_title">Outages and quality drops</string>
+    <string name="outage_empty">No outages recorded yet</string>
+    <string name="outage_empty_body">If internet drops or quality falls, it is logged here with time and duration to show your operator.</string>
+    <string name="outage_summary">%1$s events recorded</string>
+    <string name="outage_kind_transport">Network transport lost</string>
+    <string name="outage_kind_internet">Internet was not validated</string>
+    <string name="outage_kind_captive">Network had a login portal</string>
+    <string name="outage_kind_quality">Signal quality dropped</string>
+    <string name="outage_inferred">Inferred from time gap</string>
+    <string name="outage_ongoing">Ongoing</string>
+    <string name="outage_duration">Duration: %1$s min</string>
+    <string name="outage_context">Transport: %1$s</string>
+    <string name="outage_note">Only monitored while the app is open; gaps are labelled inferred.</string>
+    <string name="outage_open">View outages</string>
 </resources>

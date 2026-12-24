@@ -47,6 +47,7 @@ import com.netnegahban.app.ui.dns.DnsRoute
 import com.netnegahban.app.ui.history.HistoryRoute
 import com.netnegahban.app.ui.wifi.WifiRoute
 import com.netnegahban.app.ui.signal.SignalRoute
+import com.netnegahban.app.ui.outage.OutageRoute
 import com.netnegahban.app.ui.onboarding.OnboardingScreen
 import com.netnegahban.app.ui.ping.PingRoute
 import com.netnegahban.app.ui.screens.PlaceholderScreen
@@ -72,6 +73,7 @@ object Routes {
     const val DNS = "dns"
     const val PING = "ping"
     const val SETTINGS = "settings"
+    const val OUTAGE = "outage"
 }
 
 @Composable
@@ -220,6 +222,7 @@ fun NetNegahbanApp(
                 HistoryRoute(
                     onBack = { navController.popBackStack() },
                     onGoSpeed = { navController.navigate(Routes.SPEED) },
+                    onOpenOutage = { navController.navigate(Routes.OUTAGE) },
                 )
             }
             composable(Routes.WIFI) {
@@ -233,6 +236,9 @@ fun NetNegahbanApp(
             }
             composable(Routes.PING) {
                 PingRoute(onBack = { navController.popBackStack() })
+            }
+            composable(Routes.OUTAGE) {
+                OutageRoute(onBack = { navController.popBackStack() })
             }
             composable(Routes.SETTINGS) {
                 SettingsScreen(

@@ -166,7 +166,7 @@ impl CoreError {
 /// FFI schema version. Bump additive = minor in `ffi_schema_version_minor`; this value
 /// is the major contract used by Kotlin at startup.
 pub const FFI_SCHEMA_VERSION: u32 = 1;
-pub const FFI_SCHEMA_MINOR: u32 = 11;
+pub const FFI_SCHEMA_MINOR: u32 = 12;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
 pub enum LogLevel {
@@ -1549,6 +1549,57 @@ pub fn analyze_signal(sample: SignalSampleFfi) -> Result<SignalAnalysisFfi, Core
     })
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct OutageSampleFfi {
+    pub now_ms: u64,
+    pub transport_none: bool,
+    pub validated: bool,
+    pub captive_portal: bool,
+    pub signal_poor: bool,
+    pub foreground: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct OutageEpisodeFfi {
+    pub id: String,
+    pub kind: String,
+    pub start_ms: u64,
+    pub end_ms: Option<u64>,
+    pub inferred: bool,
+}
+
+#[uniffi::export]
+pub fn detect_outage_episodes(
+    samples: Vec<OutageSampleFfi>,
+    gap_threshold_ms: u64,
+) -> Result<Vec<OutageEpisodeFfi>, CoreError> {
+    catch_ffi(|| {
+        nn_core::error::validate::bounded_len("samples", &samples, 10_000)
+            .map_err(CoreError::from)?;
+        let domain: Vec<nn_core::outage::OutageSample> = samples
+            .into_iter()
+            .map(|s| nn_core::outage::OutageSample {
+                now_ms: s.now_ms,
+                transport_none: s.transport_none,
+                validated: s.validated,
+                captive_portal: s.captive_portal,
+                signal_poor: s.signal_poor,
+                foreground: s.foreground,
+            })
+            .collect();
+        Ok(nn_core::outage::detect_episodes(&domain, gap_threshold_ms)
+            .into_iter()
+            .map(|e| OutageEpisodeFfi {
+                id: e.id,
+                kind: e.kind.to_owned(),
+                start_ms: e.start_ms,
+                end_ms: e.end_ms,
+                inferred: e.inferred,
+            })
+            .collect())
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1681,9 +1732,46 @@ mod tests {
     }
 
     #[test]
+    fn outage_ffi_detects_and_marks_inferred() {
+        let out = detect_outage_episodes(
+            vec![
+                OutageSampleFfi {
+                    now_ms: 0,
+                    transport_none: false,
+                    validated: true,
+                    captive_portal: false,
+                    signal_poor: false,
+                    foreground: true,
+                },
+                OutageSampleFfi {
+                    now_ms: 60_000,
+                    transport_none: false,
+                    validated: false,
+                    captive_portal: false,
+                    signal_poor: false,
+                    foreground: true,
+                },
+                OutageSampleFfi {
+                    now_ms: 61_000,
+                    transport_none: false,
+                    validated: true,
+                    captive_portal: false,
+                    signal_poor: false,
+                    foreground: true,
+                },
+            ],
+            30_000,
+        )
+        .unwrap();
+        assert_eq!(out.len(), 1);
+        assert_eq!(out[0].kind, "internet_loss");
+        assert!(out[0].inferred);
+    }
+
+    #[test]
     fn version_is_stable() {
         assert_eq!(ffi_schema_version(), 1);
-        assert_eq!(ffi_version_string(), "1.11");
+        assert_eq!(ffi_version_string(), "1.12");
         assert!(!core_version().is_empty());
     }
 

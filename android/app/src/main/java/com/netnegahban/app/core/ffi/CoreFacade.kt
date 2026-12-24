@@ -508,6 +508,32 @@ object CoreFacade {
         null
     }
 
+    fun detectOutageEpisodes(samples: List<com.netnegahban.app.core.model.OutageSampleData>): List<com.netnegahban.app.core.model.OutageEpisodeData> = try {
+        uniffi.netnegahban_core.detectOutageEpisodes(
+            samples.map { s ->
+                uniffi.netnegahban_core.OutageSampleFfi(
+                    nowMs = s.nowMs.coerceAtLeast(0).toULong(),
+                    transportNone = s.transportNone,
+                    validated = s.validated,
+                    captivePortal = s.captivePortal,
+                    signalPoor = s.signalPoor,
+                    foreground = s.foreground,
+                )
+            },
+            30_000uL,
+        ).map {
+            com.netnegahban.app.core.model.OutageEpisodeData(
+                id = it.id,
+                kind = it.kind,
+                startMs = it.startMs.toLong(),
+                endMs = it.endMs?.toLong(),
+                inferred = it.inferred,
+            )
+        }
+    } catch (_: Throwable) {
+        emptyList()
+    }
+
     fun analyzeSignal(sample: com.netnegahban.app.core.model.SignalSampleData): com.netnegahban.app.core.model.SignalAnalysisData? = try {
         val out = uniffi.netnegahban_core.analyzeSignal(
             uniffi.netnegahban_core.SignalSampleFfi(

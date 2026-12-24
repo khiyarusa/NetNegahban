@@ -441,4 +441,18 @@
     <string name="signal_dual_sim">سیم کارت داده فعال: %1$s</string>
     <string name="signal_raw_values">مقادیر خام: %1$s</string>
     <string name="signal_manual_note">داده‌ها فقط روی همین گوشی نمایش داده می‌شوند.</string>
+    <string name="outage_title">قطعی‌ها و افت کیفیت</string>
+    <string name="outage_empty">هنوز قطعی ثبت نشده</string>
+    <string name="outage_empty_body">اگر اینترنت قطع شود یا کیفیت افت کند، اینجا با زمان و مدت ثبت می‌شود تا بتوانی به اپراتور نشان بدهی.</string>
+    <string name="outage_summary">%1$s رویداد ثبت شده</string>
+    <string name="outage_kind_transport">اتصال شبکه قطع شد</string>
+    <string name="outage_kind_internet">اینترنت وصل نبود</string>
+    <string name="outage_kind_captive">شبکه صفحه ورود داشت</string>
+    <string name="outage_kind_quality">کیفیت سیگنال افت کرد</string>
+    <string name="outage_inferred">پیش‌بینی از فاصله زمانی</string>
+    <string name="outage_ongoing">در جریان</string>
+    <string name="outage_duration">مدت: %1$s دقیقه</string>
+    <string name="outage_context">نوع اتصال: %1$s</string>
+    <string name="outage_note">فقط زمانی که برنامه باز بوده رصد می‌شود؛ فاصله‌ها با برچسب «پیش‌بینی» مشخص‌اند.</string>
+    <string name="outage_open">مشاهده قطعی‌ها</string>
 </resources>
