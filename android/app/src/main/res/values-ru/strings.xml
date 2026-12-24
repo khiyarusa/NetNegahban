@@ -719,4 +719,5 @@
     <string name="settings_open_share">Карточка для отправки</string>
     <string name="settings_open_report">Отчёт</string>
     <string name="share_card_description">%1$s: %2$s. %3$s</string>
+    <string name="export_action">Экспорт</string>
 </resources>

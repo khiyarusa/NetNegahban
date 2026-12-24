@@ -719,4 +719,5 @@
     <string name="settings_open_share">Share card</string>
     <string name="settings_open_report">Report</string>
     <string name="share_card_description">%1$s: %2$s. %3$s</string>
+    <string name="export_action">Export</string>
 </resources>
