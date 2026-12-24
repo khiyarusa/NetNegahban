@@ -809,7 +809,7 @@ object CoreFacade {
                 numerals = input.settings.numerals.uppercase(),
                 warningEnabled = input.settings.warningEnabled,
                 warningThresholds = input.settings.warningThresholds
-                    .filter { it in 1..100 }.take(8).map { it.toUByte() },
+                    .filter { it in 1..100 }.take(8).map { it.toByte() }.toByteArray(),
                 paceWarning = input.settings.paceWarning,
                 warningQuietStartHour = input.settings.warningQuietStartHour.coerceIn(0, 23).toUByte(),
                 warningQuietEndHour = input.settings.warningQuietEndHour.coerceIn(0, 23).toUByte(),

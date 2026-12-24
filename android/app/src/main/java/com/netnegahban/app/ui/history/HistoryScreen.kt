@@ -71,7 +71,7 @@ data class HistoryTestItem(
 )
 
 @Composable
-fun HistoryRoute(onBack: () -> Unit, onGoSpeed: () -> Unit = onBack, onOpenOutage: () -> Unit = {}) {
+fun HistoryRoute(onBack: () -> Unit, onGoSpeed: () -> Unit = onBack, onOpenOutage: () -> Unit = {}, onOpenExport: () -> Unit = {}) {
     val context = LocalContext.current
     val store = remember(context.applicationContext) { UsageHistoryStore(context.applicationContext) }
     val scope = rememberCoroutineScope()
@@ -119,6 +119,7 @@ fun HistoryRoute(onBack: () -> Unit, onGoSpeed: () -> Unit = onBack, onOpenOutag
         },
         onGoSpeed = onGoSpeed,
         onOpenOutage = onOpenOutage,
+        onOpenExport = onOpenExport,
     )
 }
 
@@ -134,6 +135,7 @@ fun HistoryScreenContent(
     onGoSpeed: () -> Unit,
     modifier: Modifier = Modifier,
     onOpenOutage: () -> Unit = {},
+    onOpenExport: () -> Unit = {},
 ) {
     val settings = LocalAppSettings.current
     val formatter = remember(settings.language, settings.numerals) { Formatters(settings.language, settings.numerals) }

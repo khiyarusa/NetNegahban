@@ -79,7 +79,6 @@ object Routes {
     const val SETTINGS = "settings"
     const val OUTAGE = "outage"
     const val EXPORT = "export"
-    const val EXPORT = "export"
     const val SHARE_CARDS = "share_cards"
     const val REPORT = "report"
 }
@@ -233,6 +232,7 @@ fun NetNegahbanApp(
                     onBack = { navController.popBackStack() },
                     onGoSpeed = { navController.navigate(Routes.SPEED) },
                     onOpenOutage = { navController.navigate(Routes.OUTAGE) },
+                    onOpenExport = { navController.navigate(Routes.EXPORT) },
                 )
             }
             composable(Routes.WIFI) {
@@ -249,9 +249,6 @@ fun NetNegahbanApp(
             }
             composable(Routes.OUTAGE) {
                 OutageRoute(onBack = { navController.popBackStack() })
-            }
-            composable(Routes.EXPORT) {
-                com.netnegahban.app.ui.export.ExportRoute(onBack = { navController.popBackStack() })
             }
             composable(Routes.SETTINGS) {
                 SettingsScreen(
