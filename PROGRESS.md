@@ -12,6 +12,12 @@ Rules:
   stage, symptom, evidence and next independent task.
 - Documentation baseline: `docs/00`–`docs/14`, stage specifications 00–39,
   18 agent skills in `skills/`, `AGENTS.md` and `prompts/master-prompt.md`.
+- Owner items (never blocking): release signing keystore/secrets, store accounts
+  (Play / Cafe Bazaar / Myket), license choice, privacy-policy hosting URL.
+- Conflict note: stage-01 brief mentions `panic='abort'`; `docs/01-architecture.md`
+  §6.4 explicitly supersedes that earlier draft and mandates `panic='unwind'` with
+  `catch_unwind` at the FFI edge. We follow `docs/01` (AGENTS.md wins, architecture
+  doc corrects the brief) and record the reason in stage-01 evidence.
 
 | Stage | Status | Commit | CI | Evidence |
 |---|---|---|---|---|

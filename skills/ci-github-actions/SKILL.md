@@ -45,4 +45,12 @@ Golden rules from `AGENTS.md` always apply: beginner brain never hangs (max 3 ma
 - Artifacts present (screenshots/bench/size) for UI/perf stages.
 
 ## Update this skill
-After each stage that uses this skill, append one dated line under a `## Lessons learned` heading: what surprised you, what broke, what to do differently. Keep it factual and short; delete lessons that stop being true.
+After each stage that uses this skill, append one dated line under a `## Lessons learned` heading: what surprised, what broke, what to do differently. Keep it factual and short; delete lessons that stop being true.
+
+## Lessons learned
+
+2026-12-24: Stage 00 split CI into real gated jobs (docs, secrets, workflows, size-budget) with
+least-privilege permissions, per-job timeouts and self-tests for the gate scripts; kept the
+existing docs rules and moved them into `scripts/ci/check-docs.sh` (no gate removed). Lesson:
+verify YAML job parsing over the actual `jobs:` block, not the whole file, because `on.push:`
+also matches a naive 2-space key pattern.

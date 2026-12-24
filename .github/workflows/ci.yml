@@ -3,75 +3,92 @@ name: CI
 on:
   push:
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   docs:
-    name: Documentation completeness
+    name: Docs and skills completeness
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
+      - name: Check docs, stages, skills, PROGRESS rows
+        run: bash scripts/ci/check-docs.sh
 
-      - name: Verify mandatory documents exist and are substantial
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan for keystores, private keys and tokens
+        run: bash scripts/ci/check-secrets.sh
+
+  workflows:
+    name: Workflow lint and hygiene
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install actionlint
         run: |
           set -euo pipefail
-          for f in \
-            README.md AGENTS.md PROGRESS.md prompts/master-prompt.md \
-            docs/00-vision.md docs/01-architecture.md \
-            docs/02-ui-ux-design-system.md docs/03-measurement-science.md \
-            docs/04-iran-operators-plans.md docs/05-privacy-security.md \
-            docs/06-performance-budgets.md docs/07-testing-qa.md \
-            docs/08-release.md docs/09-auto-continue.md \
-            docs/10-deep-specification.md \
-            docs/11-rust-max-speed-and-tools.md \
-            docs/12-product-experience-blueprint.md \
-            docs/13-android-platform-and-measurement-research.md \
-            docs/14-engineering-excellence-playbook.md; do
-            test -s "$f" || { echo "missing or empty: $f"; exit 1; }
-            lines=$(wc -l < "$f")
-            echo "$lines $f"
-            test "$lines" -ge 40 || { echo "too shallow: $f ($lines lines)"; exit 1; }
-          done
+          curl -sSfL -o /tmp/actionlint.tgz \
+            https://github.com/rhysd/actionlint/releases/download/v1.7.7/actionlint_1.7.7_linux_amd64.tar.gz
+          tar -xzf /tmp/actionlint.tgz -C /tmp actionlint
+          sudo install -m 0755 /tmp/actionlint /usr/local/bin/actionlint
+      - name: Check workflow hygiene and lint
+        run: |
+          bash scripts/ci/check-workflows.sh
+          actionlint -color
 
-      - name: Verify all 40 stage specifications
+  size-budget:
+    name: Size budgets (reporting-only until stage 02)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Load budgets
+        # Stage 02 turns this job into the enforcing APK size gate.
+        run: bash scripts/ci/size-budget.sh
+      - name: Self-test budget scripts
         run: |
           set -euo pipefail
-          count=$(ls docs/stages/stage-*.md | wc -l)
-          echo "stage files: $count"
-          test "$count" -eq 40
-          for i in $(seq -w 0 39); do
-            f="docs/stages/stage-$i.md"
-            test -s "$f" || { echo "missing stage: $f"; exit 1; }
-            lines=$(wc -l < "$f")
-            test "$lines" -ge 60 || { echo "stage too shallow: $f ($lines lines)"; exit 1; }
-          done
-
-      - name: Verify agent skills
-        run: |
-          set -euo pipefail
-          count=$(ls skills/*/SKILL.md | wc -l)
-          echo "skill files: $count"
-          test "$count" -ge 18
-          for f in skills/*/SKILL.md; do
-            lines=$(wc -l < "$f")
-            test "$lines" -ge 40 || { echo "skill too shallow: $f ($lines lines)"; exit 1; }
-          done
-
-      - name: Verify product invariants in documentation
-        run: |
-          set -euo pipefail
-          grep -q "Amin · Telegram @mozrd" README.md
-          grep -q "Amin · Telegram @mozrd" AGENTS.md
-          grep -qi "Rust" docs/11-rust-max-speed-and-tools.md
-          grep -qi "Persian" AGENTS.md
-          total=$(find . -path ./.git -prune -o -name '*.md' -print0 | xargs -0 wc -l | tail -1 | awk '{print $1}')
-          echo "total markdown lines: $total"
-          test "$total" -ge 8000 || { echo "documentation set too shallow: $total lines"; exit 1; }
-          echo docs-ok
+          tmp=$(mktemp -d)
+          # check-docs must fail when a stage file is a stub
+          mkdir -p "$tmp/docs/stages" "$tmp/skills/x" "$tmp/prompts"
+          cp README.md AGENTS.md PROGRESS.md "$tmp/"
+          cp prompts/master-prompt.md "$tmp/prompts/"
+          cp docs/*.md "$tmp/docs/"
+          cp docs/stages/*.md "$tmp/docs/stages/"
+          cp skills/*/SKILL.md "$tmp/skills/x/" 2>/dev/null || true
+          echo "stub" > "$tmp/docs/stages/stage-07.md"
+          if bash scripts/ci/check-docs.sh "$tmp" >/dev/null 2>&1; then
+            echo "expected check-docs to fail on stub stage" >&2; exit 1
+          fi
+          rm -rf "$tmp"
+          # check-secrets must catch a planted keystore
+          tmp2=$(mktemp -d)
+          cp -r scripts "$tmp2/scripts"
+          mkdir -p "$tmp2/a"
+          touch "$tmp2/a/fake.jks"
+          if bash scripts/ci/check-secrets.sh "$tmp2" >/dev/null 2>&1; then
+            echo "expected check-secrets to fail on planted keystore" >&2; exit 1
+          fi
+          rm -rf "$tmp2"
+          echo "gate-self-tests-ok"
