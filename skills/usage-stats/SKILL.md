@@ -43,3 +43,6 @@ Golden rules from `AGENTS.md` always apply: beginner brain never hangs (max 3 ma
 
 ## Update this skill
 After each stage that uses this skill, append one dated line under a `## Lessons learned` heading: what surprised you, what broke, what to do differently. Keep it factual and short; delete lessons that stop being true.
+
+## Lessons learned
+2026-12-24 (stage 13): Daily usage snapshot codec v1 + Tehran epoch day; Rust series bucketing preserves totals and downsample keeps peaks; DataStore chosen over Room in this build to keep KSP out of weak server, deviation recorded in PROGRESS.
