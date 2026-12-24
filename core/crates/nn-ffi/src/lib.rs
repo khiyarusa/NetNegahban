@@ -1366,7 +1366,7 @@ mod tests {
     #[test]
     fn version_is_stable() {
         assert_eq!(ffi_schema_version(), 1);
-        assert_eq!(ffi_version_string(), "1.6");
+        assert_eq!(ffi_version_string(), "1.7");
         assert!(!core_version().is_empty());
     }
 
