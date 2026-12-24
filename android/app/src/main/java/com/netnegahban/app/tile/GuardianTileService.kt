@@ -16,6 +16,8 @@ import com.netnegahban.app.core.data.SettingsRepository
 import com.netnegahban.app.core.ffi.CoreFacade
 import com.netnegahban.app.service.GuardianConnectivity
 import com.netnegahban.app.ui.i18n.Formatters
+import com.netnegahban.app.widget.TileContent
+import com.netnegahban.app.widget.WidgetLocale
 import com.netnegahban.app.widget.WidgetStateMapper
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -38,24 +40,19 @@ class GuardianTileService : TileService() {
         scope?.cancel()
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).also { worker ->
             worker.launch {
-                val content = withContext(Dispatchers.IO) { loadTileState() }
+                val (content, localized) = withContext(Dispatchers.IO) { loadTileState() }
                 val tile = qsTile ?: return@launch
                 tile.state = if (content.active) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-                tile.label = getString(R.string.tile_label)
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    val subtitle = if (content.remainingArg != null) {
-                        getString(content.subtitleRes, content.remainingArg)
-                    } else {
-                        getString(content.subtitleRes)
-                    }
+                tile.label = localized.getString(R.string.tile_label)
+                val subtitle = if (content.remainingArg != null) {
+                    localized.getString(content.subtitleRes, content.remainingArg)
+                } else {
+                    localized.getString(content.subtitleRes)
+                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     tile.subtitle = subtitle
                 }
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    val subtitle = if (content.remainingArg != null) {
-                        getString(content.subtitleRes, content.remainingArg)
-                    } else {
-                        getString(content.subtitleRes)
-                    }
                     tile.stateDescription = subtitle
                 }
                 tile.updateTile()
@@ -69,11 +66,12 @@ class GuardianTileService : TileService() {
         super.onStopListening()
     }
 
-    private suspend fun loadTileState(): com.netnegahban.app.widget.TileContent {
+    private suspend fun loadTileState(): Pair<TileContent, Context> {
         val app = applicationContext
         val guardian = GuardianRepository(app).current()
         val plan = PlanRepository(app).draft.first()
         val settings = SettingsRepository(app).settings.first()
+        val localized = WidgetLocale.localize(app, settings.language)
         val formatter = Formatters(settings.language, settings.numerals)
         val cal = Calendar.getInstance()
         val status = if (plan.volumeBytes > 0L) {
@@ -91,7 +89,7 @@ class GuardianTileService : TileService() {
         val net = GuardianConnectivity.read(app)
         val offline = !net.connected || net.transport == "none"
         val remaining = status?.let { formatter.bytes(it.remainingBytes) }
-        return WidgetStateMapper.tileContent(offline, guardian.enabled, remaining)
+        return WidgetStateMapper.tileContent(offline, guardian.enabled, remaining) to localized
     }
 
     @SuppressLint("StartActivityAndCollapseDeprecated")

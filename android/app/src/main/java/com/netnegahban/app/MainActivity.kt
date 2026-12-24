@@ -51,7 +51,6 @@ class MainActivity : ComponentActivity() {
         PlanWarningNotifier.ensureChannels(applicationContext)
         com.netnegahban.app.service.GuardianNotifier.ensureChannel(applicationContext)
         PlanWarningScheduler.schedule(applicationContext)
-        com.netnegahban.app.widget.WidgetUpdateScheduler.schedule(applicationContext)
         lifecycleScope.launch(Dispatchers.IO) {
             runCatching { GuardianController.syncEnabled(applicationContext) }
         }

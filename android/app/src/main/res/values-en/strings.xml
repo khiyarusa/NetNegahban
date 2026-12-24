@@ -608,7 +608,7 @@
     <string name="widget_quick_title">Speed test</string>
     <string name="widget_quick_action">Start test</string>
     <string name="widget_quick_description">Speed test; opens the app so you confirm data use before starting.</string>
-    <string name="widget_setup">Set up your plan to see remaining data</string>
+    <string name="widget_setup">Set up your plan</string>
     <string name="widget_no_plan">No plan set up; tap to set up</string>
     <string name="widget_days_left">%1$s days left</string>
     <string name="widget_predicted">estimated to %1$s</string>

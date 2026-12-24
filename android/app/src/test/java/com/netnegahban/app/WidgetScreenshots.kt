@@ -94,10 +94,7 @@ private fun localizedSnapshot(
     val numerals = if (language == AppLanguage.PERSIAN) NumeralStyle.PERSIAN else NumeralStyle.LATIN
     val formatter = Formatters(language, numerals)
     val days = context.getString(R.string.widget_days_left, formatter.digits("12"))
-    val predicted = context.getString(
-        R.string.widget_predicted,
-        formatter.jalali(JalaliParts(1404, 1, 12)),
-    )
+    val predicted = formatter.jalali(JalaliParts(1404, 1, 12))
     val age = context.getString(R.string.widget_updated_minutes, formatter.digits("5"))
     val updated = if (stale) context.getString(R.string.widget_updated_stale, age) else age
     val status = listOf(

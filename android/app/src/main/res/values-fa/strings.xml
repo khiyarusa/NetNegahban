@@ -608,7 +608,7 @@
     <string name="widget_quick_title">تست سرعت</string>
     <string name="widget_quick_action">شروع تست</string>
     <string name="widget_quick_description">تست سرعت؛ برنامه را باز می‌کند تا قبل از شروع مصرف داده را تأیید کنی.</string>
-    <string name="widget_setup">برای دیدن باقی‌مانده، بسته را تنظیم کن</string>
+    <string name="widget_setup">بسته را تنظیم کن</string>
     <string name="widget_no_plan">بسته‌ای تنظیم نشده؛ برای تنظیم بزن</string>
     <string name="widget_days_left">%1$s روز مانده</string>
     <string name="widget_predicted">تخمین تا %1$s</string>

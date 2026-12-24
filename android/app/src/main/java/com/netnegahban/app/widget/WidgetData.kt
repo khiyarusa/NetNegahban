@@ -6,6 +6,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
+import android.os.LocaleList
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -29,6 +30,7 @@ import com.netnegahban.app.ui.i18n.Formatters
 import com.netnegahban.app.ui.i18n.JalaliParts
 import kotlinx.coroutines.flow.first
 import java.util.Calendar
+import java.util.Locale
 
 /** Pure update/staleness policy. Widgets never measure or query NetworkStatsManager. */
 object WidgetUpdatePolicy {
@@ -156,6 +158,24 @@ object WidgetRingRenderer {
     }
 }
 
+object WidgetLocale {
+    /** Widgets run outside Activity, so apply the persisted app language explicitly. */
+    fun localize(context: Context, language: com.netnegahban.app.core.data.AppLanguage): Context {
+        val locale = when (language) {
+            com.netnegahban.app.core.data.AppLanguage.SYSTEM -> return context
+            com.netnegahban.app.core.data.AppLanguage.PERSIAN -> Locale.forLanguageTag("fa-IR")
+            com.netnegahban.app.core.data.AppLanguage.ENGLISH -> Locale.forLanguageTag("en-US")
+            com.netnegahban.app.core.data.AppLanguage.RUSSIAN -> Locale.forLanguageTag("ru-RU")
+        }
+        val config = Configuration(context.resources.configuration).apply {
+            setLocale(locale)
+            setLayoutDirection(locale)
+            setLocales(LocaleList(locale))
+        }
+        return context.createConfigurationContext(config)
+    }
+}
+
 object WidgetRenderer {
     private fun isNight(context: Context): Boolean =
         (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
@@ -163,6 +183,12 @@ object WidgetRenderer {
 
     private fun base(context: Context, layoutId: Int, dark: Boolean): RemoteViews =
         RemoteViews(context.packageName, layoutId).apply {
+            val rtl = context.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+            setInt(
+                R.id.widget_root,
+                "setLayoutDirection",
+                if (rtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR,
+            )
             setInt(
                 R.id.widget_root,
                 "setBackgroundResource",
@@ -297,11 +323,8 @@ object WidgetDataProvider {
             ""
         }
         val predicted = if (status != null && !status.exhausted) {
-            context.getString(
-                R.string.widget_predicted,
-                formatter.jalali(
-                    JalaliParts(status.predictedEndYear, status.predictedEndMonth, status.predictedEndDay),
-                ),
+            formatter.jalali(
+                JalaliParts(status.predictedEndYear, status.predictedEndMonth, status.predictedEndDay),
             )
         } else {
             ""
@@ -391,19 +414,21 @@ object WidgetDataProvider {
     }
 
     suspend fun refreshAll(context: Context) {
-        val snapshot = load(context)
+        val settings = SettingsRepository(context).settings.first()
+        val localized = WidgetLocale.localize(context, settings.language)
+        val snapshot = load(localized)
         val manager = AppWidgetManager.getInstance(context)
         val planIds = manager.getAppWidgetIds(ComponentName(context, PlanWidgetReceiver::class.java))
         for (id in planIds) {
             val options = manager.getAppWidgetOptions(id)
             val small = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250) < 220
-            manager.updateAppWidget(id, WidgetRenderer.plan(context, snapshot, small))
+            manager.updateAppWidget(id, WidgetRenderer.plan(localized, snapshot, small))
         }
         for (id in manager.getAppWidgetIds(ComponentName(context, StatusWidgetReceiver::class.java))) {
-            manager.updateAppWidget(id, WidgetRenderer.status(context, snapshot))
+            manager.updateAppWidget(id, WidgetRenderer.status(localized, snapshot))
         }
         for (id in manager.getAppWidgetIds(ComponentName(context, QuickTestWidgetReceiver::class.java))) {
-            manager.updateAppWidget(id, WidgetRenderer.quick(context))
+            manager.updateAppWidget(id, WidgetRenderer.quick(localized))
         }
         WidgetUpdateBus.markRefreshed(context, System.currentTimeMillis())
     }

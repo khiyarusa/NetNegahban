@@ -608,7 +608,7 @@
     <string name="widget_quick_title">Тест скорости</string>
     <string name="widget_quick_action">Начать тест</string>
     <string name="widget_quick_description">Тест скорости; откроет приложение, чтобы подтвердить расход данных перед запуском.</string>
-    <string name="widget_setup">Настройте тариф, чтобы видеть остаток</string>
+    <string name="widget_setup">Настройте тариф</string>
     <string name="widget_no_plan">Тариф не настроен; нажмите для настройки</string>
     <string name="widget_days_left">Осталось дней: %1$s</string>
     <string name="widget_predicted">примерно до %1$s</string>
