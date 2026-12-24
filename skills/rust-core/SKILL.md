@@ -65,3 +65,5 @@ scaffolding metadata in that crate (`UniFfiTag`), so keep `nn-core`/`nn-stats` f
 and mirror the error enum once in `nn-ffi` with an exhaustive `From` mapping test for code
 parity. Also `panic = "unwind"` (docs/01 §6.4) overrides the contradictory `panic = "abort"`
 line in stage-01 brief; verified panic→`Internal{code:"panic.ffi"}` at the FFI wrapper.` heading: what surprised you, what broke, what to do differently. Keep it factual and short; delete lessons that stop being true.
+
+2026-12-24 (stage 06): Keep tokio+rustls out of nn-core/nn-domain (only nn-measure uses it), share one lazily created runtime, and reuse 64KiB buffers. UniFFI callback interfaces are regular Kotlin interfaces (`object : ProgressSink`), not fun interfaces. Keep uniffi CLI behind a cargo feature so Android cdylibs do not compile bindgen.
