@@ -247,7 +247,11 @@ impl SignalReducer {
                     }
                 }
                 let target_quality = quality_for(&self.state);
-                if target_quality == self.state.quality {
+                if first_observation {
+                    // First reading is shown immediately; hysteresis only damps later changes.
+                    self.state.quality = target_quality;
+                    self.pending_quality = None;
+                } else if target_quality == self.state.quality {
                     self.pending_quality = None;
                 } else {
                     let accept = match &mut self.pending_quality {
