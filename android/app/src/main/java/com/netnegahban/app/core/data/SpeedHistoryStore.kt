@@ -15,8 +15,8 @@ object SpeedHistoryCodec {
     const val HEADER = "NNSPEED1"
     fun encode(result: SpeedResult, startedAtMs: Long): String = listOf(
         HEADER,
-        UUID.randomUUID().toString(),
         startedAtMs.toString(),
+        UUID.randomUUID().toString(),
         result.serverId,
         result.serverCity.replace('|', ' '),
         result.downloadBps.toString(),

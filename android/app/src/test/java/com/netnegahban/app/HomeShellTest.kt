@@ -46,6 +46,6 @@ class HomeShellTest {
         compose.onNodeWithText("چرا کنده؟").assertIsDisplayed()
         compose.onNodeWithText("تست سرعت").performClick()
         compose.waitForIdle()
-        compose.onNodeWithText("به‌زودی در همین نسخه").assertIsDisplayed()
+        compose.onNodeWithText("قبل از شروع بدان").assertIsDisplayed()
     }
 }
