@@ -64,4 +64,4 @@ Rules:
 
 ## Session status note (honest)
 
-Stages 00-20 are implemented and verified on pushed commits with green CI on the cited SHA (see rows above). Stages 21-39 remain **pending** at the end of this session; no claim of completion or Release 1.0.0 is made. Remaining work starts with stage 12 (plan warnings/thresholds/notifications) as specified in `docs/stages/stage-12.md`; all work is committed on `main` with a clean tree and no parked bugs.
+Stages 00-20 are implemented and verified on pushed commits with green CI on the cited SHA (see rows above). Stages 21-39 remain **pending** at the end of this session; no claim of completion or Release 1.0.0 is made. Remaining work starts with stage 21 (background monitor service) as specified in `docs/stages/stage-21.md`; all work is committed on `main` with a clean tree and no parked bugs.
