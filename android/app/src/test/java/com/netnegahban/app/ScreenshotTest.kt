@@ -47,6 +47,7 @@ class ScreenshotTest {
         }
     }
 
+    @Composable
     private fun home() {
         HomeScreen(
             actions = HomeActions(
@@ -86,6 +87,7 @@ class ScreenshotEnTest {
         }
     }
 
+    @Composable
     private fun home() {
         HomeScreen(actions = HomeActions(onSpeed = {}, onUsage = {}, onDiagnosis = {}))
     }
