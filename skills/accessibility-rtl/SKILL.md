@@ -45,6 +45,10 @@ Golden rules from `AGENTS.md` always apply: beginner brain never hangs (max 3 ma
 
 2026-12-24 (stage 02): fa home verified RTL (hero cards right-to-left, AutoMirrored arrows); keep secondary destinations as quiet chips so the three hero choices stay unambiguous.
 
+## Lessons learned
+
+2026-12-24 (stage 04): permission cards keep icon+text state chips (never colour alone); fa RTL layout verified on onboarding permissions at 1.3x with wrapping, no ellipsis on primary actions.
+
 ## Update this skill
 After each stage that uses this skill, append one dated line under a `## Lessons learned` heading: what surprised you, what broke, what to do differently. Keep it factual and short; delete lessons that stop being true.
 

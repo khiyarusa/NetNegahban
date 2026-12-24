@@ -42,6 +42,10 @@ Golden rules from `AGENTS.md` always apply: beginner brain never hangs (max 3 ma
 - Privacy CI gates + wipe/export tests green; inventory diff reviewed.
 - PROGRESS states data/permission/endpoint changes explicitly, or 'none'.
 
+## Lessons learned
+
+2026-12-24 (stage 04): each permission card states why, what is read, what is never read, revoke path and honest degradation; OEM deep-link failure falls back to manual settings path text. No analytics or new data collection added.
+
 ## Update this skill
 After each stage that uses this skill, append one dated line under a `## Lessons learned` heading: what surprised you, what broke, what to do differently. Keep it factual and short; delete lessons that stop being true.
 
