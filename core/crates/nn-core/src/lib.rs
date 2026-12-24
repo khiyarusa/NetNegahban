@@ -23,4 +23,5 @@ pub use connection::{
 };
 pub use error::{CoreError, ErrorCode, PermissionKind, Phase};
 pub use types::{BitsPerSecond, Bytes, Micros, Millis, Percent, TimestampMs};
+pub mod signal;
 pub mod wifi;

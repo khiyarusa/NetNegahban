@@ -166,7 +166,7 @@ impl CoreError {
 /// FFI schema version. Bump additive = minor in `ffi_schema_version_minor`; this value
 /// is the major contract used by Kotlin at startup.
 pub const FFI_SCHEMA_VERSION: u32 = 1;
-pub const FFI_SCHEMA_MINOR: u32 = 10;
+pub const FFI_SCHEMA_MINOR: u32 = 11;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
 pub enum LogLevel {
@@ -1503,6 +1503,52 @@ pub fn analyze_wifi_channels(networks: Vec<WifiNetworkFfi>) -> Result<WifiAnalys
     })
 }
 
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct SignalSampleFfi {
+    pub rsrp_dbm: Option<i32>,
+    pub rsrq_db: Option<i32>,
+    pub sinr_db: Option<f32>,
+    pub level: Option<u8>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct SignalAnalysisFfi {
+    pub verdict: String,
+    pub rsrp_band: String,
+    pub rsrq_band: String,
+    pub sinr_band: String,
+    pub level_band: String,
+}
+
+#[uniffi::export]
+pub fn analyze_signal(sample: SignalSampleFfi) -> Result<SignalAnalysisFfi, CoreError> {
+    catch_ffi(|| {
+        let s = nn_core::signal::SignalSample {
+            rsrp_dbm: sample.rsrp_dbm.filter(|v| (-160..=-20).contains(v)),
+            rsrq_db: sample.rsrq_db.filter(|v| (-40..=0).contains(v)),
+            sinr_db: sample
+                .sinr_db
+                .filter(|v| v.is_finite() && (-50.0..=60.0).contains(v)),
+            level: sample.level.map(|l| l.min(4)),
+        };
+        Ok(SignalAnalysisFfi {
+            verdict: nn_core::signal::verdict(&s).as_str().to_owned(),
+            rsrp_band: s.rsrp_dbm.map_or("unknown".into(), |v| {
+                nn_core::signal::band_rsrp(v).as_str().to_owned()
+            }),
+            rsrq_band: s.rsrq_db.map_or("unknown".into(), |v| {
+                nn_core::signal::band_rsrq(v).as_str().to_owned()
+            }),
+            sinr_band: s.sinr_db.map_or("unknown".into(), |v| {
+                nn_core::signal::band_sinr(v).as_str().to_owned()
+            }),
+            level_band: s.level.map_or("unknown".into(), |v| {
+                nn_core::signal::band_level(v).as_str().to_owned()
+            }),
+        })
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1613,9 +1659,31 @@ mod tests {
     }
 
     #[test]
+    fn signal_ffi_verdict_and_unavailable() {
+        let out = analyze_signal(SignalSampleFfi {
+            rsrp_dbm: Some(-80),
+            rsrq_db: Some(-9),
+            sinr_db: Some(22.0),
+            level: Some(4),
+        })
+        .unwrap();
+        assert_eq!(out.verdict, "strong");
+        assert_eq!(out.sinr_band, "excellent");
+        let missing = analyze_signal(SignalSampleFfi {
+            rsrp_dbm: None,
+            rsrq_db: None,
+            sinr_db: None,
+            level: None,
+        })
+        .unwrap();
+        assert_eq!(missing.verdict, "unknown");
+        assert_eq!(missing.rsrp_band, "unknown");
+    }
+
+    #[test]
     fn version_is_stable() {
         assert_eq!(ffi_schema_version(), 1);
-        assert_eq!(ffi_version_string(), "1.10");
+        assert_eq!(ffi_version_string(), "1.11");
         assert!(!core_version().is_empty());
     }
 

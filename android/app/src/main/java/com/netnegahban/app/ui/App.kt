@@ -46,6 +46,7 @@ import com.netnegahban.app.ui.i18n.LocalAppSettings
 import com.netnegahban.app.ui.dns.DnsRoute
 import com.netnegahban.app.ui.history.HistoryRoute
 import com.netnegahban.app.ui.wifi.WifiRoute
+import com.netnegahban.app.ui.signal.SignalRoute
 import com.netnegahban.app.ui.onboarding.OnboardingScreen
 import com.netnegahban.app.ui.ping.PingRoute
 import com.netnegahban.app.ui.screens.PlaceholderScreen
@@ -225,10 +226,7 @@ fun NetNegahbanApp(
                 WifiRoute(onBack = { navController.popBackStack() })
             }
             composable(Routes.SIGNAL) {
-                PlaceholderScreen(
-                    title = stringResource(R.string.home_signal),
-                    onBack = { navController.popBackStack() },
-                )
+                SignalRoute(onBack = { navController.popBackStack() })
             }
             composable(Routes.DNS) {
                 DnsRoute(onBack = { navController.popBackStack() })

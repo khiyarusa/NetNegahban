@@ -508,6 +508,26 @@ object CoreFacade {
         null
     }
 
+    fun analyzeSignal(sample: com.netnegahban.app.core.model.SignalSampleData): com.netnegahban.app.core.model.SignalAnalysisData? = try {
+        val out = uniffi.netnegahban_core.analyzeSignal(
+            uniffi.netnegahban_core.SignalSampleFfi(
+                rsrpDbm = sample.rsrpDbm,
+                rsrqDb = sample.rsrqDb,
+                sinrDb = sample.sinrDb,
+                level = sample.level?.coerceIn(0, 4)?.toUByte(),
+            ),
+        )
+        com.netnegahban.app.core.model.SignalAnalysisData(
+            verdict = out.verdict,
+            rsrpBand = out.rsrpBand,
+            rsrqBand = out.rsrqBand,
+            sinrBand = out.sinrBand,
+            levelBand = out.levelBand,
+        )
+    } catch (_: Throwable) {
+        null
+    }
+
     fun analyzeWifiChannels(networks: List<com.netnegahban.app.core.model.WifiNetworkData>): com.netnegahban.app.core.model.WifiAnalysisData? = try {
         val out = uniffi.netnegahban_core.analyzeWifiChannels(
             networks.map { n ->
