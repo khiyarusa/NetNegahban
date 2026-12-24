@@ -23,7 +23,7 @@ Rules:
 |---|---|---|---|---|
 | 00 Repo, CI, docs skeleton, quality gates | done | 83d4a98 | green https://github.com/khiyarusa/NetNegahban/actions/runs/51545677079 | CI split into docs/secrets/workflows/size-budget gated jobs; check-docs/check-secrets self-tests green; actionlint clean; build-from-clean docs committed |
 | 01 Rust core workspace, FFI boundary, error model | done | 49910ee | green https://github.com/khiyarusa/NetNegahban/actions/runs/51551717304 | 6-crate Rust workspace (nn-core/stats/measure/diagnosis/plan/ffi), UniFFI schema v1 (`ffiSchemaVersion`=1, `coreVersion`), typed CoreError codes + i18n keys, panic-safe FFI boundary (unwind + catch_unwind per docs/01 §6.4 overriding brief abort note); CI green fmt/clippy/tests/audit/deny/benches/bindings diff-check, bench artifact `rust-bench-stage01` |
-| 02 Kotlin Compose shell, design system tokens | pending | | | |
+| 02 Kotlin Compose shell, design system tokens | done | afdf29d | green https://github.com/khiyarusa/NetNegahban/actions/runs/51559140464 | Single-module Compose shell (ADR 0001), deep-teal/amber tokens + light/dark themes, 3-choice fa RTL + en home (max 3 hero cards, quiet secondary row), placeholder destinations, UniFFI v1 native libs per ABI via cargo-ndk, FFI smoke tests + Robolectric screenshots `stage02_home_fa_light/dark`, `stage02_home_en_light/dark`, `stage02_placeholder_en_light`; arm64 release APK 1.54 MB < 15 MB gate; cold-start baseline deferred to stage 28 (not yet measured, no claim) |
 | 03 Persian-first i18n, RTL, fa/en/ru, numerals | pending | | | |
 | 04 Onboarding, permissions education, beginner path | pending | | | |
 | 05 Live connection state engine (operator, RAT, signal) | pending | | | |

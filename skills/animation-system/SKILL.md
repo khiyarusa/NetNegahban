@@ -47,5 +47,9 @@ Golden rules from `AGENTS.md` always apply: beginner brain never hangs (max 3 ma
 - Reduced-motion screenshot set green; frame-timing within budget.
 - Manual artifact review: motion feels alive, not busy.
 
+## Lessons learned
+
+2026-12-24 (stage 02): gate all motion behind `LocalMotionEnabled`; screenshot tests set `motionEnabled = false` so captured frames are deterministic and never wait on infinite transitions.
+
 ## Update this skill
 After each stage that uses this skill, append one dated line under a `## Lessons learned` heading: what surprised you, what broke, what to do differently. Keep it factual and short; delete lessons that stop being true.

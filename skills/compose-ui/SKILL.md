@@ -53,6 +53,10 @@ Golden rules from `AGENTS.md` always apply: beginner brain never hangs (max 3 ma
 - Compose UI tests for main flow + states green; lint/detekt/ktlint green.
 - Frame timing acceptable on key flows (stage 28 budgets).
 
+## Lessons learned
+
+2026-12-24 (stage 02): Robolectric Compose `captureToImage()` times out on host; use `createAndroidComposeRule<ComponentActivity>()` and draw `activity.window.decorView` into a software Bitmap. JNA AAR ships only Android dispatch; extract `linux-x86-64/libjnidispatch.so` from desktop JNA jar for host unit tests via `jna.boot.library.path`.
+
 ## Update this skill
 After each stage that uses this skill, append one dated line under a `## Lessons learned` heading: what surprised you, what broke, what to do differently. Keep it factual and short; delete lessons that stop being true.
 

@@ -43,5 +43,9 @@ Golden rules from `AGENTS.md` always apply: beginner brain never hangs (max 3 ma
 - Budget/bench/frame/size gates green in CI run cited in PROGRESS.
 - Audit table updated at stages 28/38 with measured numbers.
 
+## Lessons learned
+
+2026-12-24 (stage 02): arm64 release APK measured 1.54 MB against the 15 MB base budget (UniFFI/JNA + Compose, R8 on). Emulator cold-start baseline still pending stage 28; no device claim made.
+
 ## Update this skill
 After each stage that uses this skill, append one dated line under a `## Lessons learned` heading: what surprised you, what broke, what to do differently. Keep it factual and short; delete lessons that stop being true.
