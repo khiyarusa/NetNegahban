@@ -703,6 +703,40 @@ mod tests {
     }
 
     #[test]
+    fn extreme_plan_inputs_never_panic_or_overflow() {
+        for volume in [0u64, 1, u64::MAX] {
+            for used in [0u64, 1, u64::MAX] {
+                let input = PlanInput {
+                    volume_bytes: volume,
+                    rollover_bytes: u64::MAX,
+                    rollover_cap_bytes: u64::MAX,
+                    used_bytes: used,
+                    manual_offset_bytes: i64::MIN,
+                    period_days: 30,
+                    elapsed_days: 30,
+                    night_volume_bytes: u64::MAX,
+                    night_used_bytes: u64::MAX,
+                };
+                let status = compute_plan_status(input, g2d(2025, 3, 21));
+                let _ = status.remaining_bytes;
+                let _ = status.predicted_end_jdn;
+                let _ = evaluate_warnings(
+                    input,
+                    g2d(2025, 3, 21),
+                    "extreme",
+                    &WarningSettings::default(),
+                    &[],
+                    false,
+                    12,
+                );
+            }
+        }
+        assert!(days_in_jalali_month(1403, 12) == Some(30));
+        assert!(days_in_jalali_month(1403, 13).is_none());
+        assert!(j2d(1501, 1, 1).is_none());
+    }
+
+    #[test]
     fn warnings_disabled_and_renewal_reset() {
         let settings = WarningSettings {
             enabled: false,

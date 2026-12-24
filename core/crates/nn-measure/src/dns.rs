@@ -510,6 +510,7 @@ pub fn run_placeholder() -> Result<(), CoreError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use proptest::prelude::*;
 
     #[test]
     fn query_encoding_and_malformed_parsing_never_panic() {
@@ -542,5 +543,17 @@ mod tests {
         assert!(cat.iter().any(|r| r.id == "shecan"));
         assert!(cat.iter().any(|r| r.id == "403"));
         assert!(cat.iter().all(|r| r.name_key.starts_with("resolver.")));
+    }
+
+    proptest! {
+        #[test]
+        fn arbitrary_packets_never_panic(bytes in proptest::collection::vec(any::<u8>(), 0..2048)) {
+            let _ = parse_response(&bytes);
+        }
+
+        #[test]
+        fn arbitrary_query_names_never_panic(name in "[\\x00-\\x7f]{0,80}") {
+            let _ = encode_query(7, &name);
+        }
     }
 }

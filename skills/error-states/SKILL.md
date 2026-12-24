@@ -70,3 +70,5 @@ After each stage that uses this skill, append one dated line under a `## Lessons
 2026-12-24 (stage 24): Privacy wipe has explicit IDLE/CONFIRM/WORKING/DONE/FAILED states; failure offers retry and never claims success because WipeManager re-reads inventory and returns null if anything remains; permission rows show granted/denied text+icon with settings fallback.
 
 2026-12-24 (stage 27): Unified empty/error/loading visuals via NnEmptyState/NnErrorState/NnSkeleton with one clear CTA/retry; skeleton matches card shape and stays static under reduced motion; CI gate check-ui-states.sh rejects bare unlabelled progress indicators.
+
+2026-12-24 (stage 29): Crafted intents/deep links and malicious import files now have regression tests producing reified null/typed-error states only; no parser/input path throws raw exceptions.

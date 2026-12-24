@@ -107,6 +107,44 @@ jobs:
           bash scripts/ci/check-workflows.sh
           actionlint -color
 
+  security:
+    name: Security hardening and dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Security gates (TLS, manifest, export allowlist, exception expiry)
+        run: bash scripts/ci/check-security.sh
+      - name: Security gate self-tests
+        run: |
+          set -euo pipefail
+          tmp=$(mktemp -d)
+          mkdir -p "$tmp/scripts/ci" "$tmp/android/app/src/main"
+          cp scripts/ci/check-security.sh scripts/ci/security-exceptions.json "$tmp/scripts/ci/"
+          cp android/app/src/main/AndroidManifest.xml "$tmp/android/app/src/main/"
+          mkdir -p "$tmp/android/app/src/main/java" "$tmp/android/app/src/main/res/xml"
+          cp android/app/src/main/res/xml/data_extraction_rules.xml "$tmp/android/app/src/main/res/xml/"
+          echo 'val bad = object : X509TrustManager {}' > "$tmp/android/app/src/main/java/Bypass.kt"
+          if bash scripts/ci/check-security.sh "$tmp" >/dev/null 2>&1; then
+            echo "expected check-security to fail on TLS bypass" >&2; exit 1
+          fi
+          rm -rf "$tmp"
+          tmp2=$(mktemp -d)
+          mkdir -p "$tmp2/scripts/ci"
+          cp scripts/ci/check-security.sh "$tmp2/scripts/ci/"
+          echo '[{"id":"X","package":"p","reason":"test","expires":"2000-01-01"}]' > "$tmp2/scripts/ci/security-exceptions.json"
+          if bash scripts/ci/check-security.sh "$tmp2" >/dev/null 2>&1; then
+            echo "expected check-security to fail on expired exception" >&2; exit 1
+          fi
+          echo '[]' > "$tmp2/scripts/ci/security-exceptions.json"
+          bash scripts/ci/check-security.sh "$tmp2" >/dev/null
+          rm -rf "$tmp2"
+          echo "security-self-tests-ok"
+      - name: Gradle dependency vulnerability audit (OSV)
+        run: python3 scripts/ci/check-gradle-vulns.py
+
   rust:
     name: Rust core (fmt, clippy, tests, audit, benches, bindings)
     needs: changes
@@ -307,6 +345,7 @@ jobs:
           fi
           bash scripts/ci/size-budget.sh "$APK"
           bash scripts/ci/check-apk-budget.sh apks
+          bash scripts/ci/scan-apk-secrets.sh apks
           find apks -name '*.apk' -exec ls -lh {} \;
       - name: Upload APK composition report
         uses: actions/upload-artifact@v4

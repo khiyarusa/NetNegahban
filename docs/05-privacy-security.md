@@ -168,6 +168,28 @@ no production Android `Log.*`/`println`/`printStackTrace` and no Rust production
 an unexpected endpoint fixture and require the gate to fail. Crash reporting remains
 local-only (stage 32) and no analytics dependency exists in the Gradle/Cargo graphs.
 
+### 5.4 Security hardening pass (stage 29)
+
+- Boundary fuzz/property suites: arbitrary DNS packets/query names never panic; arbitrary ping
+  host/rate inputs never panic and keep rate/count caps; malicious import shapes (deep nesting,
+  huge integers, wrong types, >50k records, >10 MB) return typed errors; extreme plan inputs
+  never overflow; Android crafted deep-link destinations return null, unexpected boot actions are
+  ignored, and crafted ping hosts are rejected while LAN targets remain allowed.
+- Exported-component audit is enforced twice: `SecurityHardeningTest` against the merged manifest
+  and `scripts/ci/check-security.sh` against the manifest XML allowlist (MainActivity,
+  GuardianTileService with BIND_QUICK_SETTINGS_TILE, BootReceiver with RECEIVE_BOOT_COMPLETED;
+  everything else explicitly exported=false). `allowBackup=false`, all extraction-rule domains
+  excluded, network security config cleartext=false.
+- TLS validation bypass patterns (`X509TrustManager`, `HostnameVerifier`, `danger_accept_invalid`,
+  `WebView`, etc.) are rejected by the security gate with a planted-fixture self-test.
+- Dependency vulnerability gates: `cargo audit`/`cargo deny` in the Rust job (existing) plus
+  `scripts/ci/check-gradle-vulns.py` querying OSV for every pinned Gradle dependency in a dedicated
+  `security` CI job; exceptions must be recorded in `scripts/ci/security-exceptions.json` with a
+  reason and expiry date (currently empty).
+- Release APK secret scan (`scripts/ci/scan-apk-secrets.sh`) runs on built release APKs and fails
+  if keystores/private keys or token-shaped secrets appear in packaged dex/assets.
+- Licenses of third-party dependencies are listed in `THIRD_PARTY_NOTICES.md`.
+
 ## 6. Network egress rules
 
 1. **Allowlist by construction**: probe engines connect only to (a) bundled test-server list,

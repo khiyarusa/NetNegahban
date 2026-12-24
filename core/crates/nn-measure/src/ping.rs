@@ -297,6 +297,7 @@ pub fn run_placeholder() -> Result<(), CoreError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use proptest::prelude::*;
 
     #[test]
     fn config_validation_caps_rate_and_inputs() {
@@ -316,8 +317,40 @@ mod tests {
         let mut many = base.clone();
         many.count = 121;
         assert!(many.validate().is_err());
-        let mut bad_host = base;
+        let mut bad_host = base.clone();
         bad_host.host = "bad host; rm".to_owned();
         assert!(bad_host.validate().is_err());
+        // LAN target and Persian label stay valid (documented single-target LAN probe).
+        let lan = PingConfig {
+            target_label: "شبکه محلی".to_owned(),
+            host: "192.168.1.1".to_owned(),
+            ..base
+        };
+        assert!(lan.validate().is_ok());
+    }
+
+    proptest! {
+        #[test]
+        fn arbitrary_hosts_and_limits_never_panic(
+            host in proptest::collection::vec(any::<char>(), 0..80).prop_map(String::from_iter),
+            count in 0u32..500,
+            interval in 0u64..10_000,
+        ) {
+            let cfg = PingConfig {
+                target_label: "t".to_owned(),
+                host: host.clone(),
+                port: 443,
+                count,
+                interval_ms: interval,
+                timeout_ms: 1000,
+                prefer_udp: None,
+            };
+            let outcome = cfg.validate();
+            if outcome.is_ok() {
+                prop_assert!(!host.is_empty() && !host.chars().any(char::is_whitespace));
+                prop_assert!((1..=120).contains(&count));
+                prop_assert!((200..=5_000).contains(&interval));
+            }
+        }
     }
 }

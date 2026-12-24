@@ -430,6 +430,46 @@ mod tests {
     }
 
     #[test]
+    fn malicious_import_shapes_are_bounded_and_rejected() {
+        // Deep nesting must be rejected without stack overflow.
+        let deep = format!("{}1{}", "[".repeat(2000), "]".repeat(2000));
+        assert_eq!(
+            parse_import(deep.as_bytes()).unwrap_err(),
+            CoreError::ImportCorrupt
+        );
+        // Huge integers and wrong types are rejected.
+        let huge = br#"{"schema":"netnegahban.export","version":1,"speed_tests":[],"usage_days":[{"epoch_day":999999999999999999999999999999,"mobile_bytes":0,"wifi_bytes":0,"backfilled":false}],"plans":[],"outages":[],"diagnoses":[],"settings":{"language":"fa","numerals":"latin"}}"#;
+        assert_eq!(parse_import(huge).unwrap_err(), CoreError::ImportCorrupt);
+        let wrong_type = br#"{"schema":"netnegahban.export","version":1,"speed_tests":"many","usage_days":[],"plans":[],"outages":[],"diagnoses":[],"settings":{"language":"fa","numerals":"latin"}}"#;
+        assert_eq!(
+            parse_import(wrong_type).unwrap_err(),
+            CoreError::ImportCorrupt
+        );
+        // Record-count cap is enforced before merging/storing.
+        let mut oversized = ExportBundle::empty();
+        let template = sample().speed_tests.remove(0);
+        oversized.speed_tests = vec![template; MAX_RECORDS + 1];
+        assert_eq!(
+            validate_export(&oversized).unwrap_err(),
+            CoreError::invalid("speed_tests", "too_many_items")
+        );
+        // Oversized arrays in JSON stay under the byte cap or are rejected.
+        let mut huge_array =
+            String::from(r#"{"schema":"netnegahban.export","version":1,"speed_tests":["#);
+        for i in 0..=MAX_RECORDS {
+            if i > 0 {
+                huge_array.push(',');
+            }
+            huge_array.push_str("{}");
+        }
+        huge_array.push_str(r#"],"usage_days":[],"plans":[],"outages":[],"diagnoses":[],"settings":{"language":"fa","numerals":"latin"}}"#);
+        assert!(parse_import(huge_array.as_bytes()).is_err());
+        // Valid Persian labels remain accepted.
+        let bundle = sample();
+        assert!(validate_export(&bundle).is_ok());
+    }
+
+    #[test]
     fn csv_formula_cells_are_quoted_with_apostrophe() {
         assert_eq!(csv_cell("=cmd()"), "\"'=cmd()\"");
         assert_eq!(csv_cell("a,b"), "\"a,b\"");
