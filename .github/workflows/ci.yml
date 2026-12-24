@@ -225,6 +225,27 @@ jobs:
           tool: cargo-ndk
       - name: Set up Gradle cache
         uses: gradle/actions/setup-gradle@v4
+      - name: Cache Robolectric SDK jars
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-sdk-jars-14-15-v1
+      - name: Prefetch Robolectric SDK jars
+        run: |
+          set -euo pipefail
+          prefetch() {
+            local ver="$1"
+            local dir="$HOME/.m2/repository/org/robolectric/android-all-instrumented/$ver"
+            local jar="$dir/android-all-instrumented-$ver.jar"
+            if [ ! -s "$jar" ]; then
+              mkdir -p "$dir"
+              curl -fL --retry 8 --retry-delay 5 --retry-all-errors \
+                -o "$jar.tmp" "https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/$ver/android-all-instrumented-$ver.jar"
+              mv "$jar.tmp" "$jar"
+            fi
+          }
+          prefetch 14-robolectric-10818077-i7
+          prefetch 15-robolectric-12650502-i7
       - name: Check gradle wrapper
         working-directory: android
         run: |
