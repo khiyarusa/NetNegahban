@@ -6,6 +6,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Modifier
 import com.netnegahban.app.core.data.AppSettings
 import com.netnegahban.app.core.platform.PermissionSnapshot
 import com.netnegahban.app.ui.home.CoachMarksCard
@@ -110,7 +113,9 @@ class OnboardingFlowTest {
         var dismissed = false
         compose.setContent {
             NetNegahbanTheme(motionEnabled = false) {
-                CoachMarksCard(onDismiss = { dismissed = true })
+                Surface(modifier = Modifier.fillMaxSize()) {
+                    CoachMarksCard(onDismiss = { dismissed = true })
+                }
             }
         }
         compose.onNodeWithText("گام 1 از 3").assertIsDisplayed()
