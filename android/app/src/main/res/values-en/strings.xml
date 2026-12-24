@@ -398,7 +398,7 @@
     <string name="wifi_recommend_title">Channel suggestion</string>
     <string name="wifi_recommend">Channel %1$s (%2$s) is less crowded</string>
     <string name="wifi_recommend_reason">It has the least overlap with nearby networks. Try it and test again.</string>
-    <string name="wifi_confidence">%1$s% confidence</string>
+    <string name="wifi_confidence">%1$s%% confidence</string>
     <string name="wifi_own_badge">Your network</string>
     <string name="wifi_neighbours">Nearby networks</string>
     <string name="wifi_hidden">Hidden network</string>
