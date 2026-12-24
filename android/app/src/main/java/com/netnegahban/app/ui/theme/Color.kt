@@ -9,7 +9,7 @@ val Teal100 = Color(0xFFCCFBF1)
 val Teal900 = Color(0xFF0B3B38)
 
 val Amber500 = Color(0xFFF59E0B)
-val Amber600 = Color(0xFFD97706)
+val Amber600 = Color(0xFFB45309)
 val Amber100 = Color(0xFFFEF3C7)
 val Amber900 = Color(0xFF4A2E05)
 
@@ -19,6 +19,9 @@ val Indigo100 = Color(0xFFE0E7FF)
 val Indigo900 = Color(0xFF1E1B4B)
 
 val Rose600 = Color(0xFFE11D48)
+val Rose400 = Color(0xFFFB7185)
+val Rose900 = Color(0xFF4C0519)
+val Rose950 = Color(0xFF9F1239)
 val Rose100 = Color(0xFFFFE4E6)
 
 val LightBackground = Color(0xFFF6F8FB)

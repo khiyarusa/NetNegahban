@@ -800,4 +800,16 @@
     <string name="privacy_wipe_retry">Try again</string>
     <string name="privacy_encryption_note">Data stays in the app private space and is protected by Android encryption on modern phones; extra encryption was not adopted because of size and weak-phone speed costs.</string>
     <string name="settings_open_privacy">Privacy and erase data</string>
+
+    <string name="settings_a11y_title">Accessibility</string>
+    <string name="settings_a11y_subtitle">Readability and motion for everyone, including large text and TalkBack.</string>
+    <string name="settings_motion_normal">Normal motion</string>
+    <string name="settings_motion_reduced">Reduced motion</string>
+    <string name="settings_motion_hint">With reduced motion, animations become simple or instant while button and state feedback stays.</string>
+    <string name="settings_text_size_title">Text size</string>
+    <string name="settings_text_size_body">The app supports up to 2x system font scale; screens scroll and primary actions are never clipped.</string>
+    <string name="settings_talkback_title">TalkBack</string>
+    <string name="settings_talkback_body">Every button and state has a text description; results are read first and charts provide text summaries.</string>
+    <string name="settings_open_display">Display and text size settings</string>
+    <string name="settings_open_accessibility">Phone accessibility settings</string>
 </resources>

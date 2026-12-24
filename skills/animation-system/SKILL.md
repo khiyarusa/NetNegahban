@@ -62,3 +62,5 @@ After each stage that uses this skill, append one dated line under a `## Lessons
 2026-12-24 (stage 08): Live ping graph draws only real probe samples into ring buffer; frozen screenshot states cover running/result/all-lost without looping fake activity.
 
 2026-12-24 (stage 11): Plan ring arc animates fraction via Motion token; reduced-motion uses tween(0) and screenshots freeze motion.
+
+2026-12-24 (stage 25): Added in-app reduce-motion preference honoured with system animator scale (theme motionEnabled = systemMotion && !reduceMotion); replaced raw 180/9000/spring literals with NnMotion.GAUGE_MS/WELCOME_RING_MS/PRESS_*/LEVEL_* tokens and added check-motion.sh CI gate rejecting raw tween/spring literals; gauge color transition now motion-gated.

@@ -74,6 +74,7 @@ class PrivacyTest {
         settings.setLanguage(AppLanguage.ENGLISH)
         settings.setNumerals(NumeralStyle.PERSIAN)
         settings.completeOnboarding()
+        settings.setReduceMotion(true)
         PlanRepository(context).save(
             PlanDraft(operatorId = "irancell", volumeBytes = 20_000_000_000L, usedBytes = 5_000_000_000L, periodDays = 30, elapsedDays = 4),
         )
@@ -118,6 +119,7 @@ class PrivacyTest {
         assertEquals(AppLanguage.SYSTEM, clearedSettings.language)
         assertEquals(NumeralStyle.LATIN, clearedSettings.numerals)
         assertTrue(OnboardingPolicy.shouldShowOnboarding(clearedSettings.onboardingVersion))
+        assertFalse(clearedSettings.reduceMotion)
         assertFalse(dataWipeGuardianEnabled())
     }
 

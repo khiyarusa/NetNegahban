@@ -69,6 +69,7 @@ fun SettingsScreen(
     onOpenShare: () -> Unit = {},
     onOpenReport: () -> Unit = {},
     onOpenPrivacy: () -> Unit = {},
+    onReduceMotionChange: (Boolean) -> Unit = {},
 ) {
     val systemTag = LocalConfiguration.current.locales[0]?.language ?: "fa"
     val effective = effectiveLanguage(settings.language, systemTag)
@@ -194,6 +195,10 @@ fun SettingsScreen(
                 }
             }
 
+            AccessibilitySettingsCard(
+                reduceMotion = settings.reduceMotion,
+                onReduceMotionChange = onReduceMotionChange,
+            )
             PlanWarningSettingsCard()
             GuardianSettingsCard()
             NnCard(modifier = Modifier.fillMaxWidth()) {

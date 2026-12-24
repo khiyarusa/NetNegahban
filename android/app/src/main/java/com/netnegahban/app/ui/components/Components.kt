@@ -64,7 +64,7 @@ fun Modifier.pressScale(interactionSource: MutableInteractionSource, enabled: Bo
     val motion = LocalMotionEnabled.current
     val scale by animateFloatAsState(
         targetValue = if (pressed && enabled && motion) 0.975f else 1f,
-        animationSpec = if (motion) spring(dampingRatio = 0.7f, stiffness = 700f) else tween(0),
+        animationSpec = if (motion) spring(dampingRatio = NnMotion.PRESS_DAMPING, stiffness = NnMotion.PRESS_STIFFNESS) else tween(0),
         label = "pressScale",
     )
     return this.graphicsLayer {
@@ -261,7 +261,7 @@ fun NnChip(
     }
     val shape = RoundedCornerShape(NnRadius.pill)
     val base = modifier
-        .defaultMinSize(minHeight = 36.dp)
+        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
         .clip(shape)
         .background(container)
         .padding(horizontal = NnSpacing.lg, vertical = NnSpacing.sm)

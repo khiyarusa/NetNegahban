@@ -36,6 +36,12 @@ object NnMotion {
     const val STANDARD_MS = 240
     const val TRANSITION_MS = 300
     const val EMPHASIS_MS = 420
+    const val GAUGE_MS = 180
+    const val WELCOME_RING_MS = 9000
+    const val PRESS_DAMPING = 0.7f
+    const val PRESS_STIFFNESS = 700f
+    const val LEVEL_DAMPING = 0.7f
+    const val LEVEL_STIFFNESS = 500f
 
     const val STAGGER_STEP_MS = 45
     const val STAGGER_MAX_ITEMS = 5

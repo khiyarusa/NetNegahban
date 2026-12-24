@@ -91,7 +91,7 @@ fun NetNegahbanRoot(onLanguageChanged: () -> Unit = {}, initialDestination: Stri
     val repository = remember(context.applicationContext) { SettingsRepository(context.applicationContext) }
     val settingsState by repository.settings.collectAsStateWithLifecycle(initialValue = null)
     val scope = rememberCoroutineScope()
-    val motion = systemAnimationsEnabled()
+    val systemMotion = systemAnimationsEnabled()
     var permissions by remember { mutableStateOf(PermissionPlatform.snapshot(context)) }
     val refreshPermissions: () -> Unit = { permissions = PermissionPlatform.snapshot(context) }
 
@@ -108,7 +108,7 @@ fun NetNegahbanRoot(onLanguageChanged: () -> Unit = {}, initialDestination: Stri
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    NetNegahbanTheme(motionEnabled = motion) {
+    NetNegahbanTheme(motionEnabled = systemMotion && settingsState?.reduceMotion != true) {
         val settings = settingsState
         if (settings == null) {
             // Preferences load is a tiny local read; render theme background only to avoid a
@@ -165,6 +165,9 @@ fun NetNegahbanRoot(onLanguageChanged: () -> Unit = {}, initialDestination: Stri
                         onDismissCoachMarks = {
                             scope.launch { repository.dismissCoachMarks() }
                         },
+                        onReduceMotionChange = { enabled ->
+                            scope.launch { repository.setReduceMotion(enabled) }
+                        },
                     )
                 }
             }
@@ -181,6 +184,7 @@ fun NetNegahbanApp(
     onNumeralsChange: (NumeralStyle) -> Unit = {},
     showCoachMarks: Boolean = false,
     onDismissCoachMarks: () -> Unit = {},
+    onReduceMotionChange: (Boolean) -> Unit = {},
 ) {
     val motion = LocalMotionEnabled.current
     val transitionMs = if (motion) NnMotion.TRANSITION_MS else 0
@@ -262,6 +266,7 @@ fun NetNegahbanApp(
                     onOpenShare = { navController.navigate(Routes.SHARE_CARDS) },
                     onOpenReport = { navController.navigate(Routes.REPORT) },
                     onOpenPrivacy = { navController.navigate(Routes.PRIVACY) },
+                    onReduceMotionChange = onReduceMotionChange,
                 )
             }
             composable(Routes.EXPORT) {

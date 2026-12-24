@@ -347,12 +347,13 @@ private fun RunningContent(
     val targetFraction = gaugeFraction(state.progress.instantBps)
     val animatedFraction by animateFloatAsState(
         targetValue = targetFraction,
-        animationSpec = tween(if (motion) 180 else 0),
+        animationSpec = tween(if (motion) NnMotion.GAUGE_MS else 0),
         label = "speedGauge",
     )
     val isUpload = state.progress.phase == SpeedPhaseOption.UPLOAD
     val gaugeColor by animateColorAsState(
         targetValue = if (isUpload) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary,
+        animationSpec = tween(if (motion) NnMotion.MICRO_MS else 0),
         label = "gaugeColor",
     )
     val phaseLabel = when (state.progress.phase) {
@@ -585,6 +586,7 @@ private fun ResultContent(
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Center,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 )
             }
         }

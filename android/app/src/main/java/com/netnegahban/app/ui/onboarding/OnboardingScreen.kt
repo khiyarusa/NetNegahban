@@ -220,7 +220,7 @@ private fun WelcomeStep() {
             initialValue = 0f,
             targetValue = 360f,
             animationSpec = infiniteRepeatable(
-                animation = tween(9000, easing = LinearEasing),
+                animation = tween(NnMotion.WELCOME_RING_MS, easing = LinearEasing),
             ),
             label = "welcomeRingRotation",
         )

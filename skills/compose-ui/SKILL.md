@@ -87,3 +87,5 @@ After each stage that uses this skill, append one dated line under a `## Lessons
 2026-12-24 (stage 22): RemoteViews preview screenshots work under Robolectric by creating locale+night+fontScale Configuration contexts, applying RemoteViews to a measured FrameLayout, and drawing the view into a Bitmap; software ring bitmap needs RTL negative sweep. Widget layouts keep one stable id set across all variants to avoid RemoteViews ActionExceptions.
 
 2026-12-24 (stage 23): Share card preview and 1080px bitmap use the same Compose content; export screens expose preview before SAF action, plain-language import summaries and error cards; report decision documented as text+HTML (no WebView/PDF dependency). Hardcoded contentDescription in new composables is caught by check-i18n; use stringResource.
+
+2026-12-24 (stage 25): Accessibility settings card keeps native chips/buttons; 2.0x font screenshots for home/settings/speed/plan verified scrollable without clipped primary actions; NnChip labels allow 2 lines instead of ellipsis.

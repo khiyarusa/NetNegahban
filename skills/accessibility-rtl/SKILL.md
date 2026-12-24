@@ -55,3 +55,5 @@ After each stage that uses this skill, append one dated line under a `## Lessons
 2026-12-24 (stage 03): Back IconButton needed explicit localized contentDescription (was null); AccessibilityTest checks it and 48dp bounds on Robolectric xhdpi (96px). i18n gate compares fa(default)/en/ru key sets and greps `Text("` literals in main sources.
 
 2026-12-24 (stage 22): Widget roots carry a full TalkBack contentDescription (value + age + stale state) and status is icon/text-word, never colour-only; ring sweep mirrors for RTL; 1.3x font previews added for fa/en plan widgets; tile label/subtitle set as text and stateDescription on API29+.
+
+2026-12-24 (stage 25): NnChip touch targets raised to 48dp with 2-line wrapped labels; Settings now has Accessibility card (reduce-motion persisted preference, text-size guidance up to 2x, TalkBack tips + system accessibility/display deep links); speed result verdict marked polite live region; contrast test computes AA >=4.5 for all 12 scheme text pairs in light+dark (Amber600 darkened to #B45309, dark error=Rose400 / container #4C0519); 2.0x font screenshots + deuteranopia simulation artifacts reviewed.

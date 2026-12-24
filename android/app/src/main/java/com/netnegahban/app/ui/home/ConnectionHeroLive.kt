@@ -264,7 +264,7 @@ private fun SignalBars(level: Int, color: Color) {
     val motion = LocalMotionEnabled.current
     val animatedLevel by animateFloatAsState(
         targetValue = level.coerceIn(0, 4).toFloat(),
-        animationSpec = if (motion) spring(dampingRatio = 0.7f, stiffness = 500f) else tween(0),
+        animationSpec = if (motion) spring(dampingRatio = NnMotion.LEVEL_DAMPING, stiffness = NnMotion.LEVEL_STIFFNESS) else tween(0),
         label = "signalBars",
     )
     val inactive = MaterialTheme.colorScheme.outlineVariant

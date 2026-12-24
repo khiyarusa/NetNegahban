@@ -71,6 +71,8 @@ jobs:
         run: bash scripts/ci/check-i18n.sh
       - name: Check privacy gates (banned SDKs, endpoints, cleartext, logs)
         run: bash scripts/ci/check-privacy.sh
+      - name: Check motion tokens (no raw durations/springs in feature UI)
+        run: bash scripts/ci/check-motion.sh
 
   secrets:
     name: Secret scan

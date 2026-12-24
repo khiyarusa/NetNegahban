@@ -30,6 +30,7 @@ data class AppSettings(
     val onboardingVersion: Int = 0,
     val onboardingStep: Int = 0,
     val coachMarksDismissed: Boolean = false,
+    val reduceMotion: Boolean = false,
 )
 
 /** Pure onboarding migration/step policy so version migration is unit-testable. */
@@ -52,6 +53,7 @@ object SettingsKeys {
     val ONBOARDING_VERSION = intPreferencesKey("onboarding_version")
     val ONBOARDING_STEP = intPreferencesKey("onboarding_step")
     val COACH_MARKS_DISMISSED = booleanPreferencesKey("coach_marks_dismissed")
+    val REDUCE_MOTION = booleanPreferencesKey("reduce_motion")
 }
 
 class SettingsRepository(private val context: Context) {
@@ -68,6 +70,7 @@ class SettingsRepository(private val context: Context) {
                 onboardingVersion = prefs[SettingsKeys.ONBOARDING_VERSION] ?: 0,
                 onboardingStep = prefs[SettingsKeys.ONBOARDING_STEP] ?: 0,
                 coachMarksDismissed = prefs[SettingsKeys.COACH_MARKS_DISMISSED] ?: false,
+                reduceMotion = prefs[SettingsKeys.REDUCE_MOTION] ?: false,
             )
         }
 
@@ -92,6 +95,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun dismissCoachMarks() {
         context.settingsDataStore.edit { it[SettingsKeys.COACH_MARKS_DISMISSED] = true }
+    }
+
+    suspend fun setReduceMotion(enabled: Boolean) {
+        context.settingsDataStore.edit { it[SettingsKeys.REDUCE_MOTION] = enabled }
     }
 
     suspend fun clear() {

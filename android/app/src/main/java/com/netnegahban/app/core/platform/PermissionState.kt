@@ -80,6 +80,12 @@ object PermissionPlatform {
     fun openLocationSettings(context: Context): Boolean =
         start(context, Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
 
+    fun openAccessibilitySettings(context: Context): Boolean =
+        start(context, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+
+    fun openDisplaySettings(context: Context): Boolean =
+        start(context, Intent(Settings.ACTION_DISPLAY_SETTINGS))
+
     fun openAppDetails(context: Context): Boolean =
         start(
             context,

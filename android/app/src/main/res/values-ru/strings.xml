@@ -800,4 +800,16 @@
     <string name="privacy_wipe_retry">Попробовать снова</string>
     <string name="privacy_encryption_note">Данные хранятся в личном пространстве приложения и защищены штатным шифрованием Android на современных телефонах; дополнительное шифрование не выбрано из-за размера и нагрузки на слабые телефоны.</string>
     <string name="settings_open_privacy">Конфиденциальность и стирание данных</string>
+
+    <string name="settings_a11y_title">Доступность</string>
+    <string name="settings_a11y_subtitle">Читаемость и движение для всех, включая крупный текст и TalkBack.</string>
+    <string name="settings_motion_normal">Обычное движение</string>
+    <string name="settings_motion_reduced">Меньше движения</string>
+    <string name="settings_motion_hint">При уменьшенном движении анимации становятся простыми или мгновенными, а отклик кнопок и состояний сохраняется.</string>
+    <string name="settings_text_size_title">Размер текста</string>
+    <string name="settings_text_size_body">Приложение поддерживает масштаб шрифта системы до 2x; экраны прокручиваются, а основные кнопки не обрезаются.</string>
+    <string name="settings_talkback_title">TalkBack</string>
+    <string name="settings_talkback_body">У каждой кнопки и состояния есть текстовое описание; результат читается первым, а графики имеют текстовую сводку.</string>
+    <string name="settings_open_display">Настройки экрана и размера текста</string>
+    <string name="settings_open_accessibility">Настройки доступности телефона</string>
 </resources>

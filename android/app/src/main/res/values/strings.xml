@@ -800,4 +800,16 @@
     <string name="privacy_wipe_retry">تلاش دوباره</string>
     <string name="privacy_encryption_note">داده‌ها در فضای خصوصی برنامه‌اند و روی گوشی‌های امروزی با رمزنگاری خود اندروید محافظت می‌شوند؛ گزینه رمزنگاری اضافه به‌دلیل حجم و سرعت روی گوشی‌های ضعیف پذیرفته نشد.</string>
     <string name="settings_open_privacy">حریم خصوصی و پاک کردن داده‌ها</string>
+
+    <string name="settings_a11y_title">دسترس‌پذیری</string>
+    <string name="settings_a11y_subtitle">خوانایی و حرکت برای همه، از جمله با متن بزرگ و TalkBack.</string>
+    <string name="settings_motion_normal">حرکت معمولی</string>
+    <string name="settings_motion_reduced">حرکت کمتر</string>
+    <string name="settings_motion_hint">با حرکت کمتر، انیمیشن‌ها ساده یا فوری می‌شوند و بازخورد دکمه‌ها و وضعیت‌ها می‌ماند.</string>
+    <string name="settings_text_size_title">اندازه متن</string>
+    <string name="settings_text_size_body">برنامه تا دو برابر بزرگ‌نمایی قلم گوشی را پشتیبانی می‌کند؛ همه صفحه‌ها اسکرول می‌شوند و دکمه‌های اصلی پنهان نمی‌شوند.</string>
+    <string name="settings_talkback_title">TalkBack</string>
+    <string name="settings_talkback_body">هر دکمه و وضعیت توضیح متنی دارد؛ نتیجه اول خوانده می‌شود و اعداد نمودارها به‌صورت خلاصه متنی هستند.</string>
+    <string name="settings_open_display">تنظیمات نمایش و اندازه متن</string>
+    <string name="settings_open_accessibility">تنظیمات دسترس‌پذیری گوشی</string>
 </resources>

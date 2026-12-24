@@ -143,8 +143,8 @@ fun PermissionEducationCard(
             }
             AnimatedVisibility(
                 visible = showFallback,
-                enter = fadeIn(tween(if (motion) 180 else 0)),
-                exit = fadeOut(tween(if (motion) 180 else 0)),
+                enter = fadeIn(tween(if (motion) NnMotion.GAUGE_MS else 0)),
+                exit = fadeOut(tween(if (motion) NnMotion.GAUGE_MS else 0)),
             ) {
                 Column {
                     Spacer(Modifier.height(NnSpacing.md))
