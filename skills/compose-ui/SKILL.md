@@ -55,3 +55,7 @@ Golden rules from `AGENTS.md` always apply: beginner brain never hangs (max 3 ma
 
 ## Update this skill
 After each stage that uses this skill, append one dated line under a `## Lessons learned` heading: what surprised you, what broke, what to do differently. Keep it factual and short; delete lessons that stop being true.
+
+## Lessons learned
+
+2026-12-24 (stage 02): Compose screenshots under Robolectric hung on captureToImage() forceRedraw; drawing `activity.window.decorView` into a Bitmap with `@GraphicsMode(NATIVE)` produced real 822x1782 PNGs. Host JNA tests need the desktop `jnidispatch.so`: Android JNA AAR has only Android .so, so extract linux-x86-64 lib from the plain JNA jar via Gradle and set `jna.boot.library.path`. Keep `uniffi` CLI feature out of the default cdylib dependencies (added as feature later) to avoid compiling bindgen into every Android ABI.
