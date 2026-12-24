@@ -508,6 +508,106 @@ object CoreFacade {
         null
     }
 
+    fun diagnoseNetwork(input: com.netnegahban.app.core.model.DiagnosisInputData): com.netnegahban.app.core.model.DiagnosisReportData? = try {
+        val out = uniffi.netnegahban_core.diagnoseNetwork(
+            uniffi.netnegahban_core.DiagnosisInputFfi(
+                transport = input.transport,
+                validated = input.validated,
+                captivePortal = input.captivePortal,
+                vpn = input.vpn,
+                roaming = input.roaming,
+                dataSaver = input.dataSaver,
+                signalPoor = input.signalPoor,
+                wifiCongested = input.wifiCongested,
+                dnsFailing = input.dnsFailing,
+                dnsSlow = input.dnsSlow,
+                pingHighUs = input.pingHighUs?.coerceAtLeast(0)?.toULong(),
+                jitterHigh = input.jitterHigh,
+                packetLossBp = input.packetLossBp?.coerceIn(0, 10_000)?.toUInt(),
+                backgroundConsumer = input.backgroundConsumer,
+                busyHour = input.busyHour,
+            ),
+        )
+        com.netnegahban.app.core.model.DiagnosisReportData(
+            healthy = out.healthy,
+            causes = out.causes.map { c ->
+                com.netnegahban.app.core.model.DiagnosisCauseData(
+                    causeId = c.causeId,
+                    confidence = c.confidence,
+                    evidence = c.evidence.map {
+                        com.netnegahban.app.core.model.DiagnosisEvidenceData(it.code, it.value)
+                    },
+                    fixStepIds = c.fixStepIds,
+                )
+            },
+        )
+    } catch (_: Throwable) {
+        null
+    }
+
+    fun computeGamingScore(
+        pingMs: Double,
+        jitterMs: Double,
+        lossBp: Int,
+        spikes: Int,
+        samples: Int,
+    ): com.netnegahban.app.core.model.GamingScoreData? = try {
+        val s = uniffi.netnegahban_core.computeGamingScore(
+            pingMs,
+            jitterMs,
+            lossBp.coerceIn(0, 10_000).toUShort(),
+            spikes.coerceAtLeast(0).toUInt(),
+            samples.coerceIn(1, 100_000).toUInt(),
+        )
+        com.netnegahban.app.core.model.GamingScoreData(
+            score = s.score.toInt(),
+            band = s.band,
+            pingComponent = s.pingComponent.toInt(),
+            jitterComponent = s.jitterComponent.toInt(),
+            lossComponent = s.lossComponent.toInt(),
+            spikeComponent = s.spikeComponent.toInt(),
+        )
+    } catch (_: Throwable) {
+        null
+    }
+
+    fun recommendNetwork(input: com.netnegahban.app.core.model.DiagnosisInputData): com.netnegahban.app.core.model.RecommendationsData? = try {
+        val out = uniffi.netnegahban_core.recommendNetwork(
+            uniffi.netnegahban_core.DiagnosisInputFfi(
+                transport = input.transport,
+                validated = input.validated,
+                captivePortal = input.captivePortal,
+                vpn = input.vpn,
+                roaming = input.roaming,
+                dataSaver = input.dataSaver,
+                signalPoor = input.signalPoor,
+                wifiCongested = input.wifiCongested,
+                dnsFailing = input.dnsFailing,
+                dnsSlow = input.dnsSlow,
+                pingHighUs = input.pingHighUs?.coerceAtLeast(0)?.toULong(),
+                jitterHigh = input.jitterHigh,
+                packetLossBp = input.packetLossBp?.coerceIn(0, 10_000)?.toUInt(),
+                backgroundConsumer = input.backgroundConsumer,
+                busyHour = input.busyHour,
+            ),
+        )
+        fun map(r: uniffi.netnegahban_core.RecommendationFfi) = com.netnegahban.app.core.model.RecommendationData(
+            id = r.id,
+            rationaleCauseIds = r.rationaleCauseIds,
+            expectedEffect = r.expectedEffect,
+            effort = r.effort,
+            risk = r.risk,
+            stepIds = r.stepIds,
+            deepLinkKind = r.deepLinkKind,
+        )
+        com.netnegahban.app.core.model.RecommendationsData(
+            primary = out.primary.map(::map),
+            more = out.more.map(::map),
+        )
+    } catch (_: Throwable) {
+        null
+    }
+
     fun detectOutageEpisodes(samples: List<com.netnegahban.app.core.model.OutageSampleData>): List<com.netnegahban.app.core.model.OutageEpisodeData> = try {
         uniffi.netnegahban_core.detectOutageEpisodes(
             samples.map { s ->

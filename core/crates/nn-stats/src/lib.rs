@@ -257,6 +257,69 @@ pub fn grade_for_loaded_delta_ms(delta_ms: f64) -> Option<BufferbloatGrade> {
     })
 }
 
+#[derive(Debug, Clone, PartialEq)]
+pub struct GamingScore {
+    pub score: u32,
+    pub band: &'static str,
+    pub ping_component: u32,
+    pub jitter_component: u32,
+    pub loss_component: u32,
+    pub spike_component: u32,
+}
+
+fn linear_score(value: f64, worst: f64) -> f64 {
+    if !value.is_finite() || value < 0.0 || worst <= 0.0 {
+        return 0.0;
+    }
+    (1.0 - value / worst).clamp(0.0, 1.0)
+}
+
+/// Explainable gaming stability score 0-100 from measured ping/jitter/loss/spikes.
+#[must_use]
+pub fn gaming_score(
+    ping_ms: f64,
+    jitter_ms: f64,
+    loss_bp: u16,
+    spikes: u32,
+    samples: u32,
+) -> Option<GamingScore> {
+    if samples == 0
+        || !ping_ms.is_finite()
+        || !jitter_ms.is_finite()
+        || ping_ms < 0.0
+        || jitter_ms < 0.0
+    {
+        return None;
+    }
+    let ping_c = (linear_score(ping_ms, 150.0) * 100.0).round() as u32;
+    let jitter_c = (linear_score(jitter_ms, 80.0) * 100.0).round() as u32;
+    let loss_c = (linear_score(f64::from(loss_bp) / 100.0, 10.0) * 100.0).round() as u32;
+    let spike_rate = (spikes.min(samples) as f64 / samples as f64) * 100.0;
+    let spike_c = (linear_score(spike_rate, 30.0) * 100.0).round() as u32;
+    let score = ((ping_c as f64 * 0.40)
+        + (jitter_c as f64 * 0.25)
+        + (loss_c as f64 * 0.25)
+        + (spike_c as f64 * 0.10))
+        .round() as u32;
+    let band = if score >= 85 {
+        "excellent"
+    } else if score >= 70 {
+        "good"
+    } else if score >= 50 {
+        "fair"
+    } else {
+        "poor"
+    };
+    Some(GamingScore {
+        score: score.min(100),
+        band,
+        ping_component: ping_c,
+        jitter_component: jitter_c,
+        loss_component: loss_c,
+        spike_component: spike_c,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -348,5 +411,16 @@ mod tests {
         assert!(out.len() <= 120);
         assert!(out.iter().any(|x| (*x - 100.0).abs() < 1e-9));
         assert!(downsample_min_max(&v[..10], 120).len() == 10);
+    }
+    #[test]
+    fn gaming_score_bands_and_components() {
+        let perfect = gaming_score(10.0, 2.0, 0, 0, 10).unwrap();
+        assert!(perfect.score >= 85);
+        assert_eq!(perfect.band, "excellent");
+        let poor = gaming_score(200.0, 120.0, 900, 6, 10).unwrap();
+        assert!(poor.score < 50);
+        assert_eq!(poor.band, "poor");
+        assert!(gaming_score(f64::NAN, 1.0, 0, 0, 10).is_none());
+        assert!(gaming_score(10.0, 1.0, 0, 0, 0).is_none());
     }
 }

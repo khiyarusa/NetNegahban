@@ -92,9 +92,7 @@ fun PlanRoute(onBack: () -> Unit) {
             presets = CoreFacade.planPresets().ifEmpty { fallbackPresets },
             onDraftChange = { draft = it },
             onSave = {
-                scope.launch {
-                    repo.save(it)
-                }
+                scope.launch { repo.save(it) }
                 draft = it
                 editing = false
             },

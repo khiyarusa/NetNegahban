@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.netnegahban.app.R
+import com.netnegahban.app.core.ffi.CoreFacade
 import com.netnegahban.app.core.model.PingMethod
 import com.netnegahban.app.core.model.PingResultData
 import com.netnegahban.app.core.model.PingTarget
@@ -403,6 +404,58 @@ private fun PingResult(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = NnSpacing.sm),
                 )
+            }
+        }
+        val p50 = result.p50Us ?: 0L
+        val spikes = result.samples.count { s ->
+            val r = s.rttUs ?: return@count false
+            p50 > 0 && r > p50 * 2 && r > 80_000
+        }
+        val gaming = CoreFacade.computeGamingScore(
+            pingMs = p50 / 1000.0,
+            jitterMs = (result.jitterUs ?: 0.0) / 1000.0,
+            lossBp = result.lossBp,
+            spikes = spikes,
+            samples = result.samples.size.coerceAtLeast(1),
+        )
+        if (gaming != null) {
+            val bandRes = when (gaming.band) {
+                "excellent" -> R.string.gaming_band_excellent
+                "good" -> R.string.gaming_band_good
+                "fair" -> R.string.gaming_band_fair
+                else -> R.string.gaming_band_poor
+            }
+            NnCard(modifier = Modifier.fillMaxWidth(), containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)) {
+                Column {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = stringResource(R.string.gaming_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.weight(1f),
+                        )
+                        NnChip(text = stringResource(bandRes), selected = gaming.band == "excellent" || gaming.band == "good")
+                    }
+                    Spacer(Modifier.height(NnSpacing.xs))
+                    Text(
+                        text = "${formatter.digits(gaming.score.toString())} / 100",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    Text(
+                        text = "${stringResource(R.string.gaming_ping_component)} ${formatter.digits(gaming.pingComponent.toString())} · " +
+                            "${stringResource(R.string.gaming_jitter_component)} ${formatter.digits(gaming.jitterComponent.toString())} · " +
+                            "${stringResource(R.string.gaming_loss_component)} ${formatter.digits(gaming.lossComponent.toString())} · " +
+                            "${stringResource(R.string.gaming_spike_component)} ${formatter.digits(gaming.spikeComponent.toString())}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = stringResource(R.string.gaming_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
         NnPrimaryButton(text = stringResource(R.string.ping_result_retry), onClick = onRetry)

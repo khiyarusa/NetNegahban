@@ -90,3 +90,12 @@ object PingVerdicts {
         return 0
     }
 }
+
+data class GamingScoreData(
+    val score: Int,
+    val band: String,
+    val pingComponent: Int,
+    val jitterComponent: Int,
+    val lossComponent: Int,
+    val spikeComponent: Int,
+)

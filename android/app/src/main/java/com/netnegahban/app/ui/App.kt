@@ -48,6 +48,7 @@ import com.netnegahban.app.ui.history.HistoryRoute
 import com.netnegahban.app.ui.wifi.WifiRoute
 import com.netnegahban.app.ui.signal.SignalRoute
 import com.netnegahban.app.ui.outage.OutageRoute
+import com.netnegahban.app.ui.diagnosis.DiagnosisRoute
 import com.netnegahban.app.ui.onboarding.OnboardingScreen
 import com.netnegahban.app.ui.ping.PingRoute
 import com.netnegahban.app.ui.screens.PlaceholderScreen
@@ -215,10 +216,7 @@ fun NetNegahbanApp(
                 PlanRoute(onBack = { navController.popBackStack() })
             }
             composable(Routes.DIAGNOSIS) {
-                PlaceholderScreen(
-                    title = stringResource(R.string.home_diagnose_title),
-                    onBack = { navController.popBackStack() },
-                )
+                DiagnosisRoute(onBack = { navController.popBackStack() })
             }
             composable(Routes.HISTORY) {
                 HistoryRoute(

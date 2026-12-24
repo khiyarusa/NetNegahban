@@ -6,6 +6,7 @@ import com.netnegahban.app.core.model.TargetError
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.netnegahban.app.core.ffi.CoreFacade
 
 class PingModelsTest {
     @Test
@@ -38,5 +39,13 @@ class PingModelsTest {
         assertEquals(2, PingVerdicts.verdict(160_000, 2_000.0, 0))
         assertEquals(2, PingVerdicts.verdict(30_000, 40_000.0, 0))
         assertEquals(2, PingVerdicts.verdict(30_000, 2_000.0, 600))
+    }
+
+    @Test
+    fun gamingScoreComesFromRustAndRefusesInvalidInput() {
+        val s = CoreFacade.computeGamingScore(15.0, 3.0, 0, 0, 10)
+        org.junit.Assert.assertNotNull(s)
+        org.junit.Assert.assertEquals("excellent", s!!.band)
+        org.junit.Assert.assertNull(CoreFacade.computeGamingScore(Double.NaN, 1.0, 0, 0, 10))
     }
 }

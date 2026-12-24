@@ -47,3 +47,7 @@ Golden rules from `AGENTS.md` always apply: beginner brain never hangs (max 3 ma
 
 ## Update this skill
 After each stage that uses this skill, append one dated line under a `## Lessons learned` heading: what surprised you, what broke, what to do differently. Keep it factual and short; delete lessons that stop being true.
+
+## Lessons learned
+2026-12-24 (stage 17): Keep rules ranked by explicit score, cap top causes, return stable ids + evidence values + fix ids; Kotlin owns all localized wording; healthy is first-class empty report.
+2026-12-24 (stage 18): Recommendations derive from diagnosis cause ids, dedupe by id, cap primary at 3 and put rest under More; every recommendation carries effort/risk/expected effect and a verify step.
