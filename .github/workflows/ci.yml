@@ -48,9 +48,11 @@ jobs:
           if printf '%s\n' "$changed" | grep -qE '^(android/|core/|scripts/ci/|\.github/workflows/ci\.yml$)'; then android=true; fi
           android_project=false
           if [ -f android/gradlew ]; then android_project=true; fi
-          echo "core=$core" >> "$GITHUB_OUTPUT"
-          echo "android=$android" >> "$GITHUB_OUTPUT"
-          echo "android_project=$android_project" >> "$GITHUB_OUTPUT"
+          {
+            echo "core=$core"
+            echo "android=$android"
+            echo "android_project=$android_project"
+          } >> "$GITHUB_OUTPUT"
           echo "core=$core android=$android android_project=$android_project"
 
   docs:
