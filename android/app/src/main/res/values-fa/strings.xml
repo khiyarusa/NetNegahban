@@ -720,4 +720,11 @@
     <string name="settings_open_report">گزارش</string>
     <string name="share_card_description">%1$s: %2$s. %3$s</string>
     <string name="export_action">خروجی گرفتن</string>
+    <string name="report_tests">%1$s تست سرعت</string>
+    <string name="report_usage">مصرف موبایل %1$s بایت و وای‌فای %2$s بایت</string>
+    <string name="report_outages">%1$s قطعی یا افت کیفیت</string>
+    <string name="report_diagnoses">%1$s تشخیص ذخیره‌شده</string>
+    <string name="report_privacy">این گزارش فقط از داده‌های همین گوشی ساخته شده و نام یا رمز وای‌فای، SSID/BSSID یا موقعیت در آن نیست.</string>
+    <string name="report_plan">بسته %1$s با حجم %2$s بایت</string>
+    <string name="report_diagnosis_item">تشخیص %1$s: %2$s</string>
 </resources>

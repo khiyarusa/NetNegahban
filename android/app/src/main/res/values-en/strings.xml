@@ -720,4 +720,11 @@
     <string name="settings_open_report">Report</string>
     <string name="share_card_description">%1$s: %2$s. %3$s</string>
     <string name="export_action">Export</string>
+    <string name="report_tests">%1$s speed tests</string>
+    <string name="report_usage">Mobile %1$s bytes and Wi-Fi %2$s bytes</string>
+    <string name="report_outages">%1$s outages or quality drops</string>
+    <string name="report_diagnoses">%1$s saved diagnoses</string>
+    <string name="report_privacy">This report uses only data from this phone and contains no Wi-Fi names or passwords, SSID/BSSID or location.</string>
+    <string name="report_plan">Plan %1$s with volume %2$s bytes</string>
+    <string name="report_diagnosis_item">Diagnosis %1$s: %2$s</string>
 </resources>

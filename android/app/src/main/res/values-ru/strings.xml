@@ -720,4 +720,11 @@
     <string name="settings_open_report">Отчёт</string>
     <string name="share_card_description">%1$s: %2$s. %3$s</string>
     <string name="export_action">Экспорт</string>
+    <string name="report_tests">Тестов скорости: %1$s</string>
+    <string name="report_usage">Мобильный трафик %1$s байт и Wi-Fi %2$s байт</string>
+    <string name="report_outages">Обрывов или падений качества: %1$s</string>
+    <string name="report_diagnoses">Сохранённых диагностик: %1$s</string>
+    <string name="report_privacy">Этот отчёт построен только по данным этого телефона и не содержит имён или паролей Wi-Fi, SSID/BSSID и геолокации.</string>
+    <string name="report_plan">Тариф %1$s объёмом %2$s байт</string>
+    <string name="report_diagnosis_item">Диагностика %1$s: %2$s</string>
 </resources>
