@@ -221,7 +221,7 @@ during test; network switch mid-test; low-storage behaviour. Record device/Andro
 | Kotlin unit/repository/FFI host | `android/app/src/test/**` | policies, stores, codecs, FFI host smoke, fabricated failures, gap tests | `android` |
 | Screenshot matrix | Robolectric software PNGs in `build/screenshots` | fa RTL/en/ru, light/dark, 1.3x/2x font, weak mode, empty/error/loading, crash/help/about | `android` artifact `android-screenshots` |
 | Security gates | `scripts/ci/check-security.sh`, OSV script, APK secret scan | TLS bypass, exported allowlist, backup rules, dependency advisories, packaged secrets | `security`, `size-budget` |
-| Instrumented smoke | `android/app/src/androidTest/**` on API 24/30/34 + weak 1536 MB profile | real `.so` load per ABI, Persian RTL cold start, home 3 choices, emulator proxy launch/PSS log | `emulator` matrix |
+| Instrumented smoke | `android/app/src/androidTest/**` on API 26/30/34 + weak 1536 MB profile (API 24 emulator image failed to boot on hosted runner; minSdk 24 remains compile/unit-tested and is a physical-device QA row) | real `.so` load per ABI, Persian RTL cold start, home 3 choices, emulator proxy launch/PSS log | `emulator` matrix |
 | Manual/device QA | stage 34/35 checklists | real weak phone, TalkBack, operator SIM/Wi-Fi, OEM battery, guardian overnight | owner/release checklist (not CI) |
 
 **Gaps listed honestly (not implied covered):** real weak-device frame timing, TalkBack speech
