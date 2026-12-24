@@ -347,7 +347,7 @@
     <string name="warning_quiet_end">Until</string>
     <string name="warning_hour_unit">h</string>
     <string name="warning_preview">Preview: at %1$s% used we show a calm reminder.</string>
-    <string name="warning_delayed">If alerts arrive late, your phone's battery manager may be limiting the app; allow background activity manually.</string>
+    <string name="warning_delayed">If alerts arrive late, your phone’s battery manager may be limiting the app; allow background activity manually.</string>
     <string name="warning_check_hint">Periodic checks run every few hours and stay on this phone.</string>
     <string name="warning_banner_threshold">%1$s% used; %2$s left.</string>
     <string name="warning_banner_pace">At this pace the plan will run out early.</string>
