@@ -23,7 +23,6 @@ class MainActivity : ComponentActivity() {
         const val DESTINATION_HOME = "home"
         const val DESTINATION_USAGE = "usage"
         const val DESTINATION_SPEED = "speed"
-        const val DESTINATION_SPEED = "speed"
         const val DESTINATION_PLAN = "plan"
         const val DESTINATION_SETTINGS = "settings"
 
