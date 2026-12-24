@@ -281,4 +281,27 @@
     <string name="dns_all_skipped">Ответов не было</string>
     <string name="dns_selected">Выбран</string>
     <string name="dns_current_note">Текущий системный DNS берётся из настроек телефона и не меняется.</string>
+    <string name="usage_title">Мой трафик</string>
+    <string name="usage_period">Последние %1$s дн.</string>
+    <string name="usage_total_label">Общий расход устройства</string>
+    <string name="usage_mobile">Мобильные данные</string>
+    <string name="usage_wifi">Wi‑Fi</string>
+    <string name="usage_estimate_note">Эти числа измерены телефоном (оценка устройства) и могут немного отличаться от подсчёта оператора.</string>
+    <string name="usage_top_apps">Самые расходующие приложения</string>
+    <string name="usage_reconciliation">Разница между суммой приложений и общим итогом: %1$s</string>
+    <string name="usage_denied_title">Для просмотра трафика по приложениям нужно разрешение</string>
+    <string name="usage_denied_body">Приложение читает только общий интернет-трафик каждого приложения на этом телефоне; не сообщения и фото, и данные никуда не отправляются.</string>
+    <string name="usage_open_settings">Открыть настройки доступа</string>
+    <string name="usage_fallback">Если не открылось: Настройки → Приложения → Особый доступ → Доступ к статистике.</string>
+    <string name="usage_empty">За этот период трафика ещё нет</string>
+    <string name="usage_empty_body">Немного попользуйтесь интернетом и вернитесь.</string>
+    <string name="usage_loading">Читаем расход…</string>
+    <string name="usage_retry">Прочитать снова</string>
+    <string name="usage_no_permission_retry">Проверить снова</string>
+    <string name="usage_spike_chip">Большой расход</string>
+    <string name="usage_app_share">%1$s от общего</string>
+    <string name="usage_details">Подробности</string>
+    <string name="usage_fg_bg">Фон %1$s · Передний план %2$s</string>
+    <string name="usage_exact_bytes">Точно: %1$s байт</string>
+    <string name="usage_unknown_app">Удалённое приложение</string>
 </resources>

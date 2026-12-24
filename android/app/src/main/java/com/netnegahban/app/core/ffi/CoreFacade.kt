@@ -255,6 +255,41 @@ object CoreFacade {
             }
         }
 
+    fun rankUsageApps(
+        apps: List<com.netnegahban.app.core.platform.UsageAppRaw>,
+        deviceTotalBytes: Long,
+        medianAppBytes: Long,
+    ): com.netnegahban.app.core.model.UsageSummaryData? = runCatching {
+        val summary = uniffi.netnegahban_core.rankUsageApps(
+            apps.map {
+                uniffi.netnegahban_core.UsageAppFfi(
+                    packageName = it.packageName,
+                    totalBytes = it.totalBytes.coerceAtLeast(0).toULong(),
+                    foregroundBytes = it.foregroundBytes.coerceAtLeast(0).toULong(),
+                    backgroundBytes = it.backgroundBytes.coerceAtLeast(0).toULong(),
+                )
+            },
+            deviceTotalBytes.coerceAtLeast(0).toULong(),
+            medianAppBytes.coerceAtLeast(0).toULong(),
+        )
+        com.netnegahban.app.core.model.UsageSummaryData(
+            appsTotalBytes = summary.appsTotalBytes.toLong(),
+            deviceTotalBytes = summary.deviceTotalBytes.toLong(),
+            reconciliationDiffBytes = summary.reconciliationDiffBytes,
+            ranked = summary.ranked.map {
+                com.netnegahban.app.core.model.RankedAppData(
+                    packageName = it.packageName,
+                    totalBytes = it.totalBytes.toLong(),
+                    foregroundBytes = it.foregroundBytes.toLong(),
+                    backgroundBytes = it.backgroundBytes.toLong(),
+                    shareBp = it.shareBp.toInt(),
+                    rank = it.rank.toInt(),
+                    spike = it.spike,
+                )
+            },
+        )
+    }.getOrNull()
+
     fun listResolvers(): List<com.netnegahban.app.core.model.ResolverInfoData> = runCatching {
         uniffi.netnegahban_core.listResolvers().map {
             com.netnegahban.app.core.model.ResolverInfoData(

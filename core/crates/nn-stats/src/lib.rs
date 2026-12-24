@@ -7,6 +7,8 @@
 //! Must never: open sockets, read clocks, persist data, or allocate in hot inner loops
 //! beyond caller-provided buffers.
 
+pub mod usage;
+
 use nn_core::Micros;
 
 /// Percentile (0.0..=1.0) using linear interpolation on a sorted copy.

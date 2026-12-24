@@ -281,4 +281,27 @@
     <string name="dns_all_skipped">No replies came back</string>
     <string name="dns_selected">Selected</string>
     <string name="dns_current_note">The current system DNS comes from phone settings and is never changed.</string>
+    <string name="usage_title">My usage</string>
+    <string name="usage_period">Last %1$s days</string>
+    <string name="usage_total_label">Total device usage</string>
+    <string name="usage_mobile">Mobile data</string>
+    <string name="usage_wifi">Wi‑Fi</string>
+    <string name="usage_estimate_note">These numbers are measured by the phone (device estimate) and may differ slightly from operator counting.</string>
+    <string name="usage_top_apps">Top consuming apps</string>
+    <string name="usage_reconciliation">Difference between app sum and device total: %1$s</string>
+    <string name="usage_denied_title">Permission is needed to see per-app usage</string>
+    <string name="usage_denied_body">The app only reads each app’s internet usage totals on this phone; never messages or photos, and nothing leaves the phone.</string>
+    <string name="usage_open_settings">Open usage access settings</string>
+    <string name="usage_fallback">If it did not open: Phone settings → Apps → Special access → Usage access.</string>
+    <string name="usage_empty">No usage recorded for this range yet</string>
+    <string name="usage_empty_body">Use the internet a little and come back.</string>
+    <string name="usage_loading">Reading usage…</string>
+    <string name="usage_retry">Read again</string>
+    <string name="usage_no_permission_retry">Check again</string>
+    <string name="usage_spike_chip">High usage</string>
+    <string name="usage_app_share">%1$s of total</string>
+    <string name="usage_details">Details</string>
+    <string name="usage_fg_bg">Foreground %1$s · Background %2$s</string>
+    <string name="usage_exact_bytes">Exact: %1$s bytes</string>
+    <string name="usage_unknown_app">Removed app</string>
 </resources>

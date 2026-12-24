@@ -165,7 +165,7 @@ impl CoreError {
 /// FFI schema version. Bump additive = minor in `ffi_schema_version_minor`; this value
 /// is the major contract used by Kotlin at startup.
 pub const FFI_SCHEMA_VERSION: u32 = 1;
-pub const FFI_SCHEMA_MINOR: u32 = 5;
+pub const FFI_SCHEMA_MINOR: u32 = 6;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
 pub enum LogLevel {
@@ -1077,6 +1077,82 @@ pub fn run_dns_benchmark(
     })
 }
 
+// ---------------------------------------------------------------------------
+// Usage ranking (stage 10).
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct UsageAppFfi {
+    pub package_name: String,
+    pub total_bytes: u64,
+    pub foreground_bytes: u64,
+    pub background_bytes: u64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct RankedAppFfi {
+    pub package_name: String,
+    pub total_bytes: u64,
+    pub foreground_bytes: u64,
+    pub background_bytes: u64,
+    pub share_bp: u16,
+    pub rank: u32,
+    pub spike: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct UsageSummaryFfi {
+    pub apps_total_bytes: u64,
+    pub device_total_bytes: u64,
+    pub reconciliation_diff_bytes: i64,
+    pub ranked: Vec<RankedAppFfi>,
+}
+
+#[uniffi::export]
+pub fn rank_usage_apps(
+    apps: Vec<UsageAppFfi>,
+    device_total_bytes: u64,
+    median_app_bytes: u64,
+) -> Result<UsageSummaryFfi, CoreError> {
+    catch_ffi(|| {
+        nn_core::error::validate::bounded_len("apps", &apps, 5000).map_err(CoreError::from)?;
+        let inputs: Vec<nn_stats::usage::AppUsageInput> = apps
+            .into_iter()
+            .filter_map(|a| {
+                if a.package_name.is_empty() || a.package_name.len() > 256 {
+                    None
+                } else {
+                    Some(nn_stats::usage::AppUsageInput {
+                        package_name: a.package_name,
+                        total_bytes: a.total_bytes,
+                        foreground_bytes: a.foreground_bytes,
+                        background_bytes: a.background_bytes,
+                    })
+                }
+            })
+            .collect();
+        let summary = nn_stats::usage::rank_usage(&inputs, device_total_bytes, median_app_bytes);
+        Ok(UsageSummaryFfi {
+            apps_total_bytes: summary.apps_total_bytes,
+            device_total_bytes: summary.device_total_bytes,
+            reconciliation_diff_bytes: summary.reconciliation_diff_bytes,
+            ranked: summary
+                .ranked
+                .into_iter()
+                .map(|r| RankedAppFfi {
+                    package_name: r.package_name,
+                    total_bytes: r.total_bytes,
+                    foreground_bytes: r.foreground_bytes,
+                    background_bytes: r.background_bytes,
+                    share_bp: r.share_bp,
+                    rank: r.rank,
+                    spike: r.spike,
+                })
+                .collect(),
+        })
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1121,7 +1197,7 @@ mod tests {
     #[test]
     fn version_is_stable() {
         assert_eq!(ffi_schema_version(), 1);
-        assert_eq!(ffi_version_string(), "1.5");
+        assert_eq!(ffi_version_string(), "1.6");
         assert!(!core_version().is_empty());
     }
 

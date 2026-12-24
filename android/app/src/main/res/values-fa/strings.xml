@@ -281,4 +281,27 @@
     <string name="dns_all_skipped">هیچ پاسخی نیامد</string>
     <string name="dns_selected">انتخاب‌شده</string>
     <string name="dns_current_note">DNS فعلی سیستم از تنظیمات گوشی خوانده می‌شود و تغییر داده نمی‌شود.</string>
+    <string name="usage_title">مصرف من</string>
+    <string name="usage_period">%1$s روز اخیر</string>
+    <string name="usage_total_label">مصرف کل این دستگاه</string>
+    <string name="usage_mobile">داده همراه</string>
+    <string name="usage_wifi">وای‌فای</string>
+    <string name="usage_estimate_note">این عددها از خود گوشی اندازه‌گیری شده‌اند (تخمین دستگاه) و ممکن است با شمارش اپراتور کمی فرق کنند.</string>
+    <string name="usage_top_apps">پرمصرف‌ترین برنامه‌ها</string>
+    <string name="usage_reconciliation">اختلاف جمع برنامه‌ها با کل دستگاه: %1$s</string>
+    <string name="usage_denied_title">برای دیدن مصرف هر برنامه اجازه لازم است</string>
+    <string name="usage_denied_body">برنامه فقط مجموع مصرف اینترنت هر برنامه روی همین گوشی را می‌خواند؛ محتوای پیام‌ها و عکس‌ها را نه و چیزی جایی نمی‌رود.</string>
+    <string name="usage_open_settings">باز کردن تنظیمات دسترسی</string>
+    <string name="usage_fallback">اگر باز نشد: تنظیمات گوشی ← برنامه‌ها ← دسترسی ویژه ← دسترسی به داده‌های مصرف.</string>
+    <string name="usage_empty">هنوز مصرفی برای این بازه ثبت نشده</string>
+    <string name="usage_empty_body">کمی از اینترنت استفاده کن و دوباره برگرد.</string>
+    <string name="usage_loading">در حال خواندن مصرف…</string>
+    <string name="usage_retry">دوباره بخوان</string>
+    <string name="usage_no_permission_retry">دوباره چک کن</string>
+    <string name="usage_spike_chip">مصرف زیاد</string>
+    <string name="usage_app_share">%1$s از کل</string>
+    <string name="usage_details">جزئیات</string>
+    <string name="usage_fg_bg">پیش‌زمینه %1$s · پس‌زمینه %2$s</string>
+    <string name="usage_exact_bytes">دقیق: %1$s بایت</string>
+    <string name="usage_unknown_app">برنامه حذف‌شده</string>
 </resources>
