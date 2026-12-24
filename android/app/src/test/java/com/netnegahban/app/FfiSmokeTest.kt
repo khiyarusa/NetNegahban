@@ -40,7 +40,7 @@ class FfiSmokeTest {
     @Test
     fun batchedStatsSummaryWorks() {
         val summary = computeStatsSummary(listOf(1.0, 2.0, 3.0, 4.0))
-        assertEquals(4, summary.samples)
+        assertEquals(4u, summary.samples)
         assertEquals(2.5, summary.median, 1e-9)
     }
 
