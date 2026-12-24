@@ -92,6 +92,12 @@ fun NetNegahbanRoot(onLanguageChanged: () -> Unit = {}, initialDestination: Stri
     val settingsState by repository.settings.collectAsStateWithLifecycle(initialValue = null)
     val scope = rememberCoroutineScope()
     val systemMotion = systemAnimationsEnabled()
+    val weakPhone = remember(context.applicationContext) {
+        runCatching {
+            (context.applicationContext.getSystemService(android.content.Context.ACTIVITY_SERVICE) as android.app.ActivityManager)
+                .isLowRamDevice
+        }.getOrDefault(false)
+    }
     var permissions by remember { mutableStateOf(PermissionPlatform.snapshot(context)) }
     val refreshPermissions: () -> Unit = { permissions = PermissionPlatform.snapshot(context) }
 
@@ -108,7 +114,10 @@ fun NetNegahbanRoot(onLanguageChanged: () -> Unit = {}, initialDestination: Stri
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    NetNegahbanTheme(motionEnabled = systemMotion && settingsState?.reduceMotion != true) {
+    NetNegahbanTheme(
+        motionEnabled = systemMotion && settingsState?.reduceMotion != true,
+        weakPhoneMode = weakPhone,
+    ) {
         val settings = settingsState
         if (settings == null) {
             // Preferences load is a tiny local read; render theme background only to avoid a

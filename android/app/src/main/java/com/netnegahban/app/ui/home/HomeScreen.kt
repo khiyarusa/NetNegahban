@@ -66,6 +66,7 @@ import com.netnegahban.app.ui.theme.Amber600
 import com.netnegahban.app.ui.theme.Indigo400
 import com.netnegahban.app.ui.theme.Indigo600
 import com.netnegahban.app.ui.theme.LocalMotionEnabled
+import com.netnegahban.app.ui.theme.LocalWeakPhoneMode
 import com.netnegahban.app.ui.theme.NnMotion
 import com.netnegahban.app.ui.theme.NnRadius
 import com.netnegahban.app.ui.theme.NnSpacing
@@ -94,13 +95,14 @@ fun HomeScreen(
     onDismissCoachMarks: () -> Unit = {},
 ) {
     val motion = LocalMotionEnabled.current
+    val weakPhone = LocalWeakPhoneMode.current
     val connectionOverride = LocalConnectionOverride.current
     val connection = if (connectionOverride != null) connectionOverride else rememberConnectionSnapshot()
     val appContext = LocalContext.current.applicationContext
     LaunchedEffect(connection) { OutageRecorder.observe(appContext, connection) }
     var visible by remember { mutableStateOf(!motion) }
-    LaunchedEffect(motion) {
-        if (!motion) {
+    LaunchedEffect(motion, weakPhone) {
+        if (!motion || weakPhone) {
             visible = true
         } else {
             delay(NnMotion.STAGGER_STEP_MS.toLong())
@@ -227,7 +229,8 @@ fun ConnectionHero(
     modifier: Modifier = Modifier,
 ) {
     val motion = LocalMotionEnabled.current
-    val pulse = if (motion) {
+    val weakPhone = LocalWeakPhoneMode.current
+    val pulse = if (motion && !weakPhone) {
         val transition = rememberInfiniteTransition(label = "heroPulse")
         val value by transition.animateFloat(
             initialValue = 0.55f,

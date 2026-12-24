@@ -75,6 +75,7 @@ import com.netnegahban.app.ui.components.NnPrimaryButton
 import com.netnegahban.app.ui.i18n.Formatters
 import com.netnegahban.app.ui.permissions.PermissionEducationCard
 import com.netnegahban.app.ui.theme.LocalMotionEnabled
+import com.netnegahban.app.ui.theme.LocalWeakPhoneMode
 import com.netnegahban.app.ui.theme.NnMotion
 import com.netnegahban.app.ui.theme.NnRadius
 import com.netnegahban.app.ui.theme.NnSpacing
@@ -214,7 +215,8 @@ fun OnboardingScreen(
 @Composable
 private fun WelcomeStep() {
     val motion = LocalMotionEnabled.current
-    val rotation = if (motion) {
+    val weakPhone = LocalWeakPhoneMode.current
+    val rotation = if (motion && !weakPhone) {
         val transition = rememberInfiniteTransition(label = "welcomeRing")
         val value by transition.animateFloat(
             initialValue = 0f,

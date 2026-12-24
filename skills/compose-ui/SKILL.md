@@ -89,3 +89,5 @@ After each stage that uses this skill, append one dated line under a `## Lessons
 2026-12-24 (stage 23): Share card preview and 1080px bitmap use the same Compose content; export screens expose preview before SAF action, plain-language import summaries and error cards; report decision documented as text+HTML (no WebView/PDF dependency). Hardcoded contentDescription in new composables is caught by check-i18n; use stringResource.
 
 2026-12-24 (stage 25): Accessibility settings card keeps native chips/buttons; 2.0x font screenshots for home/settings/speed/plan verified scrollable without clipped primary actions; NnChip labels allow 2 lines instead of ellipsis.
+
+2026-12-24 (stage 26): Added NnGhostButton and NnLoadingButton to shared library; component gallery screenshots fa/en light/dark + 1.3x font; all screens continue to use library components and NnMotion tokens; weak-phone mode skips stagger/pulse/ring animations without removing core feedback.
