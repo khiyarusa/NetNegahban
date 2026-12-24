@@ -1,5 +1,6 @@
 package com.netnegahban.app.tile
 
+import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.ComponentName
 import android.content.Context
@@ -48,6 +49,13 @@ class GuardianTileService : TileService() {
                         getString(content.subtitleRes)
                     }
                     tile.subtitle = subtitle
+                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    val subtitle = if (content.remainingArg != null) {
+                        getString(content.subtitleRes, content.remainingArg)
+                    } else {
+                        getString(content.subtitleRes)
+                    }
                     tile.stateDescription = subtitle
                 }
                 tile.updateTile()
@@ -86,6 +94,7 @@ class GuardianTileService : TileService() {
         return WidgetStateMapper.tileContent(offline, guardian.enabled, remaining)
     }
 
+    @SuppressLint("StartActivityAndCollapseDeprecated")
     override fun onClick() {
         super.onClick()
         val intent = Intent(this, MainActivity::class.java).apply {
