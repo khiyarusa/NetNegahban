@@ -33,6 +33,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         PlanWarningNotifier.ensureChannels(applicationContext)
+        com.netnegahban.app.service.GuardianNotifier.ensureChannel(applicationContext)
         PlanWarningScheduler.schedule(applicationContext)
         lifecycleScope.launch(Dispatchers.IO) {
             runCatching { GuardianController.syncEnabled(applicationContext) }
