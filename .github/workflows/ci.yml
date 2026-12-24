@@ -154,9 +154,13 @@ jobs:
       - name: Deny licenses and tracker crates
         working-directory: core
         run: cargo deny check bans licenses sources
-      - name: Criterion benchmarks
+      - name: Criterion benchmarks (3 runs, median-of-runs per docs/14 noise policy)
         working-directory: core
-        run: cargo bench -p nn-stats --bench stats --locked -- --warm-up-time 0.5 --measurement-time 1 --sample-size 10 --noplot
+        run: |
+          set -euo pipefail
+          for run in runA runB runC; do
+            cargo bench -p nn-stats --bench stats --locked -- --warm-up-time 0.3 --measurement-time 1.5 --sample-size 20 --save-baseline "$run" --noplot
+          done
       - name: Bench budget gate
         run: bash scripts/ci/check-bench.sh
       - name: Upload bench artifact

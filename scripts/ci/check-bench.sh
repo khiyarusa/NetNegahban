@@ -26,11 +26,17 @@ fail = False
 lines = []
 for bdir in bench_dirs:
     name = bdir.name
-    est = json.loads((bdir / "new" / "estimates.json").read_text())
-    median = est["median"]["point_estimate"]
-    # criterion median point estimate is nanoseconds
+    runs = []
+    for run in ("runA", "runB", "runC"):
+        est_path = bdir / run / "estimates.json"
+        if est_path.exists():
+            runs.append(json.loads(est_path.read_text())["median"]["point_estimate"])
+    if not runs:
+        runs.append(json.loads((bdir / "new" / "estimates.json").read_text())["median"]["point_estimate"])
+    runs.sort()
+    median = runs[len(runs) // 2]
     seconds = median / 1e9
-    print(f"bench {name}: median={median:.0f}ns ({seconds*1000:.3f}ms)")
+    print(f"bench {name}: median={median:.0f}ns of {len(runs)} runs ({seconds*1000:.3f}ms)")
     lines.append(f"{name}\t{median:.0f}")
     if name.startswith("median_10k") and seconds > hard_limit_s:
         print(f"BENCH GATE FAIL: {name} {seconds*1000:.3f}ms exceeds hard budget {hard_limit_s*1000:.1f}ms", file=sys.stderr)
