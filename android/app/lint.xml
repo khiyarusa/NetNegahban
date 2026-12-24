@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<lint>
+    <!-- UniFFI Kotlin bindings probe java.lang.ref.Cleaner via Class.forName and fall back
+         to JNA on older Android; lint cannot see the runtime API guard. Keep NewApi enforced
+         for our own sources. -->
+    <issue id="NewApi">
+        <ignore path="build/generated/uniffi/**" />
+    </issue>
+</lint>
