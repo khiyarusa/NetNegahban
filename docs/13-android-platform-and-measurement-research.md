@@ -961,6 +961,15 @@ FGS for that would be battery-hostile and Play-policy risky).
   battery copy in UI. Default: screen-off pauses non-essential
   probing (radio behaviour changes anyway — measurements with screen
   off are a different regime; label if collected).
+- **Stage 21 guardian decision:** the opt-in background guardian uses
+  `foregroundServiceType="dataSync"` with `FOREGROUND_SERVICE_DATA_SYNC` because the
+  stage brief names dataSync/connectedDevice and `connectedDevice` is for external
+  hardware. It performs no background network traffic (Rust policy keeps
+  `network_probe_budget_bytes == 0`); it reads local connectivity/plan state only.
+  Android 15's 6-hour dataSync timeout is handled in `onTimeout()` by switching to
+  WorkManager fallback and telling the user honestly; boot on Android 15+ also uses
+  WorkManager because dataSync cannot start from `BOOT_COMPLETED`. The service is
+  off by default, started only from the in-app settings opt-in.
 - OEM battery killers (Xiaomi/Huawei/Samsung etc.): WorkManager +
   FGS still get killed on aggressive OEMs. Provide fa guidance
   screen «اگه هشدارها دیر می‌رسن» with per-OEM autostart/battery

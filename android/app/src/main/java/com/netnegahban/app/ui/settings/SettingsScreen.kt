@@ -190,6 +190,7 @@ fun SettingsScreen(
             }
 
             PlanWarningSettingsCard()
+            GuardianSettingsCard()
         }
     }
 }

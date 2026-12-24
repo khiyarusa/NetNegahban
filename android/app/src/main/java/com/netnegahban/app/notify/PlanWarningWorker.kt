@@ -116,18 +116,15 @@ object WarningText {
 
 }
 
-class PlanWarningWorker(
-    appContext: Context,
-    params: WorkerParameters,
-) : CoroutineWorker(appContext, params) {
-    override suspend fun doWork(): Result {
-        val context = applicationContext
+/** Shared plan-warning evaluation used by the periodic worker and the guardian service. */
+object PlanWarningEvaluator {
+    suspend fun run(context: Context): Boolean {
         val plan = PlanRepository(context).draft.first()
-        if (plan.volumeBytes <= 0L) return Result.success()
+        if (plan.volumeBytes <= 0L) return true
         val warningsRepository = WarningRepository(context)
         warningsRepository.syncPlan(plan)
         val prefs = warningsRepository.current()
-        if (!prefs.enabled) return Result.success()
+        if (!prefs.enabled) return true
         val cal = Calendar.getInstance()
         val usage = com.netnegahban.app.core.platform.UsagePlatform.query(context, plan.periodDays)
         val measuredUsage = if (usage.permissionGranted) {
@@ -149,7 +146,7 @@ class PlanWarningWorker(
             alreadyWarned = prefs.alreadyWarned.toList(),
             paceWarned = prefs.paceWarned,
             nowHour = cal.get(Calendar.HOUR_OF_DAY),
-        ) ?: return Result.retry()
+        ) ?: return false
         val status = CoreFacade.computePlanStatus(
             measuredUsage,
             cal.get(Calendar.YEAR),
@@ -182,8 +179,16 @@ class PlanWarningWorker(
             warnings.paceFired,
             System.currentTimeMillis(),
         )
-        return Result.success()
+        return true
     }
+}
+
+class PlanWarningWorker(
+    appContext: Context,
+    params: WorkerParameters,
+) : CoroutineWorker(appContext, params) {
+    override suspend fun doWork(): Result =
+        if (PlanWarningEvaluator.run(applicationContext)) Result.success() else Result.retry()
 }
 
 object PlanWarningScheduler {

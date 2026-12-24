@@ -5,6 +5,10 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.lifecycle.lifecycleScope
+import com.netnegahban.app.service.GuardianController
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import com.netnegahban.app.notify.PlanWarningNotifier
 import com.netnegahban.app.notify.PlanWarningScheduler
 import com.netnegahban.app.ui.NetNegahbanRoot
@@ -30,6 +34,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         PlanWarningNotifier.ensureChannels(applicationContext)
         PlanWarningScheduler.schedule(applicationContext)
+        lifecycleScope.launch(Dispatchers.IO) {
+            runCatching { GuardianController.syncEnabled(applicationContext) }
+        }
         enableEdgeToEdge()
         setContent {
             NetNegahbanRoot(

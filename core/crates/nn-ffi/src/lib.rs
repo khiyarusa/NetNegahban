@@ -166,7 +166,7 @@ impl CoreError {
 /// FFI schema version. Bump additive = minor in `ffi_schema_version_minor`; this value
 /// is the major contract used by Kotlin at startup.
 pub const FFI_SCHEMA_VERSION: u32 = 1;
-pub const FFI_SCHEMA_MINOR: u32 = 16;
+pub const FFI_SCHEMA_MINOR: u32 = 17;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
 pub enum LogLevel {
@@ -1598,6 +1598,72 @@ pub fn detect_outage_episodes(
             })
             .collect())
     })
+}
+
+// ---------------------------------------------------------------------------
+// Battery-safe guardian sampling policy (stage 21). Local checks only.
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct MonitorPolicyInputFfi {
+    pub screen_on: bool,
+    pub charging: bool,
+    pub battery_saver: bool,
+    pub low_battery: bool,
+    pub weak_phone: bool,
+    pub roaming: bool,
+    pub transport: String,
+    pub saver_mode: bool,
+    pub quiet_start_hour: u8,
+    pub quiet_end_hour: u8,
+    pub now_hour: u8,
+    pub samples_today: u32,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Record)]
+pub struct MonitorPolicyFfi {
+    pub next_check_ms: u64,
+    pub max_local_samples_per_day: u32,
+    pub local_sample_allowed: bool,
+    pub network_probe_budget_bytes: u64,
+    pub alerts_paused: bool,
+}
+
+#[uniffi::export]
+pub fn compute_monitor_policy(input: MonitorPolicyInputFfi) -> MonitorPolicyFfi {
+    let transport = match input.transport.as_str() {
+        "wifi" => nn_core::monitor_policy::MonitorTransport::Wifi,
+        "mobile" => nn_core::monitor_policy::MonitorTransport::Mobile,
+        "ethernet" => nn_core::monitor_policy::MonitorTransport::Ethernet,
+        "none" => nn_core::monitor_policy::MonitorTransport::None,
+        _ => nn_core::monitor_policy::MonitorTransport::Unknown,
+    };
+    let out =
+        nn_core::monitor_policy::monitor_policy(nn_core::monitor_policy::MonitorPolicyInput {
+            screen_on: input.screen_on,
+            charging: input.charging,
+            battery_saver: input.battery_saver,
+            low_battery: input.low_battery,
+            weak_phone: input.weak_phone,
+            roaming: input.roaming,
+            transport,
+            mode: if input.saver_mode {
+                nn_core::monitor_policy::MonitorMode::Saver
+            } else {
+                nn_core::monitor_policy::MonitorMode::Normal
+            },
+            quiet_start_hour: input.quiet_start_hour.min(23),
+            quiet_end_hour: input.quiet_end_hour.min(23),
+            now_hour: input.now_hour.min(23),
+            samples_today: input.samples_today,
+        });
+    MonitorPolicyFfi {
+        next_check_ms: out.next_check_ms,
+        max_local_samples_per_day: out.max_local_samples_per_day,
+        local_sample_allowed: out.local_sample_allowed,
+        network_probe_budget_bytes: out.network_probe_budget_bytes,
+        alerts_paused: out.alerts_paused,
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]

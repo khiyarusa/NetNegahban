@@ -62,3 +62,5 @@ After each stage that uses this skill, append one dated line under a `## Lessons
 
 ## Lessons learned
 2026-12-24 (stage 16): Episode detection closes on kind change or recovery; gaps >30s between foreground samples are marked inferred instead of pretending continuous monitoring; store stays local and bounded.
+
+2026-12-24 (stage 21): Guardian states: off, active, stale (killed/force-stopped/OEM with kind explanation), fallback (Android 15 timeout/boot WorkManager), notifications denied hint, Android 15 onTimeout graceful fallback; no crash on FGS refusal. Boot receiver handles BOOT_COMPLETED + MY_PACKAGE_REPLACED and routes Android 15+ to fallback.

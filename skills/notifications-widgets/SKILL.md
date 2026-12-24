@@ -50,3 +50,5 @@ After each stage that uses this skill, append one dated line under a `## Lessons
 
 ## Lessons learned
 2026-12-24 (stage 12): WorkManager periodic checks plus in-app banners; keep threshold/pace/quiet state machine pure in Rust (single combined warning on jumps, once-per-threshold state reset on renewal) and guard notify() with permission check + lint annotation.
+
+2026-12-24 (stage 21): Guardian uses IMPORTANCE_MIN persistent status + separate low guardian_alerts channel; notification action Stop also persists enabled=false and foreground type must match manifest (FOREGROUND_SERVICE_TYPE_DATA_SYNC=1, not 16). Android 15 boot cannot start dataSync FGS: route to WorkManager and persist fallbackOnly.

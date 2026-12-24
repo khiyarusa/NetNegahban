@@ -710,6 +710,38 @@ object CoreFacade {
         null
     }
 
+    fun computeMonitorPolicy(
+        input: com.netnegahban.app.core.data.GuardianState,
+        transport: String,
+        samplesToday: Int,
+    ): com.netnegahban.app.core.data.MonitorPolicyData? = try {
+        val out = uniffi.netnegahban_core.computeMonitorPolicy(
+            uniffi.netnegahban_core.MonitorPolicyInputFfi(
+                screenOn = input.screenOn,
+                charging = input.charging,
+                batterySaver = input.batterySaver,
+                lowBattery = input.lowBattery,
+                weakPhone = input.weakPhone,
+                roaming = input.roaming,
+                transport = transport,
+                saverMode = input.saverMode,
+                quietStartHour = input.quietStartHour.coerceIn(0, 23).toUByte(),
+                quietEndHour = input.quietEndHour.coerceIn(0, 23).toUByte(),
+                nowHour = input.nowHour.coerceIn(0, 23).toUByte(),
+                samplesToday = samplesToday.coerceAtLeast(0).toUInt(),
+            ),
+        )
+        com.netnegahban.app.core.data.MonitorPolicyData(
+            nextCheckMs = out.nextCheckMs.toLong(),
+            maxLocalSamplesPerDay = out.maxLocalSamplesPerDay.toInt(),
+            localSampleAllowed = out.localSampleAllowed,
+            networkProbeBudgetBytes = out.networkProbeBudgetBytes.toLong(),
+            alertsPaused = out.alertsPaused,
+        )
+    } catch (_: Throwable) {
+        null
+    }
+
     fun jalaliForMillis(ms: Long): Triple<Int, Int, Int>? = try {
         val cal = java.util.Calendar.getInstance().apply { timeInMillis = ms }
         val j = uniffi.netnegahban_core.gregorianToJalaliDate(

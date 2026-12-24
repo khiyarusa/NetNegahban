@@ -26,6 +26,7 @@ copy may not promise more than the code does; code may not do more than the copy
 | Signal/outage samples | Room DB | Never | ≤ 90 days default | Guardian off, wipe |
 | SSID/BSSID | **Live display only**; history stores salted hash | Never | Hash with sample retention | — |
 | Settings (language, theme, thresholds…) | DataStore | Never | Until wipe | Reset |
+| Guardian opt-in, quiet hours, daily local-check counters, heartbeat | DataStore | Never | Until wipe | Guardian off, wipe |
 | Crash records (stack, versions, screen id) | App-private file | Only if user copies/shares | Last 5 | View/delete |
 | Diagnostics report | Generated on demand | Only if user shares | Not stored | Copy button |
 
@@ -95,7 +96,7 @@ seeing source IP during a user-started test (inherent to any speed test — disc
 | `READ_PHONE_STATE` (subset) | Operator/RAT/signal detail | In context on signal screen | Basic operator name only |
 | Usage access (special, settings) | Per-app usage | Education screen → settings deep link | Totals-only mode labelled |
 | `POST_NOTIFICATIONS` (13+) | Plan/outage alerts | When enabling alerts | In-app banners |
-| `FOREGROUND_SERVICE` (+ type) | Guardian live mode | When enabling guardian | WorkManager fallback |
+| `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_DATA_SYNC` | Local-only guardian (no background network tests) | When enabling guardian | WorkManager fallback, explained in settings |
 | `RECEIVE_BOOT_COMPLETED` | Restart guardian after reboot (if enabled) | With guardian | Manual restart note |
 | Exact alarm | Only if a threshold reminder truly needs it | Prefer inexact/WorkManager; justify or drop | Inexact reminder |
 
