@@ -1,6 +1,8 @@
 package com.netnegahban.app
 
+import android.app.AppOpsManager
 import android.content.Context
+import android.os.Process
 import androidx.test.core.app.ApplicationProvider
 import com.netnegahban.app.core.data.AppLanguage
 import com.netnegahban.app.core.data.GuardianRepository
@@ -24,6 +26,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows
 import org.robolectric.annotation.Config
 
 /** Stage 30 gap-fill tests: process-death restore, permission revocation and error coverage. */
@@ -75,7 +78,14 @@ class CriticalGapTest {
 
     @Test
     fun revokedPermissionsDegradeHonestlyWithoutCrashing() {
-        // Fresh Robolectric app has no usage-access app-op and no runtime location/notification grant.
+        // Simulate the user revoking usage access and runtime location/notification permissions.
+        val appOps = context.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
+        Shadows.shadowOf(appOps).setMode(
+            AppOpsManager.OPSTR_GET_USAGE_STATS,
+            Process.myUid(),
+            context.packageName,
+            AppOpsManager.MODE_IGNORED,
+        )
         val snapshot = PermissionPlatform.snapshot(context)
         assertFalse(snapshot.usageAccess)
         assertFalse(snapshot.location)
