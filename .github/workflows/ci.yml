@@ -139,8 +139,8 @@ jobs:
             --library target/debug/libnetnegahban_core.so \
             --language kotlin --out-dir ../build/bindings-b
           diff -ru ../build/bindings-a ../build/bindings-b
-          grep -Eq 'fun[[:space:]]+`?ffiSchemaVersion`?\(' ../build/bindings-a/uniffi/netnegahban_core/netnegahban_core.kt
-          grep -Eq 'fun[[:space:]]+`?coreVersion`?\(' ../build/bindings-a/uniffi/netnegahban_core/netnegahban_core.kt
+          grep -Eq "fun[[:space:]]+\`?ffiSchemaVersion\`?\\(" ../build/bindings-a/uniffi/netnegahban_core/netnegahban_core.kt
+          grep -Eq "fun[[:space:]]+\`?coreVersion\`?\\(" ../build/bindings-a/uniffi/netnegahban_core/netnegahban_core.kt
           echo "bindings-diff-check-ok"
       - name: Audit advisories
         working-directory: core
