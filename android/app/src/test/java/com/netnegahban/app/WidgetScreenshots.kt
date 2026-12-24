@@ -48,11 +48,11 @@ import org.robolectric.annotation.GraphicsMode
 import java.io.File
 import java.util.Locale
 
-private fun configured(base: Context, tag: String, dark: Boolean, fontScale: Float = 1f): Context {
+private fun configured(base: Context, tag: String, dark: Boolean, scale: Float = 1f): Context {
     val config = Configuration(base.resources.configuration).apply {
         setLocale(Locale(tag))
         setLayoutDirection(Locale(tag))
-        fontScale = fontScale
+        this.fontScale = scale
         uiMode = (uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or
             (if (dark) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO)
     }
@@ -151,7 +151,7 @@ class WidgetScreenshots {
     @Test
     fun widgetsLargeFont130Percent() {
         for (tag in listOf("fa", "en")) {
-            val context = configured(base, tag, dark = false, fontScale = 1.3f)
+            val context = configured(base, tag, dark = false, scale = 1.3f)
             val snapshot = localizedSnapshot(context, languageFor(tag), stale = false)
             saveWidgetShot(
                 context,
