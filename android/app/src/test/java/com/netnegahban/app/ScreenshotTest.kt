@@ -1,12 +1,14 @@
 package com.netnegahban.app
 
 import android.graphics.Bitmap
+import android.graphics.Canvas
+import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.LayoutDirection
 import com.netnegahban.app.ui.home.HomeActions
@@ -26,7 +28,7 @@ import java.io.File
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ScreenshotTest {
     @get:Rule
-    val compose = createComposeRule()
+    val compose = createAndroidComposeRule<ComponentActivity>()
 
     private fun capture(name: String, rtl: Boolean, dark: Boolean, content: @Composable () -> Unit) {
         compose.setContent {
@@ -41,7 +43,13 @@ class ScreenshotTest {
         compose.waitForIdle()
         val dir = File(System.getProperty("nn.screenshots.dir") ?: "build/screenshots")
         dir.mkdirs()
-        val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
+        val view = compose.activity.window.decorView
+        val bitmap = Bitmap.createBitmap(
+            view.width.coerceAtLeast(1),
+            view.height.coerceAtLeast(1),
+            Bitmap.Config.ARGB_8888,
+        )
+        view.draw(Canvas(bitmap))
         File(dir, "$name.png").outputStream().use { out ->
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
         }
@@ -70,7 +78,7 @@ class ScreenshotTest {
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ScreenshotEnTest {
     @get:Rule
-    val compose = createComposeRule()
+    val compose = createAndroidComposeRule<ComponentActivity>()
 
     private fun capture(name: String, dark: Boolean, content: @Composable () -> Unit) {
         compose.setContent {
@@ -81,7 +89,13 @@ class ScreenshotEnTest {
         compose.waitForIdle()
         val dir = File(System.getProperty("nn.screenshots.dir") ?: "build/screenshots")
         dir.mkdirs()
-        val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
+        val view = compose.activity.window.decorView
+        val bitmap = Bitmap.createBitmap(
+            view.width.coerceAtLeast(1),
+            view.height.coerceAtLeast(1),
+            Bitmap.Config.ARGB_8888,
+        )
+        view.draw(Canvas(bitmap))
         File(dir, "$name.png").outputStream().use { out ->
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
         }

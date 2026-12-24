@@ -75,7 +75,9 @@ android {
             all {
                 val hostLibDir = System.getProperty("nn.jna.dir")
                     ?: (project.rootDir.parentFile?.resolve("core/target/debug")?.absolutePath ?: "")
+                it.dependsOn("extractJnaNative")
                 it.systemProperty("jna.library.path", hostLibDir)
+                it.systemProperty("jna.boot.library.path", project.layout.buildDirectory.dir("jna-native").get().asFile.absolutePath)
                 it.systemProperty("nn.screenshots.dir", project.layout.buildDirectory.dir("screenshots").get().asFile.absolutePath)
                 it.jvmArgs("-Xmx1536m")
                 it.testLogging {
@@ -121,4 +123,31 @@ dependencies {
     testImplementation("androidx.test:core:1.6.1")
     testImplementation("androidx.compose.ui:ui-test-junit4")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
+}
+
+// Desktop JNA dispatch library for host JVM unit tests (Android JNA AAR ships only Android .so).
+val jnaDesktop by configurations.creating
+dependencies {
+    jnaDesktop("net.java.dev.jna:jna:5.15.0")
+}
+
+val jnaNativeDir = layout.buildDirectory.dir("jna-native")
+tasks.register("extractJnaNative") {
+    outputs.dir(jnaNativeDir)
+    doLast {
+        val jar = jnaDesktop.singleFile
+        val outDir = jnaNativeDir.get().asFile
+        outDir.mkdirs()
+        java.util.zip.ZipFile(jar).use { zip ->
+            for (entry in zip.entries()) {
+                if (entry.name.endsWith("linux-x86-64/libjnidispatch.so")) {
+                    zip.getInputStream(entry).use { input ->
+                        java.io.File(outDir, "libjnidispatch.so").outputStream().use { output ->
+                            input.copyTo(output)
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
