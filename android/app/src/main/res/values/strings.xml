@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">نگهبان اینترنت</string>
+    <string name="home_question">اینترنتت الان چطوره؟</string>
+    <string name="home_tagline">سه سؤال، سه جواب ساده. بدون حساب کاربری، بدون ردیابی.</string>
+    <string name="home_live_label">وضعیت اتصال</string>
+    <string name="home_state_unknown">در حال خواندن وضعیت اتصال…</string>
+    <string name="home_state_offline">اینترنت قطع است</string>
+    <string name="home_speed_title">تست سرعت</string>
+    <string name="home_speed_subtitle">دانلود، آپلود و پینگ واقعی</string>
+    <string name="home_usage_title">مصرف من</string>
+    <string name="home_usage_subtitle">چقدر از بسته‌ات مونده و تا کی می‌رسه؟</string>
+    <string name="home_diagnose_title">چرا کنده؟</string>
+    <string name="home_diagnose_subtitle">دلیل کندی را با شواهد پیدا کن</string>
+    <string name="home_more">بیشتر</string>
+    <string name="home_history">تاریخچه</string>
+    <string name="home_wifi">وای‌فای</string>
+    <string name="home_signal">سیگنال</string>
+    <string name="home_dns">DNS</string>
+    <string name="home_settings">تنظیمات</string>
+    <string name="back">بازگشت</string>
+    <string name="coming_soon">به‌زودی در همین نسخه</string>
+    <string name="coming_soon_message">این بخش در مرحله بعدی ساخته می‌شود و الان فقط نمای اولیه آن را می‌بینی.</string>
+    <string name="core_label">هسته Rust</string>
+    <string name="core_version_unknown">نسخه هسته در دسترس نیست</string>
+    <string name="test_badge">تست</string>
+</resources>

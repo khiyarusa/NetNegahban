@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Страж интернета</string>
+    <string name="home_question">Как сейчас работает интернет?</string>
+    <string name="home_tagline">Три вопроса — три простых ответа. Без аккаунта и слежки.</string>
+    <string name="home_live_label">Состояние подключения</string>
+    <string name="home_state_unknown">Читаем состояние подключения…</string>
+    <string name="home_state_offline">Интернет отключён</string>
+    <string name="home_speed_title">Тест скорости</string>
+    <string name="home_speed_subtitle">Реальные загрузка, отдача и пинг</string>
+    <string name="home_usage_title">Мой трафик</string>
+    <string name="home_usage_subtitle">Сколько осталось и на сколько хватит?</string>
+    <string name="home_diagnose_title">Почему медленно?</string>
+    <string name="home_diagnose_subtitle">Найти вероятную причину с доказательствами</string>
+    <string name="home_more">Ещё</string>
+    <string name="home_history">История</string>
+    <string name="home_wifi">Wi‑Fi</string>
+    <string name="home_signal">Сигнал</string>
+    <string name="home_dns">DNS</string>
+    <string name="home_settings">Настройки</string>
+    <string name="back">Назад</string>
+    <string name="coming_soon">Скоро в этом выпуске</string>
+    <string name="coming_soon_message">Этот раздел появится на следующем этапе; пока показана только начальная оболочка.</string>
+    <string name="core_label">Ядро Rust</string>
+    <string name="core_version_unknown">Версия ядра недоступна</string>
+    <string name="test_badge">Тест</string>
+</resources>

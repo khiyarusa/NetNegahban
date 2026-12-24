@@ -65,6 +65,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check docs, stages, skills, PROGRESS rows
         run: bash scripts/ci/check-docs.sh
+      - name: Check Android package boundaries (ADR 0001)
+        run: bash scripts/ci/check-architecture.sh
 
   secrets:
     name: Secret scan
@@ -165,17 +167,103 @@ jobs:
             core/target/criterion/summarize_1k/new/estimates.json
           if-no-files-found: error
 
-  size-budget:
-    name: Size budgets (reporting-only until stage 02)
+  android:
+    name: Android (lint, unit/screenshot tests, debug+release build)
+    needs: changes
+    if: needs.changes.outputs.android == 'true' && needs.changes.outputs.android_project == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      NDK_VERSION: 27.2.12479018
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Rust toolchain with Android targets
+        uses: dtolnay/rust-toolchain@1.92.0
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+          components: rustfmt
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: core -> target
+          key: android-${{ hashFiles('core/Cargo.lock') }}
+          cache-on-failure: false
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install Android platform, build-tools and NDK
+        run: |
+          set -euo pipefail
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;${NDK_VERSION}" "platform-tools"
+          echo "ANDROID_NDK_HOME=${ANDROID_SDK_ROOT}/ndk/${NDK_VERSION}" >> "$GITHUB_ENV"
+      - name: Install cargo-ndk
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-ndk
+      - name: Set up Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+      - name: Check gradle wrapper
+        working-directory: android
+        run: |
+          test -x gradlew
+          ./gradlew --version --no-daemon | head -20
+      - name: Build, lint and test Android
+        run: bash scripts/ci/build-android.sh
+      - name: Upload APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-apks
+          path: android/app/build/outputs/apk/**/*.apk
+          if-no-files-found: error
+      - name: Upload screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-screenshots
+          path: android/app/build/screenshots/*.png
+          if-no-files-found: error
+      - name: Upload lint and test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-reports
+          path: |
+            android/app/build/reports/
+            android/app/build/test-results/
+          if-no-files-found: warn
+
+  size-budget:
+    name: Size budget gate (base APK < 15 MB)
+    needs: [changes, android]
+    if: needs.android.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@v4
-      - name: Load budgets
-        # Stage 02 turns this job into the enforcing APK size gate.
-        run: bash scripts/ci/size-budget.sh
+      - name: Download built APKs
+        uses: actions/download-artifact@v4
+        with:
+          name: android-apks
+          path: apks
+      - name: Enforce APK size budget
+        run: |
+          set -euo pipefail
+          APK=$(find apks -name 'app-arm64-v8a-release-unsigned.apk' | head -1)
+          if [ -z "$APK" ]; then
+            echo "size gate: arm64 release APK not found; listing:" >&2
+            find apks -name '*.apk' >&2 || true
+            exit 1
+          fi
+          bash scripts/ci/size-budget.sh "$APK"
+          find apks -name '*.apk' -exec ls -lh {} \;
       - name: Self-test gate scripts
         run: |
           set -euo pipefail

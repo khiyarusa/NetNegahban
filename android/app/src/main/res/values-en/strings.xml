@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NetNegahban</string>
+    <string name="home_question">How is your internet right now?</string>
+    <string name="home_tagline">Three questions, three plain answers. No account, no tracking.</string>
+    <string name="home_live_label">Connection status</string>
+    <string name="home_state_unknown">Reading connection status…</string>
+    <string name="home_state_offline">Internet is offline</string>
+    <string name="home_speed_title">Speed test</string>
+    <string name="home_speed_subtitle">Real download, upload and ping</string>
+    <string name="home_usage_title">My usage</string>
+    <string name="home_usage_subtitle">How much data is left, and when will it run out?</string>
+    <string name="home_diagnose_title">Why so slow?</string>
+    <string name="home_diagnose_subtitle">Find the likely cause with evidence</string>
+    <string name="home_more">More</string>
+    <string name="home_history">History</string>
+    <string name="home_wifi">Wi-Fi</string>
+    <string name="home_signal">Signal</string>
+    <string name="home_dns">DNS</string>
+    <string name="home_settings">Settings</string>
+    <string name="back">Back</string>
+    <string name="coming_soon">Coming in this release</string>
+    <string name="coming_soon_message">This area is built in the next stage; for now you see only its initial shell.</string>
+    <string name="core_label">Rust core</string>
+    <string name="core_version_unknown">Core version unavailable</string>
+    <string name="test_badge">Test</string>
+</resources>
