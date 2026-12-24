@@ -55,6 +55,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.netnegahban.app.R
+import com.netnegahban.app.core.data.OutageRecorder
 import com.netnegahban.app.ui.components.NnChip
 import com.netnegahban.app.ui.connection.LocalConnectionOverride
 import com.netnegahban.app.ui.connection.rememberConnectionSnapshot
