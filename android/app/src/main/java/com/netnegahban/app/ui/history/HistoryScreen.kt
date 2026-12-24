@@ -293,6 +293,7 @@ fun HistoryScreenContent(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             NnSecondaryButton(text = stringResource(R.string.outage_open), onClick = onOpenOutage)
+            NnSecondaryButton(text = stringResource(R.string.export_action), onClick = onOpenExport)
             if (items.isNotEmpty() || usageSeries.any { it > 0L }) {
                 NnSecondaryButton(text = stringResource(R.string.history_empty_cta), onClick = onGoSpeed)
             }
