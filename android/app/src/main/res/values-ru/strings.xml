@@ -540,4 +540,21 @@
     <string name="gaming_loss_component">Потери</string>
     <string name="gaming_spike_component">Пики</string>
     <string name="gaming_note">Оценка строится по реальным измерениям; никакого ускорителя игр нет.</string>
+    <string name="readiness_title">Готовность к звонкам и видео</string>
+    <string name="readiness_video_call">Видеозвонок</string>
+    <string name="readiness_streaming_sd">Поток SD</string>
+    <string name="readiness_streaming_hd">Поток HD</string>
+    <string name="readiness_streaming_4k">Поток 4K</string>
+    <string name="readiness_browsing">Просмотр сайтов</string>
+    <string name="readiness_ready">Готово</string>
+    <string name="readiness_limited">Ограничено</string>
+    <string name="readiness_not_ready">Не готово</string>
+    <string name="readiness_limiting">Ограничивает: %1$s</string>
+    <string name="readiness_factor_ping">пинг</string>
+    <string name="readiness_factor_jitter">джиттер</string>
+    <string name="readiness_factor_loss">потери</string>
+    <string name="readiness_factor_download">загрузка</string>
+    <string name="readiness_factor_upload">отдача</string>
+    <string name="readiness_factor_none">нет</string>
+    <string name="readiness_note">Оценка основана на последнем реальном измерении.</string>
 </resources>

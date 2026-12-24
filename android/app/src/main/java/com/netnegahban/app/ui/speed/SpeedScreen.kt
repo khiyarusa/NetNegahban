@@ -64,6 +64,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.netnegahban.app.R
+import com.netnegahban.app.core.ffi.CoreFacade
 import com.netnegahban.app.core.model.BufferbloatGrade
 import com.netnegahban.app.core.model.ResultConfidence
 import com.netnegahban.app.core.model.SpeedModeOption
@@ -73,6 +74,7 @@ import com.netnegahban.app.core.model.SpeedResult
 import com.netnegahban.app.core.model.Transport
 import com.netnegahban.app.ui.components.LiveGraph
 import com.netnegahban.app.ui.components.NnCard
+import com.netnegahban.app.ui.components.NnChip
 import com.netnegahban.app.ui.components.NnPrimaryButton
 import com.netnegahban.app.ui.components.NnSecondaryButton
 import com.netnegahban.app.ui.components.NnTopBar
@@ -688,6 +690,66 @@ private fun ResultContent(
                         ),
                     ),
                 )
+            }
+        }
+        val readiness = CoreFacade.computeReadinessScores(
+            downloadBps = state.result.downloadBps,
+            uploadBps = state.result.uploadBps ?: 0L,
+            pingMs = (state.result.idlePingUs ?: state.result.loadedDownUs ?: 0L) / 1000.0,
+            jitterMs = ((state.result.bloatDeltaUs ?: 0L) / 1000.0),
+            lossBp = 0,
+        )
+        if (readiness.isNotEmpty()) {
+            NnCard(modifier = Modifier.fillMaxWidth()) {
+                Column {
+                    Text(
+                        text = stringResource(R.string.readiness_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.semantics { heading() },
+                    )
+                    Spacer(Modifier.height(NnSpacing.xs))
+                    readiness.forEach { item ->
+                        val label = when (item.id) {
+                            "video_call" -> R.string.readiness_video_call
+                            "streaming_sd" -> R.string.readiness_streaming_sd
+                            "streaming_hd" -> R.string.readiness_streaming_hd
+                            "streaming_4k" -> R.string.readiness_streaming_4k
+                            else -> R.string.readiness_browsing
+                        }
+                        val verdictRes = when (item.verdict) {
+                            "ready" -> R.string.readiness_ready
+                            "limited" -> R.string.readiness_limited
+                            else -> R.string.readiness_not_ready
+                        }
+                        val factorRes = when (item.limitingFactor) {
+                            "ping" -> R.string.readiness_factor_ping
+                            "jitter" -> R.string.readiness_factor_jitter
+                            "loss" -> R.string.readiness_factor_loss
+                            "download" -> R.string.readiness_factor_download
+                            "upload" -> R.string.readiness_factor_upload
+                            else -> R.string.readiness_factor_none
+                        }
+                        Row(modifier = Modifier.fillMaxWidth().padding(vertical = NnSpacing.xs), verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = stringResource(label),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Text(
+                                text = "${stringResource(verdictRes)} · ${stringResource(R.string.readiness_limiting, stringResource(factorRes))}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                    Text(
+                        text = stringResource(R.string.readiness_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
         NnPrimaryButton(text = stringResource(R.string.speed_result_retry), onClick = onRetry)

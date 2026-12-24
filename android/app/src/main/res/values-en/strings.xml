@@ -540,4 +540,21 @@
     <string name="gaming_loss_component">Loss</string>
     <string name="gaming_spike_component">Spikes</string>
     <string name="gaming_note">This score comes from the same real measurements; there is no game booster.</string>
+    <string name="readiness_title">Call and streaming readiness</string>
+    <string name="readiness_video_call">Video call</string>
+    <string name="readiness_streaming_sd">SD streaming</string>
+    <string name="readiness_streaming_hd">HD streaming</string>
+    <string name="readiness_streaming_4k">4K streaming</string>
+    <string name="readiness_browsing">Browsing</string>
+    <string name="readiness_ready">Ready</string>
+    <string name="readiness_limited">Limited</string>
+    <string name="readiness_not_ready">Not ready</string>
+    <string name="readiness_limiting">Limiting: %1$s</string>
+    <string name="readiness_factor_ping">ping</string>
+    <string name="readiness_factor_jitter">jitter</string>
+    <string name="readiness_factor_loss">packet loss</string>
+    <string name="readiness_factor_download">download</string>
+    <string name="readiness_factor_upload">upload</string>
+    <string name="readiness_factor_none">none</string>
+    <string name="readiness_note">This result is estimated from the latest real measurement.</string>
 </resources>

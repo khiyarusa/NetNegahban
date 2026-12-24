@@ -545,6 +545,31 @@ object CoreFacade {
         null
     }
 
+    fun computeReadinessScores(
+        downloadBps: Long,
+        uploadBps: Long,
+        pingMs: Double,
+        jitterMs: Double,
+        lossBp: Int,
+    ): List<com.netnegahban.app.core.model.ReadinessItemData> = try {
+        uniffi.netnegahban_core.computeReadinessScores(
+            downloadBps.coerceAtLeast(0).toULong(),
+            uploadBps.coerceAtLeast(0).toULong(),
+            pingMs,
+            jitterMs,
+            lossBp.coerceIn(0, 10_000).toUShort(),
+        ).map {
+            com.netnegahban.app.core.model.ReadinessItemData(
+                id = it.id,
+                score = it.score.toInt(),
+                verdict = it.verdict,
+                limitingFactor = it.limitingFactor,
+            )
+        }
+    } catch (_: Throwable) {
+        emptyList()
+    }
+
     fun computeGamingScore(
         pingMs: Double,
         jitterMs: Double,
