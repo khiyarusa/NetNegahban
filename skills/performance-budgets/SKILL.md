@@ -50,3 +50,5 @@ Golden rules from `AGENTS.md` always apply: beginner brain never hangs (max 3 ma
 
 ## Update this skill
 After each stage that uses this skill, append one dated line under a `## Lessons learned` heading: what surprised you, what broke, what to do differently. Keep it factual and short; delete lessons that stop being true.
+
+2026-12-24 (stage 06): Adding tokio/rustls download engine grew arm64 release APK to 3.25 MB (still well under 15 MB); buffers are preallocated and progress coalesced to 10 Hz.

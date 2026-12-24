@@ -73,3 +73,5 @@ After each stage that uses this skill, append one dated line under a `## Lessons
 2026-12-24 (stage 03): Locale override uses DataStore read in `attachBaseContext` + Activity recreate; onboarding step must persist separately so recreate does not reset flow. Numerals map only in `Formatters.digits`, keeping stored/FFI values ASCII; bidi isolation via U+2066/U+2069 verified in screenshot fixture.
 
 2026-12-24 (stage 05): Hero state lives behind `LocalConnectionOverride` in shared `ui/connection` so screenshots/tests render every state (airplane/captive/VPN/no-net) without radio APIs, while features import shared package instead of each other (architecture gate).
+
+2026-12-24 (stage 06): Speed gauge/result screens keep one hero number, plain verdict first, technical details collapsed; frozen-frame screenshots via motionEnabled=false and no real network in tests.

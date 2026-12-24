@@ -54,3 +54,5 @@ After each stage that uses this skill, append one dated line under a `## Lessons
 2026-12-24 (stage 05): Connection monitor registers callbacks only while UI is observing (start/stop lifecycle), uses no wake-locks and no polling; operator/RAT/signal are read permission-aware and never persisted or sent anywhere.
 
 2026-12-24 (stage 06): Download engine egress only goes to the bundled cloudflare allowlist after explicit user start; bytes are counted and capped, TLS verified, and fixture tests use a local server so CI never touches external network.
+
+2026-12-24 (stage 06): Download engine egress only goes to the bundled cloudflare allowlist after explicit user start; bytes are counted and capped, TLS verified, and fixture tests use a local server so CI never touches external network.
