@@ -602,4 +602,30 @@
     <string name="guardian_oem_huawei_steps">در تنظیمات هوآوی: باتری ← راه‌اندازی برنامه ← نگهبان اینترنت را دستی مدیریت کن و Battery optimization را غیرفعال کن.</string>
     <string name="guardian_oem_generic_steps">در تنظیمات گوشی: برنامه‌ها ← نگهبان اینترنت ← باتری ← بدون محدودیت یا اجازه فعالیت پس‌زمینه.</string>
     <string name="guardian_oem_fallback">اگر دکمه به صفحه دلخواه نرسید، خودت این مسیر را برو: تنظیمات گوشی ← برنامه‌ها ← نگهبان اینترنت ← باتری.</string>
+
+    <string name="widget_plan_title">باقی‌مانده بسته</string>
+    <string name="widget_status_title">وضعیت اتصال</string>
+    <string name="widget_quick_title">تست سرعت</string>
+    <string name="widget_quick_action">شروع تست</string>
+    <string name="widget_quick_description">تست سرعت؛ برنامه را باز می‌کند تا قبل از شروع مصرف داده را تأیید کنی.</string>
+    <string name="widget_setup">برای دیدن باقی‌مانده، بسته را تنظیم کن</string>
+    <string name="widget_no_plan">بسته‌ای تنظیم نشده؛ برای تنظیم بزن</string>
+    <string name="widget_days_left">%1$s روز مانده</string>
+    <string name="widget_predicted">تخمین تا %1$s</string>
+    <string name="widget_plan_meta">%1$s · تخمین تا %2$s</string>
+    <string name="widget_plan_description">باقی‌مانده بسته: %1$s، %2$s</string>
+    <string name="widget_plan_description_setup">باقی‌مانده بسته نامشخص است؛ برای تنظیم بسته بزن</string>
+    <string name="widget_status_description">وضعیت اتصال: %1$s، %2$s</string>
+    <string name="widget_status_unvalidated">وصل است، اینترنت تأیید نشده</string>
+    <string name="widget_updated_now">همین حالا</string>
+    <string name="widget_updated_minutes">به‌روزرسانی: %1$s دقیقه پیش</string>
+    <string name="widget_updated_hours">به‌روزرسانی: %1$s ساعت پیش</string>
+    <string name="widget_updated_days">به‌روزرسانی: %1$s روز پیش</string>
+    <string name="widget_updated_stale">%1$s · داده قدیمی</string>
+    <string name="widget_never_updated">هنوز به‌روزرسانی نشده</string>
+    <string name="tile_label">نگهبان</string>
+    <string name="tile_offline">قطعه</string>
+    <string name="tile_idle">برای تست بزن</string>
+    <string name="tile_guardian_on">نگهبان روشن</string>
+    <string name="tile_remaining">باقی‌مانده: %1$s</string>
 </resources>

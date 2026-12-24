@@ -27,6 +27,7 @@ copy may not promise more than the code does; code may not do more than the copy
 | SSID/BSSID | **Live display only**; history stores salted hash | Never | Hash with sample retention | — |
 | Settings (language, theme, thresholds…) | DataStore | Never | Until wipe | Reset |
 | Guardian opt-in, quiet hours, daily local-check counters, heartbeat | DataStore | Never | Until wipe | Guardian off, wipe |
+| Last foreground connection snapshot (transport/operator/RAT/quality) + widget refresh timestamps | App-private SharedPreferences | Never | Overwritten / until wipe | Guardian off, wipe |
 | Crash records (stack, versions, screen id) | App-private file | Only if user copies/shares | Last 5 | View/delete |
 | Diagnostics report | Generated on demand | Only if user shares | Not stored | Copy button |
 

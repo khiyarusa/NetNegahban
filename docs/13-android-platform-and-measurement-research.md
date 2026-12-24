@@ -1016,6 +1016,18 @@ FGS for that would be battery-hostile and Play-policy risky).
 - Weak-phone: no bitmap-heavy rendering; vector/text; update cost
   measured in perf CI.
 
+- **Stage 22 implementation notes:** widgets use platform `RemoteViews` rather than
+  Jetpack Glance to keep the APK under the 15 MB budget and avoid a new dependency
+  on weak phones. Update path = system `updatePeriodMillis` 30 min floor + a
+  30-minute WorkManager periodic worker + event coalescing (at most one in-app
+  refresh per 60 s). Widgets never run network tests or query `NetworkStatsManager`;
+  they read local precomputed plan/guardian/speed/connection cache, show the data
+  timestamp + stale label, and draw the small ring bitmap in software (RTL sweep
+  direction respected). Receivers are not exported; missing plan shows a setup
+  invitation, never a fake ring. QS tile tap opens the speed pre-test screen only
+  (never starts traffic); Android owns the long-press gesture (there is no app
+  callback for tile long-press), so settings stay reachable inside the app.
+
 ### 10.5 Alarms
 
 Exact alarms are **not needed**: night-window reminders tolerate

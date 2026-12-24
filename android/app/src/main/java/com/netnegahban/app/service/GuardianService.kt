@@ -35,6 +35,8 @@ import com.netnegahban.app.core.ffi.CoreFacade
 import com.netnegahban.app.core.model.OutageSampleData
 import com.netnegahban.app.notify.PlanWarningEvaluator
 import com.netnegahban.app.notify.PlanWarningNotifier
+import com.netnegahban.app.tile.GuardianTileService
+import com.netnegahban.app.widget.WidgetUpdateBus
 import com.netnegahban.app.ui.i18n.Formatters
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -486,6 +488,8 @@ object GuardianMonitorChecks {
             OutageStore(context).append(GuardianConnectivity.toOutageSample(net, nowMs))
         }
         repo.recordLocalCheck(nowMs)
+        WidgetUpdateBus.requestRefresh(context)
+        GuardianTileService.requestSync(context)
 
         if (!platform.lowBattery && !platform.batterySaver) {
             runCatching { PlanWarningEvaluator.run(context) }

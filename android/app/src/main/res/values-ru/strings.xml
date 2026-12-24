@@ -602,4 +602,30 @@
     <string name="guardian_oem_huawei_steps">В настройках Huawei: Батарея ← Запуск приложений ← управляйте Интернет-стражем вручную и отключите оптимизацию батареи.</string>
     <string name="guardian_oem_generic_steps">В настройках телефона: Приложения ← Интернет-страж ← Батарея ← Без ограничений или разрешить фоновую активность.</string>
     <string name="guardian_oem_fallback">Если кнопка не открыла нужный экран, пройдите вручную: Настройки телефона ← Приложения ← Интернет-страж ← Батарея.</string>
+
+    <string name="widget_plan_title">Остаток тарифа</string>
+    <string name="widget_status_title">Состояние связи</string>
+    <string name="widget_quick_title">Тест скорости</string>
+    <string name="widget_quick_action">Начать тест</string>
+    <string name="widget_quick_description">Тест скорости; откроет приложение, чтобы подтвердить расход данных перед запуском.</string>
+    <string name="widget_setup">Настройте тариф, чтобы видеть остаток</string>
+    <string name="widget_no_plan">Тариф не настроен; нажмите для настройки</string>
+    <string name="widget_days_left">Осталось дней: %1$s</string>
+    <string name="widget_predicted">примерно до %1$s</string>
+    <string name="widget_plan_meta">%1$s · примерно до %2$s</string>
+    <string name="widget_plan_description">Остаток тарифа: %1$s, %2$s</string>
+    <string name="widget_plan_description_setup">Остаток тарифа неизвестен; нажмите, чтобы настроить тариф</string>
+    <string name="widget_status_description">Состояние связи: %1$s, %2$s</string>
+    <string name="widget_status_unvalidated">Связь есть, интернет не подтверждён</string>
+    <string name="widget_updated_now">только что</string>
+    <string name="widget_updated_minutes">Обновлено: %1$s мин назад</string>
+    <string name="widget_updated_hours">Обновлено: %1$s ч назад</string>
+    <string name="widget_updated_days">Обновлено: %1$s дн назад</string>
+    <string name="widget_updated_stale">%1$s · устаревшие данные</string>
+    <string name="widget_never_updated">Ещё не обновлялось</string>
+    <string name="tile_label">Страж</string>
+    <string name="tile_offline">Нет связи</string>
+    <string name="tile_idle">Нажмите для теста</string>
+    <string name="tile_guardian_on">Страж включён</string>
+    <string name="tile_remaining">Осталось: %1$s</string>
 </resources>

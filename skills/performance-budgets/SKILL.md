@@ -57,3 +57,5 @@ After each stage that uses this skill, append one dated line under a `## Lessons
 2026-12-24 (stages 19-20): Gaming and readiness scores stay in Rust with explicit weights/thresholds and component breakdown; UI only renders score, band and limiting factor; never claim a booster or change network silently.
 
 2026-12-24 (stage 21): Guardian sampling policy lives in Rust (adaptive 5-60 min intervals, daily local cap 288 normal/96 saver/half weak, quiet/battery-saver pauses, network probe budget always 0). Service is event-driven via NetworkCallback/screen-power broadcasts plus policy timer, no wake locks; WorkManager fallback >=15 min with battery-not-low constraint. Battery target <0.5%/day documented as unverified on device with self-reported wake/check counters.
+
+2026-12-24 (stage 22): Widgets add no dependency and no NetworkStatsManager/radio query; updates are coalesced to 60 s events + 30 min WorkManager/system floor, ring bitmap is tiny 68dp software draw, APK stays 4.27 MB (<15 MB). Connection status uses a small local SharedPreferences cache of the foreground snapshot, labelled with data age.

@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.netnegahban.app.core.data.SpeedHistorySkeleton
+import com.netnegahban.app.widget.WidgetUpdateBus
 import com.netnegahban.app.core.ffi.CancelHandle
 import com.netnegahban.app.core.ffi.CoreFacade
 import com.netnegahban.app.core.ffi.SpeedRunOutcome
@@ -66,6 +67,7 @@ class SpeedViewModel(application: Application) : AndroidViewModel(application) {
             when (outcome) {
                 is SpeedRunOutcome.Completed -> {
                     runCatching { historyStore.append(outcome.result) }
+                    WidgetUpdateBus.requestRefresh(getApplication(), force = true)
                     _state.value = SpeedUiState.Result(
                         mode = mode,
                         result = outcome.result,

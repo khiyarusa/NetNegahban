@@ -1,4 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="window_background">#F6F8FB</color>
+    <color name="widget_background">#F6F8FB</color>
+    <color name="widget_light">#FFFFFFFF</color>
+    <color name="widget_dark">#FF121B2E</color>
+    <color name="widget_text_light">#FF111827</color>
+    <color name="widget_text_dark">#FFF3F6FC</color>
+    <color name="widget_meta_light">#FF4B5563</color>
+    <color name="widget_meta_dark">#FFB6C2D9</color>
+    <color name="widget_accent_light">#FF0F766E</color>
+    <color name="widget_accent_dark">#FF2DD4BF</color>
+    <color name="widget_track_light">#FFCCFBF1</color>
+    <color name="widget_track_dark">#FF1B2740</color>
+    <color name="widget_cta_light">#FF0F766E</color>
+    <color name="widget_cta_dark">#FF2DD4BF</color>
 </resources>

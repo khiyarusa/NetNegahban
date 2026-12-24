@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
+import com.netnegahban.app.core.data.ConnectionSnapshotCache
 import com.netnegahban.app.core.model.ConnectionSnapshot
 import com.netnegahban.app.core.platform.ConnectionMonitor
 
@@ -20,7 +21,10 @@ fun rememberConnectionSnapshot(): ConnectionSnapshot {
     var snapshot by remember { mutableStateOf(ConnectionSnapshot()) }
     DisposableEffect(context) {
         val monitor = ConnectionMonitor(context.applicationContext)
-        monitor.start { snapshot = it }
+        monitor.start {
+            snapshot = it
+            ConnectionSnapshotCache.save(context.applicationContext, it)
+        }
         onDispose { monitor.stop() }
     }
     return snapshot

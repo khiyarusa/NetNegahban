@@ -42,6 +42,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.netnegahban.app.R
 import com.netnegahban.app.core.data.PlanRepository
+import com.netnegahban.app.widget.WidgetUpdateBus
+import com.netnegahban.app.tile.GuardianTileService
 import com.netnegahban.app.core.ffi.CoreFacade
 import com.netnegahban.app.core.model.PlanDraft
 import com.netnegahban.app.core.model.PlanPresetData
@@ -92,7 +94,11 @@ fun PlanRoute(onBack: () -> Unit) {
             presets = CoreFacade.planPresets().ifEmpty { fallbackPresets },
             onDraftChange = { draft = it },
             onSave = {
-                scope.launch { repo.save(it) }
+                scope.launch {
+                    repo.save(it)
+                    WidgetUpdateBus.requestRefresh(context, force = true)
+                    GuardianTileService.requestSync(context)
+                }
                 draft = it
                 editing = false
             },

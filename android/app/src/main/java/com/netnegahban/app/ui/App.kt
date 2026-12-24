@@ -179,7 +179,10 @@ fun NetNegahbanApp(
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         NavHost(
             navController = navController,
-            startDestination = if (initialDestination == Routes.USAGE) Routes.USAGE else Routes.HOME,
+            startDestination = when (initialDestination) {
+                Routes.SPEED, Routes.USAGE, Routes.PLAN, Routes.SETTINGS, Routes.HOME -> initialDestination
+                else -> Routes.HOME
+            },
             modifier = Modifier.safeDrawingPadding(),
             enterTransition = { fadeIn(tween(transitionMs)) },
             exitTransition = { fadeOut(tween(transitionMs)) },

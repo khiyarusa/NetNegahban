@@ -7,6 +7,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.lifecycleScope
 import com.netnegahban.app.service.GuardianController
+import com.netnegahban.app.tile.GuardianTileService
+import com.netnegahban.app.widget.WidgetUpdateBus
+import com.netnegahban.app.widget.WidgetUpdateScheduler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import com.netnegahban.app.notify.PlanWarningNotifier
@@ -17,7 +20,21 @@ import com.netnegahban.app.ui.i18n.LocaleManager
 class MainActivity : ComponentActivity() {
     companion object {
         const val EXTRA_DESTINATION = "destination"
+        const val DESTINATION_HOME = "home"
         const val DESTINATION_USAGE = "usage"
+        const val DESTINATION_SPEED = "speed"
+        const val DESTINATION_SPEED = "speed"
+        const val DESTINATION_PLAN = "plan"
+        const val DESTINATION_SETTINGS = "settings"
+
+        fun routeForDestination(destination: String?): String? = when (destination) {
+            DESTINATION_SPEED -> com.netnegahban.app.ui.Routes.SPEED
+            DESTINATION_USAGE -> com.netnegahban.app.ui.Routes.USAGE
+            DESTINATION_PLAN -> com.netnegahban.app.ui.Routes.PLAN
+            DESTINATION_SETTINGS -> com.netnegahban.app.ui.Routes.SETTINGS
+            DESTINATION_HOME -> com.netnegahban.app.ui.Routes.HOME
+            else -> null
+        }
     }
 
     override fun onNewIntent(intent: android.content.Intent) {
@@ -35,18 +52,18 @@ class MainActivity : ComponentActivity() {
         PlanWarningNotifier.ensureChannels(applicationContext)
         com.netnegahban.app.service.GuardianNotifier.ensureChannel(applicationContext)
         PlanWarningScheduler.schedule(applicationContext)
+        com.netnegahban.app.widget.WidgetUpdateScheduler.schedule(applicationContext)
         lifecycleScope.launch(Dispatchers.IO) {
             runCatching { GuardianController.syncEnabled(applicationContext) }
         }
+        WidgetUpdateScheduler.schedule(applicationContext)
+        WidgetUpdateBus.requestRefresh(applicationContext, force = true)
+        GuardianTileService.requestSync(applicationContext)
         enableEdgeToEdge()
         setContent {
             NetNegahbanRoot(
                 onLanguageChanged = { recreate() },
-                initialDestination = if (intent.getStringExtra(EXTRA_DESTINATION) == DESTINATION_USAGE) {
-                    com.netnegahban.app.ui.Routes.USAGE
-                } else {
-                    null
-                },
+                initialDestination = routeForDestination(intent.getStringExtra(EXTRA_DESTINATION)),
             )
         }
     }

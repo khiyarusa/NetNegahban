@@ -53,3 +53,5 @@ Golden rules from `AGENTS.md` always apply: beginner brain never hangs (max 3 ma
 After each stage that uses this skill, append one dated line under a `## Lessons learned` heading: what surprised you, what broke, what to do differently. Keep it factual and short; delete lessons that stop being true.
 
 2026-12-24 (stage 03): Back IconButton needed explicit localized contentDescription (was null); AccessibilityTest checks it and 48dp bounds on Robolectric xhdpi (96px). i18n gate compares fa(default)/en/ru key sets and greps `Text("` literals in main sources.
+
+2026-12-24 (stage 22): Widget roots carry a full TalkBack contentDescription (value + age + stale state) and status is icon/text-word, never colour-only; ring sweep mirrors for RTL; 1.3x font previews added for fa/en plan widgets; tile label/subtitle set as text and stateDescription on API29+.

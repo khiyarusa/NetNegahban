@@ -52,3 +52,5 @@ After each stage that uses this skill, append one dated line under a `## Lessons
 2026-12-24 (stage 12): WorkManager periodic checks plus in-app banners; keep threshold/pace/quiet state machine pure in Rust (single combined warning on jumps, once-per-threshold state reset on renewal) and guard notify() with permission check + lint annotation.
 
 2026-12-24 (stage 21): Guardian uses IMPORTANCE_MIN persistent status + separate low guardian_alerts channel; notification action Stop also persists enabled=false and foreground type must match manifest (FOREGROUND_SERVICE_TYPE_DATA_SYNC=1, not 16). Android 15 boot cannot start dataSync FGS: route to WorkManager and persist fallbackOnly.
+
+2026-12-24 (stage 22): Chose platform RemoteViews over Jetpack Glance (no new dependency/APK growth; 4.27 MB APK unchanged). 3 widgets + QS tile, receivers exported=false, updatePeriodMillis 30 min + WorkManager 30 min + 60 s event coalescing; staleness shown from real data timestamps, missing plan invites setup, tile tap only deep-links to speed pre-test (no traffic from tile). Android has no tile long-press callback; document honestly.

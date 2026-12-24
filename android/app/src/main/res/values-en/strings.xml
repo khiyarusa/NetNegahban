@@ -602,4 +602,30 @@
     <string name="guardian_oem_huawei_steps">In Huawei settings: Battery ← App launch ← manage Internet Guardian manually and disable Battery optimization.</string>
     <string name="guardian_oem_generic_steps">In phone settings: Apps ← Internet Guardian ← Battery ← Unrestricted or allow background activity.</string>
     <string name="guardian_oem_fallback">If the button does not reach the right screen, go manually: Phone settings ← Apps ← Internet Guardian ← Battery.</string>
+
+    <string name="widget_plan_title">Plan remaining</string>
+    <string name="widget_status_title">Connection status</string>
+    <string name="widget_quick_title">Speed test</string>
+    <string name="widget_quick_action">Start test</string>
+    <string name="widget_quick_description">Speed test; opens the app so you confirm data use before starting.</string>
+    <string name="widget_setup">Set up your plan to see remaining data</string>
+    <string name="widget_no_plan">No plan set up; tap to set up</string>
+    <string name="widget_days_left">%1$s days left</string>
+    <string name="widget_predicted">estimated to %1$s</string>
+    <string name="widget_plan_meta">%1$s · estimated to %2$s</string>
+    <string name="widget_plan_description">Plan remaining: %1$s, %2$s</string>
+    <string name="widget_plan_description_setup">Plan remaining is unknown; tap to set up a plan</string>
+    <string name="widget_status_description">Connection status: %1$s, %2$s</string>
+    <string name="widget_status_unvalidated">Connected, internet not validated</string>
+    <string name="widget_updated_now">just now</string>
+    <string name="widget_updated_minutes">Updated: %1$s min ago</string>
+    <string name="widget_updated_hours">Updated: %1$s h ago</string>
+    <string name="widget_updated_days">Updated: %1$s d ago</string>
+    <string name="widget_updated_stale">%1$s · stale data</string>
+    <string name="widget_never_updated">Not updated yet</string>
+    <string name="tile_label">Guardian</string>
+    <string name="tile_offline">Offline</string>
+    <string name="tile_idle">Tap to test</string>
+    <string name="tile_guardian_on">Guardian on</string>
+    <string name="tile_remaining">Remaining: %1$s</string>
 </resources>

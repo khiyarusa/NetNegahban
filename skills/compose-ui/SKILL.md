@@ -83,3 +83,5 @@ After each stage that uses this skill, append one dated line under a `## Lessons
 2026-12-24 (stage 09): DNS screen shows ranked rows with recommendation reasoning, hijack chip with icon+text, and explanation/guidance collapsed until requested; system DNS is shown but never edited.
 
 2026-12-24 (stage 11): Plan wizard asks one big question per step with GB/MB toggle; ring hero shows one dominant remaining number, days-left chip, predicted Jalali date labelled estimate and exhausted state.
+
+2026-12-24 (stage 22): RemoteViews preview screenshots work under Robolectric by creating locale+night+fontScale Configuration contexts, applying RemoteViews to a measured FrameLayout, and drawing the view into a Bitmap; software ring bitmap needs RTL negative sweep. Widget layouts keep one stable id set across all variants to avoid RemoteViews ActionExceptions.
