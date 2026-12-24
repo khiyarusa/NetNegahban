@@ -31,6 +31,8 @@ import com.netnegahban.app.core.model.ConnectionSnapshot
 import com.netnegahban.app.core.model.DiagnosisCauseData
 import com.netnegahban.app.core.model.DiagnosisInputData
 import com.netnegahban.app.core.model.DiagnosisReportData
+import com.netnegahban.app.core.model.RecommendationData
+import com.netnegahban.app.core.model.RecommendationsData
 import com.netnegahban.app.core.model.SignalQuality
 import com.netnegahban.app.core.model.Transport
 import com.netnegahban.app.ui.components.NnCard
@@ -49,7 +51,7 @@ import kotlinx.coroutines.withContext
 sealed interface DiagnosisUiState {
     object Intro : DiagnosisUiState
     object Running : DiagnosisUiState
-    data class Result(val report: DiagnosisReportData) : DiagnosisUiState
+    data class Result(val report: DiagnosisReportData, val recommendations: RecommendationsData? = null) : DiagnosisUiState
 }
 
 private fun causeTitle(id: String): Int = when (id) {
@@ -120,9 +122,12 @@ fun DiagnosisRoute(onBack: () -> Unit) {
     fun run() {
         state = DiagnosisUiState.Running
         scope.launch {
-            val report = withContext(Dispatchers.IO) { CoreFacade.diagnoseNetwork(inputFor(connection)) }
+            val input = inputFor(connection)
+            val report = withContext(Dispatchers.IO) { CoreFacade.diagnoseNetwork(input) }
+            val recs = withContext(Dispatchers.IO) { CoreFacade.recommendNetwork(input) }
             state = DiagnosisUiState.Result(
                 report ?: DiagnosisReportData(true, emptyList()),
+                recs,
             )
         }
     }
@@ -197,6 +202,9 @@ fun DiagnosisScreenContent(
                             CauseCard(index + 1, cause, formatter)
                         }
                     }
+                    if (state.recommendations != null && state.recommendations.primary.isNotEmpty()) {
+                        RecommendationsSection(state.recommendations, formatter)
+                    }
                     NnPrimaryButton(text = stringResource(R.string.diagnosis_again), onClick = onAgain)
                 }
             }
@@ -245,6 +253,86 @@ private fun CauseCard(rank: Int, cause: DiagnosisCauseData, formatter: Formatter
                     color = MaterialTheme.colorScheme.onSurface,
                 )
             }
+        }
+    }
+}
+
+private fun recTitle(id: String): Int = when (id) {
+    "open_captive_login" -> R.string.rec_open_captive_login
+    "restore_connection" -> R.string.rec_restore_connection
+    "check_router" -> R.string.rec_check_router
+    "private_dns" -> R.string.rec_private_dns
+    "change_wifi_channel" -> R.string.rec_change_wifi_channel
+    "improve_router_spot" -> R.string.rec_improve_router_spot
+    "stabilize_link" -> R.string.rec_stabilize_link
+    "limit_background" -> R.string.rec_limit_background
+    "compare_without_vpn" -> R.string.rec_compare_without_vpn
+    "retry_busy_hour" -> R.string.rec_retry_busy_hour
+    "check_roaming" -> R.string.rec_check_roaming
+    else -> R.string.rec_check_data_saver
+}
+
+private fun recEffect(id: String): Int = when (id) {
+    "high" -> R.string.rec_effect_high
+    "medium" -> R.string.rec_effect_medium
+    else -> R.string.rec_effect_low
+}
+
+@Composable
+private fun RecommendationsSection(recs: RecommendationsData, formatter: Formatters) {
+    var showMore by remember { mutableStateOf(false) }
+    Text(
+        text = stringResource(R.string.rec_title),
+        style = MaterialTheme.typography.titleLarge,
+        color = MaterialTheme.colorScheme.onBackground,
+        modifier = Modifier.semantics { heading() },
+    )
+    recs.primary.forEach { r ->
+        RecommendationCard(r, formatter)
+    }
+    if (recs.more.isNotEmpty()) {
+        NnSecondaryButton(
+            text = stringResource(R.string.rec_more),
+            onClick = { showMore = !showMore },
+        )
+        if (showMore) {
+            recs.more.forEach { r -> RecommendationCard(r, formatter) }
+        }
+    }
+}
+
+@Composable
+private fun RecommendationCard(rec: RecommendationData, formatter: Formatters) {
+    NnCard(
+        modifier = Modifier.fillMaxWidth(),
+        containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f),
+    ) {
+        Column {
+            Text(
+                text = stringResource(recTitle(rec.id)),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.semantics { heading() },
+            )
+            Spacer(Modifier.height(NnSpacing.xs))
+            Text(
+                text = "${stringResource(R.string.rec_expected)}: ${stringResource(recEffect(rec.expectedEffect))} · ${stringResource(R.string.rec_effort)}: ${stringResource(recEffect(rec.effort))}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            rec.stepIds.forEach { id ->
+                Text(
+                    text = "• ${stringResource(fixText(id))}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+            Spacer(Modifier.height(NnSpacing.xs))
+            Text(
+                text = stringResource(R.string.rec_step_verify),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.primary,
+            )
         }
     }
 }

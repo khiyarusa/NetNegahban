@@ -261,6 +261,219 @@ pub fn diagnose(input: &DiagnosisInput, at_ms: i64) -> DiagnosisReport {
     }
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Recommendation {
+    pub id: String,
+    pub rationale_cause_ids: Vec<String>,
+    pub expected_effect: &'static str,
+    pub effort: &'static str,
+    pub risk: &'static str,
+    pub step_ids: Vec<String>,
+    pub deep_link_kind: &'static str,
+}
+
+/// Turn a diagnosis report into at most 3 primary safe recommendations plus extra ideas.
+#[must_use]
+pub fn recommend_from_report(
+    report: &DiagnosisReport,
+) -> (Vec<Recommendation>, Vec<Recommendation>) {
+    let mut recs: Vec<(u8, Recommendation)> = Vec::new();
+    let has = |id: &str| report.causes.iter().any(|c| c.cause_id == id);
+    if has("captive_portal") {
+        recs.push((
+            99,
+            rec(
+                "open_captive_login",
+                vec!["captive_portal"],
+                "high",
+                "low",
+                "low",
+                &["open_captive_login", "retry_test"],
+                "wifi",
+            ),
+        ));
+    }
+    if has("no_connection") {
+        recs.push((
+            98,
+            rec(
+                "restore_connection",
+                vec!["no_connection"],
+                "high",
+                "low",
+                "low",
+                &["turn_on_data_or_wifi", "check_airplane"],
+                "settings",
+            ),
+        ));
+    }
+    if has("internet_unvalidated") {
+        recs.push((
+            95,
+            rec(
+                "check_router",
+                vec!["internet_unvalidated"],
+                "high",
+                "medium",
+                "low",
+                &["check_router_internet", "retry_test"],
+                "wifi",
+            ),
+        ));
+    }
+    if has("dns_problem") {
+        recs.push((
+            85,
+            rec(
+                "private_dns",
+                vec!["dns_problem"],
+                "medium",
+                "medium",
+                "low",
+                &["compare_resolvers", "private_dns_guidance"],
+                "dns",
+            ),
+        ));
+    }
+    if has("wifi_congestion") {
+        recs.push((
+            82,
+            rec(
+                "change_wifi_channel",
+                vec!["wifi_congestion"],
+                "high",
+                "medium",
+                "medium",
+                &["change_wifi_channel", "try_5ghz"],
+                "wifi",
+            ),
+        ));
+    }
+    if has("weak_signal") {
+        recs.push((
+            80,
+            rec(
+                "improve_router_spot",
+                vec!["weak_signal"],
+                "high",
+                "low",
+                "low",
+                &["walk_test", "move_closer_to_router", "try_5ghz_or_band"],
+                "wifi",
+            ),
+        ));
+    }
+    if has("packet_loss") || has("high_latency") {
+        recs.push((
+            78,
+            rec(
+                "stabilize_link",
+                vec!["packet_loss", "high_latency"],
+                "medium",
+                "low",
+                "low",
+                &["check_wifi_signal", "move_closer_to_router", "try_5ghz"],
+                "wifi",
+            ),
+        ));
+    }
+    if has("background_usage") {
+        recs.push((
+            70,
+            rec(
+                "limit_background",
+                vec!["background_usage"],
+                "medium",
+                "medium",
+                "low",
+                &["restrict_background_app"],
+                "settings",
+            ),
+        ));
+    }
+    if has("vpn_active") {
+        recs.push((
+            66,
+            rec(
+                "compare_without_vpn",
+                vec!["vpn_active"],
+                "medium",
+                "low",
+                "low",
+                &["compare_without_vpn"],
+                "settings",
+            ),
+        ));
+    }
+    if has("busy_hour") {
+        recs.push((
+            60,
+            rec(
+                "retry_busy_hour",
+                vec!["busy_hour"],
+                "low",
+                "low",
+                "low",
+                &["retry_later"],
+                "diagnosis",
+            ),
+        ));
+    }
+    if has("roaming") {
+        recs.push((
+            55,
+            rec(
+                "check_roaming",
+                vec!["roaming"],
+                "medium",
+                "low",
+                "low",
+                &["check_roaming_tariff"],
+                "settings",
+            ),
+        ));
+    }
+    if has("data_saver") {
+        recs.push((
+            50,
+            rec(
+                "check_data_saver",
+                vec!["data_saver"],
+                "low",
+                "low",
+                "low",
+                &["check_data_saver"],
+                "settings",
+            ),
+        ));
+    }
+    recs.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| a.1.id.cmp(&b.1.id)));
+    let all: Vec<Recommendation> = recs.into_iter().map(|(_, r)| r).collect();
+    let primary: Vec<Recommendation> = all.iter().take(3).cloned().collect();
+    let more: Vec<Recommendation> = all.into_iter().skip(3).collect();
+    (primary, more)
+}
+
+fn rec(
+    id: &str,
+    causes: Vec<&str>,
+    effect: &'static str,
+    effort: &'static str,
+    risk: &'static str,
+    steps: &[&str],
+    link: &'static str,
+) -> Recommendation {
+    Recommendation {
+        id: id.to_owned(),
+        rationale_cause_ids: causes.into_iter().map(str::to_owned).collect(),
+        expected_effect: effect,
+        effort,
+        risk,
+        step_ids: steps.iter().map(|s| (*s).to_owned()).collect(),
+        deep_link_kind: link,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -310,5 +523,32 @@ mod tests {
         let r = diagnose(&offline, 1);
         assert_eq!(r.causes[0].cause_id, "no_connection");
         assert!(r.causes.len() <= 5);
+    }
+
+    #[test]
+    fn recommendations_cap_primary_at_three_and_dedupe() {
+        let input = DiagnosisInput {
+            transport: TransportKind::Wifi,
+            validated: true,
+            wifi_congested: true,
+            signal_poor: true,
+            dns_failing: true,
+            packet_loss_bp: Some(300),
+            vpn: true,
+            ..DiagnosisInput::default()
+        };
+        let report = diagnose(&input, 1);
+        let (primary, more) = recommend_from_report(&report);
+        assert_eq!(primary.len(), 3);
+        assert!(!more.is_empty());
+        let mut ids: Vec<String> = primary
+            .iter()
+            .chain(more.iter())
+            .map(|r| r.id.clone())
+            .collect();
+        let before = ids.len();
+        ids.sort();
+        ids.dedup();
+        assert_eq!(ids.len(), before);
     }
 }

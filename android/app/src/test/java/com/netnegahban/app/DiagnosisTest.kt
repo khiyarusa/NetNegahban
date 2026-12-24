@@ -31,5 +31,10 @@ class DiagnosisTest {
             DiagnosisInputData("wifi", true, false, false, false),
         )
         assertTrue(healthy!!.healthy)
+        val recs = CoreFacade.recommendNetwork(
+            DiagnosisInputData("wifi", true, false, false, false, wifiCongested = true, signalPoor = true, dnsFailing = true, packetLossBp = 300),
+        )
+        assertEquals(3, recs!!.primary.size)
+        assertTrue(recs.primary.first().stepIds.isNotEmpty())
     }
 }

@@ -545,6 +545,43 @@ object CoreFacade {
         null
     }
 
+    fun recommendNetwork(input: com.netnegahban.app.core.model.DiagnosisInputData): com.netnegahban.app.core.model.RecommendationsData? = try {
+        val out = uniffi.netnegahban_core.recommendNetwork(
+            uniffi.netnegahban_core.DiagnosisInputFfi(
+                transport = input.transport,
+                validated = input.validated,
+                captivePortal = input.captivePortal,
+                vpn = input.vpn,
+                roaming = input.roaming,
+                dataSaver = input.dataSaver,
+                signalPoor = input.signalPoor,
+                wifiCongested = input.wifiCongested,
+                dnsFailing = input.dnsFailing,
+                dnsSlow = input.dnsSlow,
+                pingHighUs = input.pingHighUs?.coerceAtLeast(0)?.toULong(),
+                jitterHigh = input.jitterHigh,
+                packetLossBp = input.packetLossBp?.coerceIn(0, 10_000)?.toUInt(),
+                backgroundConsumer = input.backgroundConsumer,
+                busyHour = input.busyHour,
+            ),
+        )
+        fun map(r: uniffi.netnegahban_core.RecommendationFfi) = com.netnegahban.app.core.model.RecommendationData(
+            id = r.id,
+            rationaleCauseIds = r.rationaleCauseIds,
+            expectedEffect = r.expectedEffect,
+            effort = r.effort,
+            risk = r.risk,
+            stepIds = r.stepIds,
+            deepLinkKind = r.deepLinkKind,
+        )
+        com.netnegahban.app.core.model.RecommendationsData(
+            primary = out.primary.map(::map),
+            more = out.more.map(::map),
+        )
+    } catch (_: Throwable) {
+        null
+    }
+
     fun detectOutageEpisodes(samples: List<com.netnegahban.app.core.model.OutageSampleData>): List<com.netnegahban.app.core.model.OutageEpisodeData> = try {
         uniffi.netnegahban_core.detectOutageEpisodes(
             samples.map { s ->

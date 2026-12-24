@@ -31,3 +31,18 @@ data class DiagnosisInputData(
     val backgroundConsumer: String? = null,
     val busyHour: Boolean = false,
 )
+
+data class RecommendationData(
+    val id: String,
+    val rationaleCauseIds: List<String>,
+    val expectedEffect: String,
+    val effort: String,
+    val risk: String,
+    val stepIds: List<String>,
+    val deepLinkKind: String,
+)
+
+data class RecommendationsData(
+    val primary: List<RecommendationData>,
+    val more: List<RecommendationData>,
+)
