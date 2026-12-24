@@ -1,2 +1,51 @@
 # Skill: animation-system
-Follow AGENTS.md golden rules. Small steps, tests first where feasible, honest numbers, fa-first strings, CI green + PROGRESS evidence before done. Heavy work on GitHub Actions.
+
+The lively layer: springs, micro-interactions on every interactive element, screen transitions,
+count-ups, gauge/ring morphs, skeletons — purposeful, capped durations, reduced-motion and weak-
+phone variants always.
+
+Golden rules from `AGENTS.md` always apply: beginner brain never hangs (max 3 main choices, spacious, tidy), lively animated UI with reduced-motion respected, Persian (fa, RTL) first with complete en/ru, honest numbers only, offline-first and private, extremely light on weak phones, stage done only with pushed commit + green CI + PROGRESS.md evidence, fix red CI first, heavy work on GitHub Actions only.
+
+## When to use (triggers)
+- Adding/changing any interactive component, transition, loading or state-change animation.
+- Motion-token changes; jank or reduced-motion defects.
+
+## Inputs to read first
+- docs/02-ui-ux-design-system.md, Motion tokens in ui/theme.
+- skills/compose-ui, skills/accessibility-rtl, skills/performance-budgets.
+
+## Workflow
+1. Pick motion from tokens: micro <=200ms, transitions <=350ms, springs with documented
+   stiffness/damping; no raw durations in feature code.
+2. Every button/card/chip/toggle/tab: press scale/spring + ripple, focus ring, disabled/loading
+   states; interruptible, rapid taps never queue.
+3. State changes animate meaning: count-up numbers, morph bars/rings/gauges, tick-in checklists,
+   gentle success draw; error shake-lite only, never aggressive.
+4. Screen transitions by relationship (shared-axis/fade-through); hero continuity for plan
+   ring/gauge where meaningful.
+5. Reduced motion: fade/instant alternatives via token override; confetti/stagger/blur off; test in
+   reduced mode.
+6. Weak-phone mode: stagger/blur/shadow trimmed, core feedback kept.
+7. Freeze animations in screenshot tests via token override; frame-test key flows.
+
+## Checklist (before claiming done)
+- [ ] No raw duration/easing outside Motion tokens (lint/grep clean).
+- [ ] Press feedback perceived <100ms; nothing delays the task.
+- [ ] Reduced-motion variant exists and is screenshot/UI tested.
+- [ ] Weak-phone variant defined; 60fps frame budget on key flows.
+- [ ] Animation communicates state/affordance; decorative-only motion removed.
+
+## Pitfalls (known traps in this domain)
+- Animation as decoration that slows beginners or hides state change.
+- Wobble-heavy springs feeling cheap; settle cleanly.
+- Layout-thrash animations (animating size/padding of large trees) causing jank.
+- Forgetting focus/hover states for keyboard/large-screen users.
+- Screenshot tests capturing mid-animation frames -> flaky diffs; freeze via tokens.
+
+## Verification
+- Component state screenshots (rest/pressed/focus/disabled/loading) green.
+- Reduced-motion screenshot set green; frame-timing within budget.
+- Manual artifact review: motion feels alive, not busy.
+
+## Update this skill
+After each stage that uses this skill, append one dated line under a `## Lessons learned` heading: what surprised you, what broke, what to do differently. Keep it factual and short; delete lessons that stop being true.

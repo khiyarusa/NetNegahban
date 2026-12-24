@@ -1,2 +1,41 @@
 # Skill: screenshot-qa
-Follow AGENTS.md golden rules. Small steps, tests first where feasible, honest numbers, fa-first strings, CI green + PROGRESS evidence before done. Heavy work on GitHub Actions.
+
+Visual QA via screenshot tests: fa RTL/en/ru, light/dark, font scales, states
+(content/empty/loading/error/permission), frozen animations, artifact review as acceptance evidence.
+
+Golden rules from `AGENTS.md` always apply: beginner brain never hangs (max 3 main choices, spacious, tidy), lively animated UI with reduced-motion respected, Persian (fa, RTL) first with complete en/ru, honest numbers only, offline-first and private, extremely light on weak phones, stage done only with pushed commit + green CI + PROGRESS.md evidence, fix red CI first, heavy work on GitHub Actions only.
+
+## When to use (triggers)
+- Any UI change; stage acceptance for UI stages; store asset generation.
+
+## Inputs to read first
+- skills/compose-ui, skills/accessibility-rtl, stage doc UX section, seeded fixture data.
+
+## Workflow
+1. Curate matrix: main screens x fa/en light/dark 1.0x; text-heavy +ru; key screens 1.3x/2.0x font
+   and reduced-motion; states per screen.
+2. Seed realistic fixture data (labelled demo, never shipped fake user data); freeze
+   animations/clocks via tokens/fakes for determinism.
+3. Upload artifacts every UI stage; actually review images for crowding, clipping, RTL errors,
+   hierarchy — passing diff is not review.
+4. Diff threshold tuned; intentional changes update baselines in same commit with explanation; flaky
+   frames fixed at source.
+5. Store screenshots generated from same fixtures at store sizes, fa primary.
+
+## Checklist (before claiming done)
+- [ ] fa RTL + en light/dark artifacts present and eyeballed.
+- [ ] Empty/loading/error/permission states captured for changed screens.
+- [ ] No clipped labels at 1.3x; main choices never ellipsized.
+- [ ] Baseline updates explained; no blanket accept-all-diffs.
+
+## Pitfalls (known traps in this domain)
+- Screenshot suite green but ugly/crowded — human/agent visual review required.
+- Mid-animation frames and real clocks causing flaky diffs.
+- Fixture data unrealistic (tiny numbers, short names) hiding overflow.
+
+## Verification
+- CI screenshot job green + artifact links in PROGRESS evidence.
+- Before/after pairs for polish stages recorded.
+
+## Update this skill
+After each stage that uses this skill, append one dated line under a `## Lessons learned` heading: what surprised you, what broke, what to do differently. Keep it factual and short; delete lessons that stop being true.

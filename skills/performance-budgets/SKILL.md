@@ -1,2 +1,47 @@
 # Skill: performance-budgets
-Follow AGENTS.md golden rules. Small steps, tests first where feasible, honest numbers, fa-first strings, CI green + PROGRESS evidence before done. Heavy work on GitHub Actions.
+
+Performance law for weak phones: cold start <1.5s, base APK <15MB, idle RAM <80MB, background <0.5%
+battery/day, 60fps animations, Rust bench regressions >10% fail — budgets are CI gates with measured
+numbers.
+
+Golden rules from `AGENTS.md` always apply: beginner brain never hangs (max 3 main choices, spacious, tidy), lively animated UI with reduced-motion respected, Persian (fa, RTL) first with complete en/ru, honest numbers only, offline-first and private, extremely light on weak phones, stage done only with pushed commit + green CI + PROGRESS.md evidence, fix red CI first, heavy work on GitHub Actions only.
+
+## When to use (triggers)
+- Any dependency/asset/font addition, startup path, animation, service sampling, or hot-path change.
+- Budget breach, jank, size growth, weak-phone mode work.
+
+## Inputs to read first
+- docs/06-performance-budgets.md, scripts/ci/budgets.env (single source), skills/rust-core,
+  skills/animation-system.
+
+## Workflow
+1. Measure before/after with CI gates: size report, startup trace, frame timing, criterion benches,
+   RAM/policy proxies; record numbers in PROGRESS.
+2. Weak-phone mode: decoration scales (stagger/blur/shadows/graph points/probe connections),
+   capability never removed; auto-detect + manual override.
+3. Startup: lazy init, defer Rust load, baseline profile maintained, R8/resource shrinking verified
+   with release smoke test.
+4. Hot paths Rust: preallocation, bounded concurrency, batching; UI: stable state, avoid
+   recomposition/overdraw/allocation in scroll/animation.
+5. Battery: event-driven over polling, sampling policy budgets property-tested, wake-locks
+   minimal/released, guardian opt-in.
+
+## Checklist (before claiming done)
+- [ ] Budgets enforcing and green; numbers (measured vs limit) in PROGRESS.
+- [ ] No threshold weakened silently; change justified + Amin-visible.
+- [ ] APK composition audited when size grows >200KB.
+- [ ] Baseline profile refreshed after major UI change.
+- [ ] Weak-mode screenshots/UI tests still pass.
+
+## Pitfalls (known traps in this domain)
+- Emulator proxy treated as real weak-device truth; keep headroom, label method/device.
+- CI perf noise -> weakening thresholds; use median-of-runs and trend comparison.
+- Font/asset bloat (unsubset weights, large images) sneaking past size gate per-ABI.
+- Animation jank from layout-thrash or blur on low-end GPUs.
+
+## Verification
+- Budget/bench/frame/size gates green in CI run cited in PROGRESS.
+- Audit table updated at stages 28/38 with measured numbers.
+
+## Update this skill
+After each stage that uses this skill, append one dated line under a `## Lessons learned` heading: what surprised you, what broke, what to do differently. Keep it factual and short; delete lessons that stop being true.

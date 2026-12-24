@@ -1,13 +1,77 @@
 name: CI
-on: [push, pull_request]
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   docs:
+    name: Documentation completeness
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Verify docs completeness
+
+      - name: Verify mandatory documents exist and are substantial
         run: |
-          test -f AGENTS.md && test -f PROGRESS.md && test -f prompts/master-prompt.md
-          ls docs/stages/stage-*.md | wc -l
-          grep -q "Amin" README.md
+          set -euo pipefail
+          for f in \
+            README.md AGENTS.md PROGRESS.md prompts/master-prompt.md \
+            docs/00-vision.md docs/01-architecture.md \
+            docs/02-ui-ux-design-system.md docs/03-measurement-science.md \
+            docs/04-iran-operators-plans.md docs/05-privacy-security.md \
+            docs/06-performance-budgets.md docs/07-testing-qa.md \
+            docs/08-release.md docs/09-auto-continue.md \
+            docs/10-deep-specification.md \
+            docs/11-rust-max-speed-and-tools.md \
+            docs/12-product-experience-blueprint.md \
+            docs/13-android-platform-and-measurement-research.md \
+            docs/14-engineering-excellence-playbook.md; do
+            test -s "$f" || { echo "missing or empty: $f"; exit 1; }
+            lines=$(wc -l < "$f")
+            echo "$lines $f"
+            test "$lines" -ge 40 || { echo "too shallow: $f ($lines lines)"; exit 1; }
+          done
+
+      - name: Verify all 40 stage specifications
+        run: |
+          set -euo pipefail
+          count=$(ls docs/stages/stage-*.md | wc -l)
+          echo "stage files: $count"
+          test "$count" -eq 40
+          for i in $(seq -w 0 39); do
+            f="docs/stages/stage-$i.md"
+            test -s "$f" || { echo "missing stage: $f"; exit 1; }
+            lines=$(wc -l < "$f")
+            test "$lines" -ge 60 || { echo "stage too shallow: $f ($lines lines)"; exit 1; }
+          done
+
+      - name: Verify agent skills
+        run: |
+          set -euo pipefail
+          count=$(ls skills/*/SKILL.md | wc -l)
+          echo "skill files: $count"
+          test "$count" -ge 18
+          for f in skills/*/SKILL.md; do
+            lines=$(wc -l < "$f")
+            test "$lines" -ge 40 || { echo "skill too shallow: $f ($lines lines)"; exit 1; }
+          done
+
+      - name: Verify product invariants in documentation
+        run: |
+          set -euo pipefail
+          grep -q "Amin · Telegram @mozrd" README.md
+          grep -q "Amin · Telegram @mozrd" AGENTS.md
+          grep -qi "Rust" docs/11-rust-max-speed-and-tools.md
+          grep -qi "Persian" AGENTS.md
+          total=$(find . -path ./.git -prune -o -name '*.md' -print0 | xargs -0 wc -l | tail -1 | awk '{print $1}')
+          echo "total markdown lines: $total"
+          test "$total" -ge 8000 || { echo "documentation set too shallow: $total lines"; exit 1; }
           echo docs-ok

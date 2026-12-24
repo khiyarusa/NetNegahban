@@ -1,2 +1,47 @@
 # Skill: error-states
-Follow AGENTS.md golden rules. Small steps, tests first where feasible, honest numbers, fa-first strings, CI green + PROGRESS evidence before done. Heavy work on GitHub Actions.
+
+Designed failure: every screen/feature has loading, empty, error, permission-denied, offline,
+partial states in plain Persian with cause + next step; no crashes, blank screens, raw exceptions,
+or fake zeros.
+
+Golden rules from `AGENTS.md` always apply: beginner brain never hangs (max 3 main choices, spacious, tidy), lively animated UI with reduced-motion respected, Persian (fa, RTL) first with complete en/ru, honest numbers only, offline-first and private, extremely light on weak phones, stage done only with pushed commit + green CI + PROGRESS.md evidence, fix red CI first, heavy work on GitHub Actions only.
+
+## When to use (triggers)
+- Any feature touching network, permissions, storage, FFI, service, import.
+- Crash/ANR/beta defect fixes.
+
+## Inputs to read first
+- docs/01 failure modes, docs/10 section 14 edge cases, skills/privacy-offline,
+  skills/accessibility-rtl.
+
+## Workflow
+1. Enumerate failure modes per feature before coding: airplane, no SIM, dual-SIM, VPN, captive
+   portal, IPv6-only, DNS hijack, metered, roaming, permission denied/revoked, process death,
+   rotation, low battery, Doze, OEM killers, clock/Jalali boundaries.
+2. Map Rust CoreError codes to localized plain messages with retry/next-step; raw strings/stack
+   traces never reach UI.
+3. Partial results labelled partial (ناتمام); unavailable metrics labelled unavailable; estimates
+   labelled estimates; never fake zero/success.
+4. Retry actually retries; deep-link fallbacks have manual-path text; denied permission keeps app
+   useful.
+5. Crash safety: catch_unwind at FFI, local crash capture user-shared, safe-mode after repeated
+   crashes, migration fallback with honest message.
+
+## Checklist (before claiming done)
+- [ ] Every failure mode has designed state + screenshot/fixture test.
+- [ ] Error copy: what happened, why likely, what to do — three short lines max, fa first.
+- [ ] No blank screen, infinite spinner, or dead button path exists.
+- [ ] State survives rotation/process death correctly.
+
+## Pitfalls (known traps in this domain)
+- Generic 'خطایی رخ داد' with no cause or next step.
+- Treating permission denial as fatal wall instead of degraded mode.
+- Hiding partial failure inside a success-looking result.
+- Retry button that only dismisses the error.
+
+## Verification
+- State screenshot matrix green; error-path UI tests green.
+- Forced-failure fixtures (offline/captive/denied) exercised in CI.
+
+## Update this skill
+After each stage that uses this skill, append one dated line under a `## Lessons learned` heading: what surprised you, what broke, what to do differently. Keep it factual and short; delete lessons that stop being true.

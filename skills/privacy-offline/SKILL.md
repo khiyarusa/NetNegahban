@@ -1,2 +1,46 @@
 # Skill: privacy-offline
-Follow AGENTS.md golden rules. Small steps, tests first where feasible, honest numbers, fa-first strings, CI green + PROGRESS evidence before done. Heavy work on GitHub Actions.
+
+Offline-first privacy law: no tracking/analytics/ads/account/cloud, minimal explained permissions,
+local storage, user-initiated export, network only for labelled user-started tests, one-tap wipe.
+
+Golden rules from `AGENTS.md` always apply: beginner brain never hangs (max 3 main choices, spacious, tidy), lively animated UI with reduced-motion respected, Persian (fa, RTL) first with complete en/ru, honest numbers only, offline-first and private, extremely light on weak phones, stage done only with pushed commit + green CI + PROGRESS.md evidence, fix red CI first, heavy work on GitHub Actions only.
+
+## When to use (triggers)
+- Any dependency, permission, network call, storage, export, logging, or crash-report change.
+- Privacy screen/inventory/store data-safety updates.
+
+## Inputs to read first
+- docs/05-privacy-security.md inventory, AGENTS.md rule 11, skills/ci-github-actions (gates).
+
+## Workflow
+1. Before adding: ask what data, why, where stored, retention, what leaves device; if answer
+   includes a server/account/tracker, stop — redesign offline.
+2. Permissions minimal, educated before ask (why/what/never/revoke), degrade gracefully when denied;
+   manifest snapshot vs docs table.
+3. Network call sites enumerated with user-action trigger; endpoints allowlisted and shown to user
+   by name/city; cleartext off except documented test need; TLS validation never disabled.
+4. Dependencies audited: banned SDK list, cargo audit, Gradle vuln check, licence check; transitive
+   additions reviewed.
+5. Logs/reports scrubbed: no IMEI/IMSI/SSID/BSSID/IP/identifiers; crash reports local + user-shared
+   only.
+6. Wipe/export completeness: new data store must join wipe + export + inventory in same stage.
+
+## Checklist (before claiming done)
+- [ ] Data inventory + in-app privacy screen updated same commit.
+- [ ] CI privacy gates green (banned deps, endpoints, cleartext, log scan).
+- [ ] Permission table matches manifest snapshot.
+- [ ] Wipe test covers new store; export privacy-scrub test passes.
+- [ ] No analytics/ads/account/cloud introduced, directly or transitively.
+
+## Pitfalls (known traps in this domain)
+- Helpful SDK that phones home (crash/analytics/fonts) — banned regardless of convenience.
+- Neighbour SSID/BSSID or precise location leaking into history/export/logs.
+- Backup rules silently cloud-backing sensitive data; set extraction rules deliberately.
+- Consent banner theatre for tracking that must simply not exist.
+
+## Verification
+- Privacy CI gates + wipe/export tests green; inventory diff reviewed.
+- PROGRESS states data/permission/endpoint changes explicitly, or 'none'.
+
+## Update this skill
+After each stage that uses this skill, append one dated line under a `## Lessons learned` heading: what surprised you, what broke, what to do differently. Keep it factual and short; delete lessons that stop being true.

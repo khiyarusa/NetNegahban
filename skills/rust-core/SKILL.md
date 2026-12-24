@@ -1,2 +1,61 @@
 # Skill: rust-core
-Follow AGENTS.md golden rules. Small steps, tests first where feasible, honest numbers, fa-first strings, CI green + PROGRESS evidence before done. Heavy work on GitHub Actions.
+
+Own the Rust core: workspace/crate boundaries, UniFFI FFI, error model, hot-path performance (zero-
+alloc probe loops, preallocated buffers, tokio bounded concurrency), and deterministic testability.
+Kotlin is UI/platform only; all measurement/statistics/diagnosis/plan math lives here.
+
+Golden rules from `AGENTS.md` always apply: beginner brain never hangs (max 3 main choices, spacious, tidy), lively animated UI with reduced-motion respected, Persian (fa, RTL) first with complete en/ru, honest numbers only, offline-first and private, extremely light on weak phones, stage done only with pushed commit + green CI + PROGRESS.md evidence, fix red CI first, heavy work on GitHub Actions only.
+
+## When to use (triggers)
+- Any change under core/ or to the FFI surface.
+- New measurement, statistics, diagnosis, plan, export, or aggregation logic.
+- Performance regression, panic, or error-mapping issue crossing FFI.
+- Dependency addition to Rust workspace (size/audit review).
+
+## Inputs to read first
+- AGENTS.md, docs/01-architecture.md, docs/11-rust-max-speed-and-tools.md.
+- Current crate docs (lib.rs ownership boundaries) and error-code snapshot.
+- Stage doc for the work; skills/performance-budgets and skills/privacy-offline.
+
+## Workflow
+1. Place logic in the owning crate (nn-core types/errors, nn-stats, nn-measure, nn-diagnosis, nn-
+   plan, nn-ffi only for boundary). If placement is unclear, extend crate docs first.
+2. Design pure functions with injected clock/RNG/transport traits; no SystemTime, no Android types,
+   no I/O in pure logic.
+3. Use newtypes for units (Bytes, BitsPerSecond, Millis, Percent); checked constructors; reject
+   NaN/inf/negative at boundaries.
+4. Hot paths: preallocate buffers/ring buffers, no allocation in probe loops, bounded tokio
+   concurrency, batch FFI callbacks (<=30/s to UI), never per-sample JNI crossings.
+5. Errors: add CoreError variant/code only append-only; map to i18n key; catch_unwind at every FFI
+   entry; panic becomes Internal with correlation id.
+6. Tests first where feasible: unit + proptest vs naive reference, boundary values, malformed inputs
+   never panic.
+7. Bench hot paths with criterion; compare baseline; >10% regression blocks.
+8. Run fmt/clippy -D warnings/test/audit in CI; check .so size per ABI impact.
+
+## Checklist (before claiming done)
+- [ ] Crate boundary respected; no measurement logic leaked into Kotlin.
+- [ ] FFI version bumped if surface changed; generated bindings regenerated, not hand-edited.
+- [ ] Error codes append-only; snapshot test updated deliberately.
+- [ ] No allocation in probe loop; buffers preallocated; concurrency bounded.
+- [ ] Property tests cover parsers/validators/statistics touched.
+- [ ] cargo audit clean; new deps size/licence justified in PROGRESS.
+- [ ] Bench baseline compared; regression explained or fixed.
+
+## Pitfalls (known traps in this domain)
+- panic=abort + catch_unwind interaction assumed instead of tested on target.
+- Unit mix-ups MB vs Mb, ms vs s — newtypes exist; bypassing them with raw f64 reintroduces the bug
+  class.
+- Allocating Vec/String per sample in probe loops: invisible in tests, fatal on weak phones.
+- Returning raw Rust error strings to UI instead of code+i18n key (breaks fa/en/ru and leaks
+  internals).
+- Adding a heavy crate for a small need: check APK/.so size and audit surface first.
+- Blocking tokio runtime with CPU work or unbounded task spawning per connection.
+
+## Verification
+- CI rust job green: fmt, clippy, test, audit, bench artifact.
+- FFI smoke test loads .so and calls ffi_version; panic-boundary test passes.
+- PROGRESS cites bench/size deltas when hot path or deps changed.
+
+## Update this skill
+After each stage that uses this skill, append one dated line under a `## Lessons learned` heading: what surprised you, what broke, what to do differently. Keep it factual and short; delete lessons that stop being true.

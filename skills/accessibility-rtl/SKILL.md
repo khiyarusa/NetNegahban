@@ -1,2 +1,45 @@
 # Skill: accessibility-rtl
-Follow AGENTS.md golden rules. Small steps, tests first where feasible, honest numbers, fa-first strings, CI green + PROGRESS evidence before done. Heavy work on GitHub Actions.
+
+Accessibility + RTL correctness: TalkBack-complete fa/en/ru flows, reduced motion, large text to 2x,
+AA contrast, >=48dp targets, RTL mirroring rules, bidi safety for Latin identifiers inside Persian.
+
+Golden rules from `AGENTS.md` always apply: beginner brain never hangs (max 3 main choices, spacious, tidy), lively animated UI with reduced-motion respected, Persian (fa, RTL) first with complete en/ru, honest numbers only, offline-first and private, extremely light on weak phones, stage done only with pushed commit + green CI + PROGRESS.md evidence, fix red CI first, heavy work on GitHub Actions only.
+
+## When to use (triggers)
+- Any screen/component/string/layout change.
+- Locale, numerals, font, motion, or chart/gauge changes.
+
+## Inputs to read first
+- docs/02-ui-ux-design-system.md, skills/compose-ui, skills/animation-system.
+
+## Workflow
+1. Semantics with layout: descriptions fa/en/ru, roles/headings, focus order mirrors visual RTL
+   order, live regions throttled (phase/result, not samples).
+2. Charts/gauges get text summary (verdict, min/max/trend); status icon+text never colour-alone;
+   contrast pairs computed AA in tests.
+3. Large text 1.3x/2.0x screenshot matrix main screens; no clipped main actions; scroll where
+   needed, spaciousness kept.
+4. Reduced motion via Motion tokens + in-app toggle; fade/instant alternatives tested.
+5. RTL rules: layout mirrors, directional icons mirror, charts/gauges/media controls deliberate;
+   bidi-isolate IP/host/SSID/numbers; Persian/Arabic letter variants in search.
+6. Plurals per locale rules; long ru strings wrap, never ellipsis main choices.
+
+## Checklist (before claiming done)
+- [ ] TalkBack flow story = visual story, verdict first.
+- [ ] Font-scale + reduced-motion screenshots reviewed.
+- [ ] Contrast computed tests green; targets >=48dp tested.
+- [ ] MissingTranslation/HardcodedText lint errors = zero.
+- [ ] Numerals formatter applied; bidi fixtures render correctly.
+
+## Pitfalls (known traps in this domain)
+- Content descriptions in English only or missing on icon buttons.
+- Focus order LTR inside RTL screen; dialogs trapping focus.
+- 2x font + small screen + fa long strings combined case untested.
+- Colour-blind unsafe chart palettes; simulate deuteranopia.
+
+## Verification
+- Semantics/UI tests + font/motion matrix green; artifacts reviewed.
+- Audit stages 25/37 checklists signed with evidence.
+
+## Update this skill
+After each stage that uses this skill, append one dated line under a `## Lessons learned` heading: what surprised you, what broke, what to do differently. Keep it factual and short; delete lessons that stop being true.

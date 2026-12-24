@@ -1,2 +1,45 @@
 # Skill: release-packaging
-Follow AGENTS.md golden rules. Small steps, tests first where feasible, honest numbers, fa-first strings, CI green + PROGRESS evidence before done. Heavy work on GitHub Actions.
+
+Release engineering: semver/versionCode, APK splits + AAB, R8/baseline profile, SHA256SUMS, fa/en
+changelog, signing owner runbook, store assets/declarations, verified install of published files.
+
+Golden rules from `AGENTS.md` always apply: beginner brain never hangs (max 3 main choices, spacious, tidy), lively animated UI with reduced-motion respected, Persian (fa, RTL) first with complete en/ru, honest numbers only, offline-first and private, extremely light on weak phones, stage done only with pushed commit + green CI + PROGRESS.md evidence, fix red CI first, heavy work on GitHub Actions only.
+
+## When to use (triggers)
+- Release/pre-release tags, version bumps, signing/store preparation.
+- Changelog, README download, or asset changes.
+
+## Inputs to read first
+- docs/08-release.md, stage 31/34/35 docs, skills/ci-github-actions, skills/privacy-offline (data-
+  safety).
+
+## Workflow
+1. Pre-tag checklist: stages evidence complete, P0/P1 zero, budgets/audits green, version monotonic,
+   changelog fa/en final with known limitations.
+2. Tag vX.Y.Z on green-CI commit only; pipeline builds splits+AAB, checksums generated+verified,
+   release created with install guidance (which APK: arm64 most phones).
+3. Signing secrets only in release job; absent key = clearly labelled unsigned release, never fake-
+   signed; owner runbook for keystore backup + Play/Cafe Bazaar/Myket.
+4. Post-publish verification: download assets, verify SHA256SUMS, install exact files on emulator,
+   smoke (launch/home/ffi), upgrade-with-data test.
+5. Never replace published assets silently; hotfix = new patch version through same pipeline.
+
+## Checklist (before claiming done)
+- [ ] Tag == green commit; checksums verify post-download.
+- [ ] Asset sizes within budget; mapping archived; baseline profile included.
+- [ ] Changelog claims match capability; limitations honest; signing status labelled.
+- [ ] Store assets/descriptions/data-safety from privacy inventory, fa primary.
+- [ ] PROGRESS cites release URL, SHA, run, asset sizes, smoke results.
+
+## Pitfalls (known traps in this domain)
+- Moving tag/replacing assets after publish without version bump.
+- versionCode non-monotonic blocking upgrades.
+- R8 breaking UniFFI/reflection untested in release build; smoke release APK, not debug.
+- Store declarations inconsistent with actual permissions/data (rejection + trust).
+
+## Verification
+- Published-asset install/upgrade smoke green; apksigner verify output recorded.
+- Release page fa/en readable; checksum one-liner works.
+
+## Update this skill
+After each stage that uses this skill, append one dated line under a `## Lessons learned` heading: what surprised you, what broke, what to do differently. Keep it factual and short; delete lessons that stop being true.

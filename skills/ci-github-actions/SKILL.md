@@ -1,2 +1,48 @@
 # Skill: ci-github-actions
-Follow AGENTS.md golden rules. Small steps, tests first where feasible, honest numbers, fa-first strings, CI green + PROGRESS evidence before done. Heavy work on GitHub Actions.
+
+GitHub Actions as the only heavy builder: gated jobs
+(docs/rust/android/screenshots/size/perf/security/privacy), caching, matrix, release pipeline, red-
+CI fix-first discipline on the weak 2GB build server.
+
+Golden rules from `AGENTS.md` always apply: beginner brain never hangs (max 3 main choices, spacious, tidy), lively animated UI with reduced-motion respected, Persian (fa, RTL) first with complete en/ru, honest numbers only, offline-first and private, extremely light on weak phones, stage done only with pushed commit + green CI + PROGRESS.md evidence, fix red CI first, heavy work on GitHub Actions only.
+
+## When to use (triggers)
+- Workflow changes, new gates, flaky/red CI, release pipeline work.
+- Any stage completion claim (CI evidence required).
+
+## Inputs to read first
+- AGENTS.md rules 7/8/10, docs/07-testing-qa.md, docs/08-release.md, scripts/ci/*.
+
+## Workflow
+1. Jobs least-privilege permissions, timeouts, pinned actions/toolchains (JDK/Rust), concurrency
+   cancel for PRs never main.
+2. Path filters for speed, full run on main before stage counts done; caches keyed on lockfiles,
+   never across trust boundaries.
+3. Gates real or labelled reporting-only with enforcing stage named; stub always-pass jobs
+   forbidden.
+4. Red CI: read real log (gh run view --log-failed), fix first before new stage, never weaken
+   tests/thresholds silently, fix is its own commit, PROGRESS cites green SHA.
+5. Artifacts: screenshots, benches, size reports, mapping files; failure output names gate + fix
+   hint.
+6. Release job only place with write permission; tag must equal green commit; checksums verified in-
+   job.
+
+## Checklist (before claiming done)
+- [ ] Workflow actionlint clean; every job timeout + permissions set.
+- [ ] Secrets only in release job; fork PRs safe without secrets.
+- [ ] CI wall time within budget; caching effective and correct.
+- [ ] Flaky quarantine expiry-dated with issue; assertions never auto-retried to green.
+- [ ] PROGRESS cites run id/URL + SHA for stage completion.
+
+## Pitfalls (known traps in this domain)
+- Heavy local builds on 2GB server instead of CI (OOM, false results).
+- Cache poisoning/stale cache false green; key on lockfile hashes.
+- Path filters hiding breakage on main; full main run required.
+- Deleting/quarantining failing test to get green without expiry/issue.
+
+## Verification
+- gh run list/view shows green on exact stage commit.
+- Artifacts present (screenshots/bench/size) for UI/perf stages.
+
+## Update this skill
+After each stage that uses this skill, append one dated line under a `## Lessons learned` heading: what surprised you, what broke, what to do differently. Keep it factual and short; delete lessons that stop being true.

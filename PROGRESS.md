@@ -1,5 +1,18 @@
 # PROGRESS
 
+Evidence ledger for NetNegahban stages 00–39.
+
+Rules:
+
+- A stage becomes `done` only with a pushed commit, green CI on that exact commit,
+  and concrete evidence in its row. An agent claim alone is never evidence.
+- Evidence names the deliverable proof: test counts, screenshot artifact names,
+  benchmark/budget results, APK/AAB artifact names and checksums, or release URL.
+- Red CI is fixed before any new stage. Parked bugs are recorded here with the
+  stage, symptom, evidence and next independent task.
+- Documentation baseline: `docs/00`–`docs/14`, stage specifications 00–39,
+  18 agent skills in `skills/`, `AGENTS.md` and `prompts/master-prompt.md`.
+
 | Stage | Status | Commit | CI | Evidence |
 |---|---|---|---|---|
 | 00 Repo, CI, docs skeleton, quality gates | pending | | | |
