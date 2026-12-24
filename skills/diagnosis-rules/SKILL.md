@@ -50,3 +50,4 @@ After each stage that uses this skill, append one dated line under a `## Lessons
 
 ## Lessons learned
 2026-12-24 (stage 17): Keep rules ranked by explicit score, cap top causes, return stable ids + evidence values + fix ids; Kotlin owns all localized wording; healthy is first-class empty report.
+2026-12-24 (stage 18): Recommendations derive from diagnosis cause ids, dedupe by id, cap primary at 3 and put rest under More; every recommendation carries effort/risk/expected effect and a verify step.
