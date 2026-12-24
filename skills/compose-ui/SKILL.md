@@ -63,3 +63,5 @@ After each stage that uses this skill, append one dated line under a `## Lessons
 ## Lessons learned
 
 2026-12-24 (stage 02): Compose screenshots under Robolectric hung on captureToImage() forceRedraw; drawing `activity.window.decorView` into a Bitmap with `@GraphicsMode(NATIVE)` produced real 822x1782 PNGs. Host JNA tests need the desktop `jnidispatch.so`: Android JNA AAR has only Android .so, so extract linux-x86-64 lib from the plain JNA jar via Gradle and set `jna.boot.library.path`. Keep `uniffi` CLI feature out of the default cdylib dependencies (added as feature later) to avoid compiling bindgen into every Android ABI.
+
+2026-12-24 (stage 03): Locale override uses DataStore read in `attachBaseContext` + Activity recreate; onboarding step must persist separately so recreate does not reset flow. Numerals map only in `Formatters.digits`, keeping stored/FFI values ASCII; bidi isolation via U+2066/U+2069 verified in screenshot fixture.
