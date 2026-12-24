@@ -207,7 +207,7 @@ async fn spawn_upload_server() -> (u16, tokio::task::JoinHandle<()>) {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn upload_completes_with_cap_and_positive_rate() {
+async fn upload_completes_with_cap_and_protocol() {
     use nn_measure::throughput::UploadConfig;
     use nn_measure::upload::upload_async;
     let (port, _server) = spawn_upload_server().await;
@@ -231,6 +231,6 @@ async fn upload_completes_with_cap_and_positive_rate() {
     // Loopback kernel buffers absorb small uploads faster than the shaped reader,
     // so this fixture verifies protocol completion + cap accounting; shaped-rate
     // statistics are covered by nn-stats tests and the download fixture.
-    assert!(result.samples >= 1);
-    assert!(result.upload_bps <= u64::MAX);
+    assert!(result.duration_ms > 0);
+    assert!(result.connections_peak >= 1);
 }
