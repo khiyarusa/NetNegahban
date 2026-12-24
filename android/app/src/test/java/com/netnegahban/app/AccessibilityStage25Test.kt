@@ -2,6 +2,8 @@ package com.netnegahban.app
 
 import android.content.Context
 import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -43,7 +45,7 @@ class AccessibilityStage25Test {
                 NnChip(text = "تست", selected = true, onClick = {})
             }
         }
-        val bounds = compose.onNodeWithText("تست").fetchSemanticsNode().boundsInRoot
+        val bounds = compose.onNode(hasText("تست") and hasClickAction()).fetchSemanticsNode().boundsInRoot
         assertTrue("chip width ${bounds.width} < 96px", bounds.width >= 96f)
         assertTrue("chip height ${bounds.height} < 96px", bounds.height >= 96f)
     }
