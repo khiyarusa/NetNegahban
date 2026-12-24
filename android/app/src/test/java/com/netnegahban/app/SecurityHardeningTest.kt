@@ -58,26 +58,25 @@ class SecurityHardeningTest {
         val factory = javax.xml.parsers.DocumentBuilderFactory.newInstance()
         val doc = factory.newDocumentBuilder().parse(manifest)
         val application = doc.getElementsByTagName("application").item(0) as org.w3c.dom.Element
-        val androidNs = "http://schemas.android.com/apk/res/android"
-        assertEquals("false", application.getAttributeNS(androidNs, "allowBackup"))
-        assertEquals("@xml/network_security_config", application.getAttributeNS(androidNs, "networkSecurityConfig"))
+        assertEquals("false", application.getAttribute("android:allowBackup"))
+        assertEquals("@xml/network_security_config", application.getAttribute("android:networkSecurityConfig"))
         for (tag in listOf("activity", "service", "receiver", "provider")) {
             val nodes = doc.getElementsByTagName(tag)
             for (i in 0 until nodes.length) {
                 val node = nodes.item(i) as org.w3c.dom.Element
-                val name = node.getAttributeNS(androidNs, "name")
-                val exported = node.getAttributeNS(androidNs, "exported")
+                val name = node.getAttribute("android:name")
+                val exported = node.getAttribute("android:exported")
                 assertTrue("$tag $name must declare explicit exported", exported == "true" || exported == "false")
                 assertEquals("$tag $name exported mismatch", name in ALLOWED_EXPORTED[tag].orEmpty(), exported == "true")
                 if (tag == "provider") {
                     assertEquals("false", exported)
-                    assertEquals("true", node.getAttributeNS(androidNs, "grantUriPermissions"))
+                    assertEquals("true", node.getAttribute("android:grantUriPermissions"))
                 }
                 if (name.endsWith("GuardianTileService")) {
-                    assertEquals("android.permission.BIND_QUICK_SETTINGS_TILE", node.getAttributeNS(androidNs, "permission"))
+                    assertEquals("android.permission.BIND_QUICK_SETTINGS_TILE", node.getAttribute("android:permission"))
                 }
                 if (name.endsWith("BootReceiver")) {
-                    assertEquals(android.Manifest.permission.RECEIVE_BOOT_COMPLETED, node.getAttributeNS(androidNs, "permission"))
+                    assertEquals(android.Manifest.permission.RECEIVE_BOOT_COMPLETED, node.getAttribute("android:permission"))
                 }
             }
         }
