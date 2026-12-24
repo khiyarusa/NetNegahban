@@ -85,6 +85,8 @@ fun HomeScreen(
     actions: HomeActions,
     modifier: Modifier = Modifier,
     connectionStatus: String? = null,
+    showCoachMarks: Boolean = false,
+    onDismissCoachMarks: () -> Unit = {},
 ) {
     val motion = LocalMotionEnabled.current
     var visible by remember { mutableStateOf(!motion) }
@@ -129,6 +131,15 @@ fun HomeScreen(
                     text = stringResource(R.string.home_tagline),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
+        if (showCoachMarks) {
+            item(key = "coach_marks") {
+                CoachMarksCard(
+                    onDismiss = onDismissCoachMarks,
+                    modifier = Modifier.alpha(entryAlpha),
                 )
             }
         }

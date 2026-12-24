@@ -138,10 +138,10 @@ jobs:
         run: |
           set -euo pipefail
           cargo build -p nn-ffi --locked
-          cargo run -p nn-ffi --bin uniffi-bindgen -- generate \
+          cargo run -p nn-ffi --features cli --bin uniffi-bindgen -- generate \
             --library target/debug/libnetnegahban_core.so \
             --language kotlin --out-dir ../build/bindings-a
-          cargo run -p nn-ffi --bin uniffi-bindgen -- generate \
+          cargo run -p nn-ffi --features cli --bin uniffi-bindgen -- generate \
             --library target/debug/libnetnegahban_core.so \
             --language kotlin --out-dir ../build/bindings-b
           diff -ru ../build/bindings-a ../build/bindings-b
@@ -178,7 +178,7 @@ jobs:
     permissions:
       contents: read
     env:
-      NDK_VERSION: 27.2.12479018
+      NDK_VERSION: 27.3.13750724
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
       ANDROID_HOME: /usr/local/lib/android/sdk
     steps:
@@ -207,7 +207,13 @@ jobs:
             SDKMANAGER="$(find "$ANDROID_SDK_ROOT/cmdline-tools" -name sdkmanager -type f | head -1)"
           fi
           yes | "$SDKMANAGER" --licenses >/dev/null || true
-          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" "ndk;${NDK_VERSION}" "platform-tools"
+          packages=()
+          [ -d "$ANDROID_SDK_ROOT/platforms/android-35" ] || packages+=("platforms;android-35")
+          [ -d "$ANDROID_SDK_ROOT/build-tools/35.0.0" ] || packages+=("build-tools;35.0.0")
+          [ -d "$ANDROID_SDK_ROOT/ndk/${NDK_VERSION}" ] || packages+=("ndk;${NDK_VERSION}")
+          if [ "${#packages[@]}" -gt 0 ]; then
+            "$SDKMANAGER" "${packages[@]}"
+          fi
           echo "ANDROID_NDK_HOME=${ANDROID_SDK_ROOT}/ndk/${NDK_VERSION}" >> "$GITHUB_ENV"
       - name: Install cargo-ndk
         uses: taiki-e/install-action@v2

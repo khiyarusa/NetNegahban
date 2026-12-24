@@ -4,6 +4,8 @@
     <!-- INTERNET is used only for user-started tests (speed/ping/DNS), never background tracking. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Explained on onboarding card before request; app works without it. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:allowBackup="false"

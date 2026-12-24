@@ -9,7 +9,7 @@ echo "::group::Host FFI library + Kotlin bindings"
 cargo build -p nn-ffi --locked
 rm -rf "$ROOT/android/generated/uniffi"
 mkdir -p "$ROOT/android/generated/uniffi"
-cargo run -p nn-ffi --bin uniffi-bindgen -- generate \
+cargo run -p nn-ffi --features cli --bin uniffi-bindgen -- generate \
   --library target/debug/libnetnegahban_core.so \
   --language kotlin --out-dir "$ROOT/android/generated/uniffi"
 test -s "$ROOT/android/generated/uniffi/uniffi/netnegahban_core/netnegahban_core.kt"

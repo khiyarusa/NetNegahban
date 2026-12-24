@@ -1,20 +1,32 @@
 package com.netnegahban.app.ui
 
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -24,10 +36,14 @@ import com.netnegahban.app.R
 import com.netnegahban.app.core.data.AppLanguage
 import com.netnegahban.app.core.data.AppSettings
 import com.netnegahban.app.core.data.NumeralStyle
+import com.netnegahban.app.core.data.OnboardingPolicy
 import com.netnegahban.app.core.data.SettingsRepository
+import com.netnegahban.app.core.platform.PermissionPlatform
+import com.netnegahban.app.core.platform.PermissionSnapshot
 import com.netnegahban.app.ui.home.HomeActions
 import com.netnegahban.app.ui.home.HomeScreen
 import com.netnegahban.app.ui.i18n.LocalAppSettings
+import com.netnegahban.app.ui.onboarding.OnboardingScreen
 import com.netnegahban.app.ui.screens.PlaceholderScreen
 import com.netnegahban.app.ui.settings.SettingsScreen
 import com.netnegahban.app.ui.theme.LocalMotionEnabled
@@ -52,23 +68,84 @@ object Routes {
 fun NetNegahbanRoot(onLanguageChanged: () -> Unit = {}) {
     val context = LocalContext.current
     val repository = remember(context.applicationContext) { SettingsRepository(context.applicationContext) }
-    val settings by repository.settings.collectAsStateWithLifecycle(initialValue = AppSettings())
+    val settingsState by repository.settings.collectAsStateWithLifecycle(initialValue = null)
     val scope = rememberCoroutineScope()
     val motion = systemAnimationsEnabled()
+    var permissions by remember { mutableStateOf(PermissionPlatform.snapshot(context)) }
+    val refreshPermissions: () -> Unit = { permissions = PermissionPlatform.snapshot(context) }
+
+    val notificationLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { refreshPermissions() }
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) refreshPermissions()
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
     NetNegahbanTheme(motionEnabled = motion) {
-        CompositionLocalProvider(LocalAppSettings provides settings) {
-            NetNegahbanApp(
-                settings = settings,
-                onLanguageChange = { language: AppLanguage ->
-                    scope.launch {
-                        repository.setLanguage(language)
-                        onLanguageChanged()
-                    }
-                },
-                onNumeralsChange = { style: NumeralStyle ->
-                    scope.launch { repository.setNumerals(style) }
-                },
-            )
+        val settings = settingsState
+        if (settings == null) {
+            // Preferences load is a tiny local read; render theme background only to avoid a
+            // wrong-language or onboarding flash during the first frames.
+            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
+        } else {
+            CompositionLocalProvider(LocalAppSettings provides settings) {
+                if (OnboardingPolicy.shouldShowOnboarding(settings.onboardingVersion)) {
+                    OnboardingScreen(
+                        settings = settings,
+                        permissions = permissions,
+                        initialStep = settings.onboardingStep,
+                        onStepChange = { step -> scope.launch { repository.setOnboardingStep(step) } },
+                        onLanguageChange = { language: AppLanguage ->
+                            scope.launch {
+                                repository.setLanguage(language)
+                                onLanguageChanged()
+                            }
+                        },
+                        onNumeralsChange = { style: NumeralStyle ->
+                            scope.launch { repository.setNumerals(style) }
+                        },
+                        onRequestUsageAccess = { PermissionPlatform.openUsageAccessSettings(context) },
+                        onRequestNotifications = {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                true
+                            } else {
+                                PermissionPlatform.openNotificationSettings(context)
+                            }
+                        },
+                        onRequestLocation = { PermissionPlatform.openLocationSettings(context) },
+                        onFinish = {
+                            scope.launch {
+                                repository.completeOnboarding()
+                                refreshPermissions()
+                            }
+                        },
+                    )
+                } else {
+                    NetNegahbanApp(
+                        settings = settings,
+                        onLanguageChange = { language: AppLanguage ->
+                            scope.launch {
+                                repository.setLanguage(language)
+                                onLanguageChanged()
+                            }
+                        },
+                        onNumeralsChange = { style: NumeralStyle ->
+                            scope.launch { repository.setNumerals(style) }
+                        },
+                        showCoachMarks = !settings.coachMarksDismissed,
+                        onDismissCoachMarks = {
+                            scope.launch { repository.dismissCoachMarks() }
+                        },
+                    )
+                }
+            }
         }
     }
 }
@@ -79,6 +156,8 @@ fun NetNegahbanApp(
     settings: AppSettings = AppSettings(),
     onLanguageChange: (AppLanguage) -> Unit = {},
     onNumeralsChange: (NumeralStyle) -> Unit = {},
+    showCoachMarks: Boolean = false,
+    onDismissCoachMarks: () -> Unit = {},
 ) {
     val motion = LocalMotionEnabled.current
     val transitionMs = if (motion) NnMotion.TRANSITION_MS else 0
@@ -104,6 +183,8 @@ fun NetNegahbanApp(
                         onDns = { navController.navigate(Routes.DNS) },
                         onSettings = { navController.navigate(Routes.SETTINGS) },
                     ),
+                    showCoachMarks = showCoachMarks,
+                    onDismissCoachMarks = onDismissCoachMarks,
                 )
             }
             composable(Routes.SPEED) {
