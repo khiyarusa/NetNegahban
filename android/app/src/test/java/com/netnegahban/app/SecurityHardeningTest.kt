@@ -25,6 +25,15 @@ import org.robolectric.annotation.Config
 class SecurityHardeningTest {
     private val context: Context get() = ApplicationProvider.getApplicationContext()
 
+    private companion object {
+        val ALLOWED_EXPORTED = mapOf(
+            "activity" to setOf(".MainActivity"),
+            "service" to setOf(".tile.GuardianTileService"),
+            "receiver" to setOf(".service.BootReceiver"),
+            "provider" to emptySet(),
+        )
+    }
+
     @Test
     fun routeForDestinationAllowlistsOnlyKnownDestinations() {
         assertEquals(Routes.SPEED, MainActivity.routeForDestination(MainActivity.DESTINATION_SPEED))
@@ -43,29 +52,35 @@ class SecurityHardeningTest {
     }
 
     @Test
-    fun exportedComponentsMatchAuditedAllowlist() {
-        val pm = context.packageManager
-        val pkg = context.packageName
-        val activityInfo = pm.getPackageInfo(pkg, PackageManager.GET_ACTIVITIES)
-        val activities = activityInfo.activities ?: emptyArray()
-        val exportedActivities = activities.filter { it.exported }.map { it.name }.toSet()
-        assertEquals(setOf(MainActivity::class.java.name), exportedActivities)
-
-        val services = pm.getPackageInfo(pkg, PackageManager.GET_SERVICES).services ?: emptyArray()
-        val exportedServices = services.filter { it.exported }.map { it.name }.toSet()
-        assertEquals(setOf("com.netnegahban.app.tile.GuardianTileService"), exportedServices)
-        val tile = services.first { it.name.endsWith("GuardianTileService") }
-        assertEquals("android.permission.BIND_QUICK_SETTINGS_TILE", tile.permission)
-
-        val receivers = pm.getPackageInfo(pkg, PackageManager.GET_RECEIVERS).receivers ?: emptyArray()
-        val exportedReceivers = receivers.filter { it.exported }.map { it.name }.toSet()
-        assertEquals(setOf("com.netnegahban.app.service.BootReceiver"), exportedReceivers)
-        val boot = receivers.first { it.name.endsWith("BootReceiver") }
-        assertEquals(android.Manifest.permission.RECEIVE_BOOT_COMPLETED, boot.permission)
-        assertTrue(receivers.filter { it.name.contains("Widget") }.none { it.exported })
-
-        val providers = pm.getPackageInfo(pkg, PackageManager.GET_PROVIDERS).providers ?: emptyArray()
-        assertTrue(providers.none { it.exported })
+    fun sourceManifestExportedComponentsMatchAllowlist() {
+        val manifest = java.io.File("src/main/AndroidManifest.xml")
+        assertTrue("manifest not found at ${manifest.absolutePath}", manifest.exists())
+        val factory = javax.xml.parsers.DocumentBuilderFactory.newInstance()
+        val doc = factory.newDocumentBuilder().parse(manifest)
+        val application = doc.getElementsByTagName("application").item(0) as org.w3c.dom.Element
+        val androidNs = "http://schemas.android.com/apk/res/android"
+        assertEquals("false", application.getAttributeNS(androidNs, "allowBackup"))
+        assertEquals("@xml/network_security_config", application.getAttributeNS(androidNs, "networkSecurityConfig"))
+        for (tag in listOf("activity", "service", "receiver", "provider")) {
+            val nodes = doc.getElementsByTagName(tag)
+            for (i in 0 until nodes.length) {
+                val node = nodes.item(i) as org.w3c.dom.Element
+                val name = node.getAttributeNS(androidNs, "name")
+                val exported = node.getAttributeNS(androidNs, "exported")
+                assertTrue("$tag $name must declare explicit exported", exported == "true" || exported == "false")
+                assertEquals("$tag $name exported mismatch", name in ALLOWED_EXPORTED[tag], exported == "true")
+                if (tag == "provider") {
+                    assertEquals("false", exported)
+                    assertEquals("true", node.getAttributeNS(androidNs, "grantUriPermissions"))
+                }
+                if (name.endsWith("GuardianTileService")) {
+                    assertEquals("android.permission.BIND_QUICK_SETTINGS_TILE", node.getAttributeNS(androidNs, "permission"))
+                }
+                if (name.endsWith("BootReceiver")) {
+                    assertEquals(android.Manifest.permission.RECEIVE_BOOT_COMPLETED, node.getAttributeNS(androidNs, "permission"))
+                }
+            }
+        }
     }
 
     @Test
