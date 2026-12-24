@@ -216,6 +216,7 @@ where
     let mut peak_connections = initial_connections;
     let mut adaptive_done = initial_connections >= target_connections;
     let mut samples: Vec<f64> = Vec::with_capacity(700);
+    let mut byte_trace: Vec<(f64, u64)> = Vec::with_capacity(700);
     let mut last_bytes = 0u64;
     let mut last_tick = Instant::now();
     let mut last_progress = start - Duration::from_secs(1);
@@ -235,6 +236,7 @@ where
                 let dt = now.duration_since(last_tick).as_secs_f64().max(0.001);
                 let instant_bps = (bytes_now.saturating_sub(last_bytes) as f64) * 8.0 / dt;
                 samples.push(instant_bps);
+                byte_trace.push((now.duration_since(start).as_secs_f64(), bytes_now));
                 last_bytes = bytes_now;
                 last_tick = now;
                 if !adaptive_done && initial_connections < target_connections
@@ -301,8 +303,21 @@ where
     }
     let summary =
         summarize_throughput(&samples).ok_or_else(|| CoreError::internal("upload_stats"))?;
+    // Upload writes can block on the OS send buffer while the peer drains it, so per-tick
+    // instantaneous deltas contain long zero runs on fast links. Measure the steady phase as
+    // bytes / elapsed over the same 20% ramp window; keep the tick summary for confidence.
+    let steady_bps = if byte_trace.len() >= 2 {
+        let ramp = (byte_trace.len() / 5).min(byte_trace.len() - 2);
+        let (t0, b0) = byte_trace[ramp];
+        match byte_trace.last() {
+            Some(&(t1, b1)) if t1 > t0 => (b1.saturating_sub(b0) as f64) * 8.0 / (t1 - t0),
+            _ => summary.mean_bps,
+        }
+    } else {
+        summary.mean_bps
+    };
     let result = UploadResult {
-        upload_bps: summary.median_bps.max(0.0) as u64,
+        upload_bps: steady_bps.max(0.0) as u64,
         samples: summary.samples,
         bytes_used,
         duration_ms: elapsed.as_millis() as u64,

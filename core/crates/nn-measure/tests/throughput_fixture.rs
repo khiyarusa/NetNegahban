@@ -228,9 +228,10 @@ async fn upload_completes_with_cap_and_protocol() {
     );
     assert!(result.bytes_used > 0);
     assert!(result.bytes_used <= SpeedMode::Normal.data_cap_bytes());
-    // Loopback kernel buffers absorb small uploads faster than the shaped reader,
-    // so this fixture verifies protocol completion + cap accounting; shaped-rate
-    // statistics are covered by nn-stats tests and the download fixture.
+    // Loopback kernel buffers burst early bytes, so the engine reports the steady-phase
+    // bytes/elapsed rate; shaped-rate statistics also covered by both fixtures and nn-stats.
     assert!(result.duration_ms > 0);
     assert!(result.connections_peak >= 1);
+    assert!(result.upload_bps > 0);
+    assert!(result.upload_bps <= 10_000_000_000);
 }
