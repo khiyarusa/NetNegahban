@@ -93,3 +93,5 @@ After each stage that uses this skill, append one dated line under a `## Lessons
 2026-12-24 (stage 26): Added NnGhostButton and NnLoadingButton to shared library; component gallery screenshots fa/en light/dark + 1.3x font; all screens continue to use library components and NnMotion tokens; weak-phone mode skips stagger/pulse/ring animations without removing core feedback.
 
 2026-12-24 (stage 27): Added shared NnEmptyState, NnErrorState and NnSkeleton (shimmer only when motion enabled, static otherwise); replaced custom empty/loading cards in History, Usage, Outage, Wi-Fi and Report loading with shared components; check-ui-states.sh blocks bare CircularProgressIndicator() in feature UI.
+
+2026-12-24 (stage 28): Weak-phone mode keeps visual life while scaling decoration (graph 60 pts no fill, skeleton static, stagger skipped); settings auto/on/off override is plain language; values-fa must include every default Persian string for lint.

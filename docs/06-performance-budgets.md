@@ -207,6 +207,26 @@ settings, explained in Persian). Effects (all reversible live):
 
 Weak mode must be screenshot-tested too (it is a first-class UI, not a punishment).
 
+## 9.1 Stage 28 measured budget table (CI run 51681785382, commit 427cb7f)
+
+| Metric | Measured | Limit | Verdict / method |
+|---|---|---|---|
+| arm64 release APK | 4.71 MB | 15 MB | pass (size-budget job, artifact `apk-composition`) |
+| Rust `.so` arm64 / armv7 / x86_64 | 2458 / 1604 / 2861 KB | 2560 / 2048 / 3072 KB | pass (APK listing, `check-apk-budget.sh`) |
+| DEX total | 3.36 MB | 4 MB | pass (APK listing) |
+| Bundled fonts | 0 KB | 600 KB | pass (system fonts only) |
+| Baseline profile in release APK | present | required | pass (`assets/dexopt/baseline.prof` in APK) |
+| Criterion stats `median_10k` / `summarize_1k` | gate green vs baseline | <=2 ms hard + <=10% regression | pass (`check-bench.sh`, median of 3 runs) |
+| Emulator TTID / TTFD / warm start | not measured yet | 900 / 1500 / 400 ms | parked to stage 30 emulator matrix + stage 38 audit |
+| Idle PSS / speed-test PSS | not measured yet | 80 / 140 MB | parked to stage 30 emulator matrix + stage 38 audit |
+| Frame time / jank journeys | not measured yet | p50 8 / p95 16 / p99 32 ms | parked to stage 30 emulator matrix + stage 38 audit |
+| Guardian battery | policy simulation only (stage 21) | 0.5%/day | on-device measurement is owner device QA; no claim |
+
+Weak-phone mode: auto/on/off setting persisted; AUTO uses `isLowRamDevice`, RAM <= 3 GB, or <=4 cores
+on API <= 30 (conservative; user override always wins). It trims graph points 120→60, drops graph
+fill, simplifies skeleton shimmer/lines, caps speed-test probe connections 8→4 and progress UI updates
+10→5 Hz, while all features and press feedback stay.
+
 ## 10. Performance acceptance checklist (per stage)
 
 - [ ] Budgets §2 checked for touched areas; size delta reported.

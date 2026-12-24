@@ -56,3 +56,5 @@ verify YAML job parsing over the actual `jobs:` block, not the whole file, becau
 also matches a naive 2-space key pattern.
 
 2026-12-24 (stage 24): docs job now runs check-privacy.sh on every push; size-budget self-test plants banned SDK and endpoint fixtures to prove the privacy gate fails closed. Gate script accepts a root argument like check-docs/check-secrets so temp fixtures work.
+
+2026-12-24 (stage 28): Added APK composition artifact job step with per-ABI/DEX/font/baseline gates; remember android lint treats values-fa as a separate locale from default values, so Persian strings live in both files and check-i18n now verifies values-fa key parity.
