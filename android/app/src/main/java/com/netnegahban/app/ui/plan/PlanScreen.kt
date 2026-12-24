@@ -42,7 +42,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.netnegahban.app.R
 import com.netnegahban.app.core.data.PlanRepository
-import com.netnegahban.app.core.data.WarningRepository
 import com.netnegahban.app.core.ffi.CoreFacade
 import com.netnegahban.app.core.model.PlanDraft
 import com.netnegahban.app.core.model.PlanPresetData
@@ -71,7 +70,6 @@ private val fallbackPresets = listOf(
 fun PlanRoute(onBack: () -> Unit) {
     val context = LocalContext.current
     val repo = remember(context.applicationContext) { PlanRepository(context.applicationContext) }
-    val warningRepo = remember(context.applicationContext) { WarningRepository(context.applicationContext) }
     val scope = rememberCoroutineScope()
     var draft by remember { mutableStateOf<PlanDraft?>(null) }
     var editing by remember { mutableStateOf(true) }
@@ -96,7 +94,6 @@ fun PlanRoute(onBack: () -> Unit) {
             onSave = {
                 scope.launch {
                     repo.save(it)
-                    warningRepo.resetForRenewal()
                 }
                 draft = it
                 editing = false
