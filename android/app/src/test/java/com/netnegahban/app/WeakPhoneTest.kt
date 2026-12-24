@@ -154,7 +154,7 @@ class WeakPhoneScreenshotsEn {
     private val connection = ConnectionSnapshot(
         transport = Transport.WIFI,
         operatorName = "Wi-Fi",
-        rat = Rat.WIFI,
+        rat = Rat.UNKNOWN,
         signalLevel = 3,
         signalDbm = -60,
         validated = true,
