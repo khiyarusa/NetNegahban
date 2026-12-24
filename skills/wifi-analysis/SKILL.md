@@ -39,5 +39,9 @@ Golden rules from `AGENTS.md` always apply: beginner brain never hangs (max 3 ma
 - Scoring synthetic-set tests green; Wi-Fi screenshots fixtures fa/en.
 - Denied/throttled states screenshot-verified.
 
+## Lessons learned
+
+2026-12-24 (stage 05): Wi-Fi transport/capability flags (metered, VPN, captive portal, validated) map purely in ConnectionEventMapper and feed Rust reducer; SSID is never read here (location permission stays untouched until stage 14).
+
 ## Update this skill
 After each stage that uses this skill, append one dated line under a `## Lessons learned` heading: what surprised you, what broke, what to do differently. Keep it factual and short; delete lessons that stop being true.
