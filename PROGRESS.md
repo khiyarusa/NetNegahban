@@ -21,7 +21,7 @@ Rules:
 
 | Stage | Status | Commit | CI | Evidence |
 |---|---|---|---|---|
-| 00 Repo, CI, docs skeleton, quality gates | pending | | | |
+| 00 Repo, CI, docs skeleton, quality gates | done | 83d4a98 | green https://github.com/khiyarusa/NetNegahban/actions/runs/51545677079 | CI split into docs/secrets/workflows/size-budget gated jobs; check-docs/check-secrets self-tests green; actionlint clean; build-from-clean docs committed |
 | 01 Rust core workspace, FFI boundary, error model | pending | | | |
 | 02 Kotlin Compose shell, design system tokens | pending | | | |
 | 03 Persian-first i18n, RTL, fa/en/ru, numerals | pending | | | |
