@@ -14,16 +14,16 @@ object ReportBuilder {
         val diagnoses = bundle.diagnoses.size
         return buildString {
             append(context.getString(R.string.report_title)).append('\n')
-            append(context.getString(R.string.report_tests, totalTests)).append('\n')
-            append(context.getString(R.string.report_usage, totalMobile, totalWifi)).append('\n')
-            append(context.getString(R.string.report_outages, outages)).append('\n')
-            append(context.getString(R.string.report_diagnoses, diagnoses)).append('\n')
+            append(context.getString(R.string.report_tests, totalTests.toString())).append('\n')
+            append(context.getString(R.string.report_usage, totalMobile.toString(), totalWifi.toString())).append('\n')
+            append(context.getString(R.string.report_outages, outages.toString())).append('\n')
+            append(context.getString(R.string.report_diagnoses, diagnoses.toString())).append('\n')
             append(context.getString(R.string.report_privacy)).append('\n')
             if (bundle.plan != null) {
-                append(context.getString(R.string.report_plan, bundle.plan.operatorId, bundle.plan.volumeBytes)).append('\n')
+                append(context.getString(R.string.report_plan, bundle.plan.operatorId, bundle.plan.volumeBytes.toString())).append('\n')
             }
             for (diagnosis in bundle.diagnoses.takeLast(5)) {
-                append(context.getString(R.string.report_diagnosis_item, diagnosis.createdAtMs, diagnosis.causeIds.joinToString(","))).append('\n')
+                append(context.getString(R.string.report_diagnosis_item, diagnosis.createdAtMs.toString(), diagnosis.causeIds.joinToString(","))).append('\n')
             }
         }
     }
