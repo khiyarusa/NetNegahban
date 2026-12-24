@@ -63,3 +63,6 @@ After each stage that uses this skill, append one dated line under a `## Lessons
 
 ## Lessons learned
 2026-12-24 (stage 12): Notifications use local NotificationManager, no push/analytics; only user-enabled plan warnings, quiet hours and per-threshold ID are stored locally.
+
+## Lessons learned
+2026-12-24 (stage 14): Wi-Fi scan needs location permission on modern Android; show education and degrade to current connection only; neighbour SSIDs stay on-device and are never stored.
