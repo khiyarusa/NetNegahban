@@ -840,3 +840,33 @@ that affects comparability bumps engine major version.
 - Fixture accuracy: shaped local TCP server at 4 × (16 KiB / 25 ms ≈ 0.655 MB/s per stream ≈ 5.24 Mbps)
   measured 20.89 Mbps vs expected 20.97 Mbps (ratio 1.00, 18 samples) in CI; cancellation
   returned in <350 ms with partial snapshot; bytes used 5,000,000 exactly (cap respected).
+
+---
+
+## Stage 07 upload, loaded latency and bufferbloat
+
+- Upload engine mirrors download: bounded parallel POST streams (1–8, start 4, one-time
+  expansion to 8 if configured and cap not consumed at 1.5 s), preallocated 64 KiB
+  deterministic payload buffer generated once per connection, atomic cap reservation before
+  each write so Low/Normal/Full caps are never exceeded, 10 Hz sampler, same ramp exclusion
+  and steady-window median/confidence.
+- Upload failure is isolated: if the upload endpoint rejects or stalls, the download number
+  is still returned with `upload_failed = true` and the UI labels upload «اندازه‌گیری نشد»;
+  no zero value is faked.
+- Idle latency baseline: 5 TCP-connect handshake probes spaced 80 ms (method labelled TCP
+  connect, not ICMP), median reported in microseconds.
+- Loaded latency: background TCP-connect probes every 250 ms (2 s timeout) run concurrently
+  during download and during upload; median of each phase is stored; progress snapshots carry
+  the latest probe for the live chip.
+- Bufferbloat grade: delta = max(0, max(loaded_down, loaded_up) − idle) in ms; bands:
+  A ≤ 30, B ≤ 60, C ≤ 100, D ≤ 150, E ≤ 250, F > 250 ms. This is an interpretation of the raw
+  numbers (raw ms always shown; explanation sheet states thresholds and that it is not a
+  separate measurement). When idle or loaded samples are missing, grade is `None` (UI:
+  «نامشخص»), never guessed.
+- Orchestrator: idle ping → download → upload → result; cancellation during upload keeps the
+  download result in the partial progress snapshot and returns `Cancelled`; partial results
+  are not saved as final.
+- Fixture evidence: download shaped fixture 20.9 Mbps vs 21.0 Mbps expected (ratio 1.00,
+  18 samples, exact 5,000,000-byte cap); upload fixture verifies protocol completion and cap
+  accounting (loopback kernel buffers make shaped upload rate infeasible in local fixture);
+  grade boundaries unit-tested at every band edge and invalid inputs rejected.

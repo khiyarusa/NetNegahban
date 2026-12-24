@@ -61,6 +61,8 @@ Golden rules from `AGENTS.md` always apply: beginner brain never hangs (max 3 ma
 
 2026-12-24 (stage 04): off-screen permission actions in Compose tests need `performScrollTo()` before `performClick()`; wrap standalone card tests in a full-size Surface or Robolectric reports the text as not displayed.
 
+2026-12-24 (stage 06): Speed gauge/result screens keep one hero number, plain verdict first, technical details collapsed; frozen-frame screenshots via motionEnabled=false and no real network in tests.
+
 ## Update this skill
 After each stage that uses this skill, append one dated line under a `## Lessons learned` heading: what surprised you, what broke, what to do differently. Keep it factual and short; delete lessons that stop being true.
 

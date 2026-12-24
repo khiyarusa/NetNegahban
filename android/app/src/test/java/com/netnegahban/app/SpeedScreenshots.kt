@@ -91,8 +91,31 @@ private val resultState = SpeedUiState.Result(
         durationMs = 7200,
         confidence = ResultConfidence.HIGH,
         connectionsPeak = 4,
+        uploadBps = 12_400_000,
+        uploadSamples = 18,
+        uploadBytes = 12_000_000,
+        idlePingUs = 24_000,
+        loadedDownUs = 68_000,
+        loadedUpUs = 95_000,
+        bloatDeltaUs = 71_000,
+        grade = com.netnegahban.app.core.model.BufferbloatGrade.C,
     ),
     verdict = SpeedVerdict.FOUR_K_GAMING,
+)
+
+private val uploadRunningState = SpeedUiState.Running(
+    mode = SpeedModeOption.NORMAL,
+    progress = SpeedProgress(
+        phase = SpeedPhaseOption.UPLOAD,
+        elapsedMs = 6500,
+        instantBps = 12_400_000,
+        bytesSoFar = 5_200_000,
+        connectionsActive = 4,
+        dataCapBytes = 25_000_000,
+        partialBps = null,
+        loadedPingUs = 95_000,
+    ),
+    history = listOf(2f, 5f, 9f, 12.4f, 10f, 11.5f, 12.4f),
 )
 
 @RunWith(RobolectricTestRunner::class)
@@ -107,6 +130,7 @@ class SpeedScreenshotsFa {
     @Test fun runningDark() = speedShot(compose, runningState, false, "stage06_speed_running_fa_dark", true, true, AppLanguage.PERSIAN)
     @Test fun resultLight() = speedShot(compose, resultState, false, "stage06_speed_result_fa_light", false, true, AppLanguage.PERSIAN)
     @Test fun resultDark() = speedShot(compose, resultState, false, "stage06_speed_result_fa_dark", true, true, AppLanguage.PERSIAN)
+    @Test fun uploadRunningLight() = speedShot(compose, uploadRunningState, false, "stage07_speed_upload_fa_light", false, true, AppLanguage.PERSIAN)
 }
 
 @RunWith(RobolectricTestRunner::class)
@@ -119,6 +143,7 @@ class SpeedScreenshotsEn {
     @Test fun pretestDarkMetered() = speedShot(compose, SpeedUiState.PreTest(), true, "stage06_speed_pretest_en_dark_metered", true, false, AppLanguage.ENGLISH)
     @Test fun runningLight() = speedShot(compose, runningState, false, "stage06_speed_running_en_light", false, false, AppLanguage.ENGLISH)
     @Test fun runningDark() = speedShot(compose, runningState, false, "stage06_speed_running_en_dark", true, false, AppLanguage.ENGLISH)
+    @Test fun uploadRunningLight() = speedShot(compose, uploadRunningState, false, "stage07_speed_upload_en_light", false, false, AppLanguage.ENGLISH)
     @Test fun resultLight() = speedShot(compose, resultState, false, "stage06_speed_result_en_light", false, false, AppLanguage.ENGLISH)
     @Test fun resultDark() = speedShot(compose, resultState, false, "stage06_speed_result_en_dark", true, false, AppLanguage.ENGLISH)
 }

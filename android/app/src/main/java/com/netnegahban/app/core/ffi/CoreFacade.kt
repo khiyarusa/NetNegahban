@@ -86,16 +86,17 @@ object CoreFacade {
         handle: CancelHandle,
     ): SpeedRunOutcome = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         val partial = java.util.concurrent.atomic.AtomicReference<Long?>(null)
-        val mappedConfig = uniffi.netnegahban_core.SpeedTestConfig(
+        val mappedMode = when (config.mode) {
+            com.netnegahban.app.core.model.SpeedModeOption.LOW ->
+                uniffi.netnegahban_core.SpeedModeFfi.LOW_DATA
+            com.netnegahban.app.core.model.SpeedModeOption.NORMAL ->
+                uniffi.netnegahban_core.SpeedModeFfi.NORMAL
+            com.netnegahban.app.core.model.SpeedModeOption.FULL ->
+                uniffi.netnegahban_core.SpeedModeFfi.FULL
+        }
+        val mappedConfig = uniffi.netnegahban_core.FullSpeedTestConfig(
             serverId = config.serverId,
-            mode = when (config.mode) {
-                com.netnegahban.app.core.model.SpeedModeOption.LOW ->
-                    uniffi.netnegahban_core.SpeedModeFfi.LOW_DATA
-                com.netnegahban.app.core.model.SpeedModeOption.NORMAL ->
-                    uniffi.netnegahban_core.SpeedModeFfi.NORMAL
-                com.netnegahban.app.core.model.SpeedModeOption.FULL ->
-                    uniffi.netnegahban_core.SpeedModeFfi.FULL
-            },
+            mode = mappedMode,
             maxConnections = config.maxConnections.coerceIn(1, 8).toUInt(),
             phaseTimeoutMs = config.phaseTimeoutMs.coerceIn(5_000, 60_000).toULong(),
             meteredConfirmed = config.meteredConfirmed,
@@ -125,19 +126,20 @@ object CoreFacade {
                             connectionsActive = snapshot.connectionsActive.toInt(),
                             dataCapBytes = snapshot.dataCapBytes.toLong(),
                             partialBps = partialValue,
+                            loadedPingUs = snapshot.loadedPingUs?.toLong(),
                         ),
                     )
                 }
             }
         }
         try {
-            val result = uniffi.netnegahban_core.runSpeedTest(mappedConfig, sink, handle.token)
+            val result = uniffi.netnegahban_core.runFullSpeedTest(mappedConfig, sink, handle.token)
             SpeedRunOutcome.Completed(
                 com.netnegahban.app.core.model.SpeedResult(
                     serverId = result.serverId,
                     serverCity = result.serverCity,
                     downloadBps = result.downloadBps.toLong(),
-                    samples = result.samples.toInt(),
+                    samples = result.downloadSamples.toInt(),
                     bytesUsed = result.bytesUsed.toLong(),
                     durationMs = result.durationMs.toLong(),
                     confidence = when (result.confidence) {
@@ -149,6 +151,30 @@ object CoreFacade {
                             com.netnegahban.app.core.model.ResultConfidence.LOW
                     },
                     connectionsPeak = result.connectionsPeak.toInt(),
+                    uploadBps = result.uploadBps?.toLong(),
+                    uploadSamples = result.uploadSamples.toInt(),
+                    uploadBytes = result.uploadBytes.toLong(),
+                    uploadFailed = result.uploadFailed,
+                    idlePingUs = result.idlePingUs?.toLong(),
+                    loadedDownUs = result.loadedDownUs?.toLong(),
+                    loadedUpUs = result.loadedUpUs?.toLong(),
+                    bloatDeltaUs = result.bloatDeltaUs?.toLong(),
+                    grade = result.grade?.let { g ->
+                        when (g) {
+                            uniffi.netnegahban_core.BufferbloatGradeFfi.A ->
+                                com.netnegahban.app.core.model.BufferbloatGrade.A
+                            uniffi.netnegahban_core.BufferbloatGradeFfi.B ->
+                                com.netnegahban.app.core.model.BufferbloatGrade.B
+                            uniffi.netnegahban_core.BufferbloatGradeFfi.C ->
+                                com.netnegahban.app.core.model.BufferbloatGrade.C
+                            uniffi.netnegahban_core.BufferbloatGradeFfi.D ->
+                                com.netnegahban.app.core.model.BufferbloatGrade.D
+                            uniffi.netnegahban_core.BufferbloatGradeFfi.E ->
+                                com.netnegahban.app.core.model.BufferbloatGrade.E
+                            uniffi.netnegahban_core.BufferbloatGradeFfi.F ->
+                                com.netnegahban.app.core.model.BufferbloatGrade.F
+                        }
+                    },
                 ),
             )
         } catch (e: CoreException) {

@@ -31,6 +31,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -63,8 +64,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.netnegahban.app.R
+import com.netnegahban.app.core.model.BufferbloatGrade
 import com.netnegahban.app.core.model.ResultConfidence
 import com.netnegahban.app.core.model.SpeedModeOption
+import com.netnegahban.app.core.model.SpeedPhaseOption
 import com.netnegahban.app.core.model.SpeedProgress
 import com.netnegahban.app.core.model.SpeedResult
 import com.netnegahban.app.core.model.Transport
@@ -344,6 +347,17 @@ private fun RunningContent(
         animationSpec = tween(if (motion) 180 else 0),
         label = "speedGauge",
     )
+    val isUpload = state.progress.phase == SpeedPhaseOption.UPLOAD
+    val gaugeColor by animateColorAsState(
+        targetValue = if (isUpload) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary,
+        label = "gaugeColor",
+    )
+    val phaseLabel = when (state.progress.phase) {
+        SpeedPhaseOption.DOWNLOAD -> stringResource(R.string.speed_running_phase)
+        SpeedPhaseOption.UPLOAD -> stringResource(R.string.speed_running_upload_phase)
+        SpeedPhaseOption.FINISHING -> stringResource(R.string.speed_result_title)
+        else -> stringResource(R.string.speed_running_prepare)
+    }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -353,7 +367,7 @@ private fun RunningContent(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
-            text = stringResource(R.string.speed_running_phase),
+            text = phaseLabel,
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier.semantics {
@@ -365,7 +379,7 @@ private fun RunningContent(
             modifier = Modifier.size(260.dp),
             contentAlignment = Alignment.Center,
         ) {
-            val primary = MaterialTheme.colorScheme.primary
+            val primary = gaugeColor
             val track = MaterialTheme.colorScheme.surfaceVariant
             Canvas(modifier = Modifier.fillMaxSize()) {
                 val stroke = 18.dp.toPx()
@@ -421,6 +435,15 @@ private fun RunningContent(
                 stringResource(
                     R.string.speed_running_connections,
                     formatter.digits(state.progress.connectionsActive.toString()),
+                ),
+            )
+        }
+        state.progress.loadedPingUs?.let { loaded ->
+            Spacer(Modifier.height(NnSpacing.sm))
+            InfoPill(
+                stringResource(
+                    R.string.speed_running_loaded_ping,
+                    formatter.latency(loaded / 1000.0),
                 ),
             )
         }
@@ -499,6 +522,19 @@ private fun ResultContent(
         Formatters(settings.language, settings.numerals)
     }
     var expanded by rememberSaveable { mutableStateOf(false) }
+    var showGradeInfo by rememberSaveable { mutableStateOf(false) }
+    if (showGradeInfo) {
+        AlertDialog(
+            onDismissRequest = { showGradeInfo = false },
+            title = { Text(stringResource(R.string.speed_grade_sheet_title)) },
+            text = { Text(stringResource(R.string.speed_grade_sheet_body)) },
+            confirmButton = {
+                TextButton(onClick = { showGradeInfo = false }) {
+                    Text(stringResource(R.string.speed_grade_close))
+                }
+            },
+        )
+    }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -532,6 +568,53 @@ private fun ResultContent(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                Spacer(Modifier.height(NnSpacing.md))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text = stringResource(R.string.speed_result_upload_label),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            text = state.result.uploadBps?.let { formatter.bitrate(it) }
+                                ?: if (state.result.uploadFailed) {
+                                    stringResource(R.string.speed_result_upload_failed)
+                                } else {
+                                    stringResource(R.string.speed_result_ping_unavailable)
+                                },
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                    if (state.result.grade != null) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(NnRadius.pill))
+                                .clickable { showGradeInfo = true }
+                                .padding(horizontal = NnSpacing.md, vertical = NnSpacing.xs),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.speed_result_bufferbloat),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Text(
+                                text = stringResource(
+                                    R.string.speed_grade_chip,
+                                    stringResource(gradeRes(state.result.grade)),
+                                ),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                    }
+                }
                 Spacer(Modifier.height(NnSpacing.md))
                 Text(
                     text = stringResource(verdictRes(state.verdict)),
@@ -573,6 +656,23 @@ private fun ResultContent(
                     stringResource(R.string.speed_server_label),
                     "${stringResource(R.string.speed_server_cloudflare)} — ${state.result.serverCity}",
                 )
+                ResultRow(
+                    stringResource(R.string.speed_result_idle_ping),
+                    state.result.idlePingUs?.let { formatter.latency(it / 1000.0) }
+                        ?: stringResource(R.string.speed_result_ping_unavailable),
+                )
+                if (state.result.loadedDownUs != null || state.result.loadedUpUs != null) {
+                    val worst = listOfNotNull(state.result.loadedDownUs, state.result.loadedUpUs).maxOrNull()
+                    ResultRow(
+                        stringResource(R.string.speed_result_loaded_down),
+                        worst?.let { formatter.latency(it / 1000.0) }
+                            ?: stringResource(R.string.speed_result_ping_unavailable),
+                    )
+                }
+                ResultRow(
+                    stringResource(R.string.speed_result_method_note),
+                    "",
+                )
                 TextButton(onClick = { expanded = !expanded }) {
                     Text(stringResource(R.string.speed_result_details))
                 }
@@ -592,6 +692,40 @@ private fun ResultContent(
                         ResultRow(stringResource(R.string.speed_result_server_id), state.result.serverId)
                     }
                 }
+            }
+        }
+        NnCard(modifier = Modifier.fillMaxWidth()) {
+            Column {
+                Text(
+                    text = stringResource(R.string.speed_use_section),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Spacer(Modifier.height(NnSpacing.sm))
+                ResultRow(
+                    stringResource(R.string.speed_use_stream),
+                    stringResource(useVerdictRes(SpeedVerdicts.streamingVerdict(state.result.downloadBps))),
+                )
+                ResultRow(
+                    stringResource(R.string.speed_use_call),
+                    stringResource(
+                        useVerdictRes(
+                            SpeedVerdicts.callVerdict(
+                                state.result.downloadBps,
+                                state.result.uploadBps,
+                                state.result.idlePingUs,
+                            ),
+                        ),
+                    ),
+                )
+                ResultRow(
+                    stringResource(R.string.speed_use_gaming),
+                    stringResource(
+                        useVerdictRes(
+                            SpeedVerdicts.gamingVerdict(state.result.downloadBps, state.result.idlePingUs),
+                        ),
+                    ),
+                )
             }
         }
         NnPrimaryButton(text = stringResource(R.string.speed_result_retry), onClick = onRetry)
@@ -711,4 +845,19 @@ private fun confidenceRes(confidence: ResultConfidence): Int = when (confidence)
     ResultConfidence.HIGH -> R.string.speed_result_confidence_high
     ResultConfidence.MEDIUM -> R.string.speed_result_confidence_medium
     ResultConfidence.LOW -> R.string.speed_result_confidence_low
+}
+
+private fun gradeRes(grade: BufferbloatGrade): Int = when (grade) {
+    BufferbloatGrade.A -> R.string.speed_grade_a
+    BufferbloatGrade.B -> R.string.speed_grade_b
+    BufferbloatGrade.C -> R.string.speed_grade_c
+    BufferbloatGrade.D -> R.string.speed_grade_d
+    BufferbloatGrade.E -> R.string.speed_grade_e
+    BufferbloatGrade.F -> R.string.speed_grade_f
+}
+
+private fun useVerdictRes(verdict: UseVerdict): Int = when (verdict) {
+    UseVerdict.GOOD -> R.string.speed_use_verdict_good
+    UseVerdict.OK -> R.string.speed_use_verdict_ok
+    UseVerdict.NOT -> R.string.speed_use_verdict_not
 }

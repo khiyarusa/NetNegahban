@@ -20,6 +20,15 @@ enum class ResultConfidence {
     LOW,
 }
 
+enum class BufferbloatGrade {
+    A,
+    B,
+    C,
+    D,
+    E,
+    F,
+}
+
 data class SpeedProgress(
     val phase: SpeedPhaseOption,
     val elapsedMs: Long,
@@ -28,6 +37,7 @@ data class SpeedProgress(
     val connectionsActive: Int,
     val dataCapBytes: Long,
     val partialBps: Long?,
+    val loadedPingUs: Long? = null,
 )
 
 data class SpeedResult(
@@ -39,6 +49,15 @@ data class SpeedResult(
     val durationMs: Long,
     val confidence: ResultConfidence,
     val connectionsPeak: Int,
+    val uploadBps: Long? = null,
+    val uploadSamples: Int = 0,
+    val uploadBytes: Long = 0,
+    val uploadFailed: Boolean = false,
+    val idlePingUs: Long? = null,
+    val loadedDownUs: Long? = null,
+    val loadedUpUs: Long? = null,
+    val bloatDeltaUs: Long? = null,
+    val grade: BufferbloatGrade? = null,
 )
 
 data class SpeedServer(

@@ -208,6 +208,52 @@ pub fn downsample_min_max(values: &[f64], max_points: usize) -> Vec<f64> {
     out
 }
 
+/// Bufferbloat interpretation bands (docs/03 §Stage 07): added loaded latency over idle.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BufferbloatGrade {
+    A,
+    B,
+    C,
+    D,
+    E,
+    F,
+}
+
+impl BufferbloatGrade {
+    #[must_use]
+    pub const fn id(self) -> &'static str {
+        match self {
+            Self::A => "grade.a",
+            Self::B => "grade.b",
+            Self::C => "grade.c",
+            Self::D => "grade.d",
+            Self::E => "grade.e",
+            Self::F => "grade.f",
+        }
+    }
+}
+
+/// Grade from added latency in milliseconds: A<=30, B<=60, C<=100, D<=150, E<=250, F>250.
+#[must_use]
+pub fn grade_for_loaded_delta_ms(delta_ms: f64) -> Option<BufferbloatGrade> {
+    if !delta_ms.is_finite() || delta_ms < 0.0 {
+        return None;
+    }
+    Some(if delta_ms <= 30.0 {
+        BufferbloatGrade::A
+    } else if delta_ms <= 60.0 {
+        BufferbloatGrade::B
+    } else if delta_ms <= 100.0 {
+        BufferbloatGrade::C
+    } else if delta_ms <= 150.0 {
+        BufferbloatGrade::D
+    } else if delta_ms <= 250.0 {
+        BufferbloatGrade::E
+    } else {
+        BufferbloatGrade::F
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -275,6 +321,20 @@ mod tests {
         let s = summarize_throughput(&v).unwrap();
         assert!((s.median_bps - 100.0).abs() < 1e-9);
         assert_eq!(s.samples, 10);
+    }
+
+    #[test]
+    fn bufferbloat_grade_boundaries() {
+        assert_eq!(grade_for_loaded_delta_ms(0.0), Some(BufferbloatGrade::A));
+        assert_eq!(grade_for_loaded_delta_ms(30.0), Some(BufferbloatGrade::A));
+        assert_eq!(grade_for_loaded_delta_ms(30.1), Some(BufferbloatGrade::B));
+        assert_eq!(grade_for_loaded_delta_ms(60.0), Some(BufferbloatGrade::B));
+        assert_eq!(grade_for_loaded_delta_ms(100.0), Some(BufferbloatGrade::C));
+        assert_eq!(grade_for_loaded_delta_ms(150.0), Some(BufferbloatGrade::D));
+        assert_eq!(grade_for_loaded_delta_ms(250.0), Some(BufferbloatGrade::E));
+        assert_eq!(grade_for_loaded_delta_ms(250.1), Some(BufferbloatGrade::F));
+        assert_eq!(grade_for_loaded_delta_ms(-1.0), None);
+        assert_eq!(grade_for_loaded_delta_ms(f64::NAN), None);
     }
 
     #[test]

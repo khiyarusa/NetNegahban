@@ -13,8 +13,41 @@ enum class SpeedVerdict {
     EXCELLENT,
 }
 
+enum class UseVerdict { GOOD, OK, NOT }
+
 /** Plain verdict thresholds in Mbps; shown with raw Mbps always. */
 object SpeedVerdicts {
+    fun streamingVerdict(downloadBps: Long): UseVerdict {
+        val mbps = downloadBps.coerceAtLeast(0L) / 1_000_000.0
+        return when {
+            mbps >= 20.0 -> UseVerdict.GOOD
+            mbps >= 5.0 -> UseVerdict.OK
+            else -> UseVerdict.NOT
+        }
+    }
+
+    fun callVerdict(downloadBps: Long, uploadBps: Long?, idlePingUs: Long?): UseVerdict {
+        val down = downloadBps.coerceAtLeast(0L) / 1_000_000.0
+        val up = uploadBps?.let { it.coerceAtLeast(0L) / 1_000_000.0 }
+        val pingMs = idlePingUs?.let { it / 1000.0 }
+        return when {
+            down >= 5.0 && (up == null || up >= 3.0) && (pingMs == null || pingMs <= 120.0) -> UseVerdict.GOOD
+            down >= 2.0 && (up == null || up >= 1.5) && (pingMs == null || pingMs <= 250.0) -> UseVerdict.OK
+            else -> UseVerdict.NOT
+        }
+    }
+
+    fun gamingVerdict(downloadBps: Long, idlePingUs: Long?): UseVerdict {
+        val down = downloadBps.coerceAtLeast(0L) / 1_000_000.0
+        val pingMs = idlePingUs?.let { it / 1000.0 }
+        return when {
+            pingMs != null && pingMs <= 70.0 && down >= 10.0 -> UseVerdict.GOOD
+            pingMs != null && pingMs <= 130.0 && down >= 5.0 -> UseVerdict.OK
+            pingMs == null && down >= 10.0 -> UseVerdict.OK
+            else -> UseVerdict.NOT
+        }
+    }
+
     fun verdictForBps(bps: Long): SpeedVerdict {
         val mbps = bps.coerceAtLeast(0L) / 1_000_000.0
         return when {

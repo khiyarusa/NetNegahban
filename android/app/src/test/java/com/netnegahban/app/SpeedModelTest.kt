@@ -4,6 +4,7 @@ import com.netnegahban.app.core.data.SpeedHistoryCodec
 import com.netnegahban.app.core.model.ResultConfidence
 import com.netnegahban.app.core.model.SpeedResult
 import com.netnegahban.app.ui.speed.SpeedVerdict
+import com.netnegahban.app.ui.speed.UseVerdict
 import com.netnegahban.app.ui.speed.SpeedVerdicts
 import com.netnegahban.app.ui.speed.gaugeFraction
 import org.junit.Assert.assertEquals
@@ -33,6 +34,18 @@ class SpeedModelTest {
         assertTrue(slow > 0f && slow < medium)
         assertTrue(medium < fast)
         assertTrue(fast <= 1f)
+    }
+
+    @Test
+    fun useVerdictsNameLimitingFactorsHonestly() {
+        assertEquals(UseVerdict.GOOD, SpeedVerdicts.streamingVerdict(25_000_000))
+        assertEquals(UseVerdict.OK, SpeedVerdicts.streamingVerdict(8_000_000))
+        assertEquals(UseVerdict.NOT, SpeedVerdicts.streamingVerdict(2_000_000))
+        assertEquals(UseVerdict.GOOD, SpeedVerdicts.callVerdict(25_000_000, 5_000_000, 40_000))
+        assertEquals(UseVerdict.NOT, SpeedVerdicts.callVerdict(25_000_000, 500_000, 40_000))
+        assertEquals(UseVerdict.OK, SpeedVerdicts.callVerdict(10_000_000, 2_000_000, 200_000))
+        assertEquals(UseVerdict.GOOD, SpeedVerdicts.gamingVerdict(25_000_000, 40_000))
+        assertEquals(UseVerdict.NOT, SpeedVerdicts.gamingVerdict(25_000_000, 220_000))
     }
 
     @Test

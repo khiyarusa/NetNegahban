@@ -47,6 +47,10 @@ Golden rules from `AGENTS.md` always apply: beginner brain never hangs (max 3 ma
 - Synthetic-trace unit/property tests for estimators green.
 - UI screenshots show labels (server/method/partial) fa/en.
 
+## Lessons learned
+
+2026-12-24 (stage 06): Reserve bytes atomically from the data cap before each read and reuse one 64 KiB buffer per connection; shaped local fixture server gives deterministic accuracy assertions without external network in CI.
+
 ## Update this skill
 After each stage that uses this skill, append one dated line under a `## Lessons learned` heading: what surprised you, what broke, what to do differently. Keep it factual and short; delete lessons that stop being true.
 

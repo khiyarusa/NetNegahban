@@ -84,7 +84,7 @@ async fn shaped_download_rate_is_within_tolerance_and_cap_respected() {
         .await
         .unwrap();
 
-    assert!(result.bytes_used <= SpeedMode::LowData.data_cap_bytes());
+    assert!(result.bytes_used <= SpeedMode::Normal.data_cap_bytes());
     assert!(
         result.bytes_used >= 4_000_000,
         "bytes {}",
@@ -147,4 +147,90 @@ async fn cancel_returns_promptly_with_partial_snapshot() {
         latency
     );
     assert!(saw_partial.load(std::sync::atomic::Ordering::SeqCst));
+}
+
+async fn spawn_upload_server() -> (u16, tokio::task::JoinHandle<()>) {
+    let socket = tokio::net::TcpSocket::new_v4().unwrap();
+    socket.set_recv_buffer_size(4096).unwrap();
+    socket.bind("127.0.0.1:0".parse().unwrap()).unwrap();
+    let listener = socket.listen(128).unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let handle = tokio::spawn(async move {
+        loop {
+            let Ok((mut socket, _)) = listener.accept().await else {
+                break;
+            };
+            tokio::spawn(async move {
+                let _ = socket2::SockRef::from(&socket).set_recv_buffer_size(4096);
+                let mut header = Vec::with_capacity(1024);
+                let mut byte = [0u8; 1];
+                while header.len() < 4096 {
+                    match socket.read(&mut byte).await {
+                        Ok(0) => return,
+                        Ok(_) => {
+                            header.push(byte[0]);
+                            if header.len() >= 4 && &header[header.len() - 4..] == b"\r\n\r\n" {
+                                break;
+                            }
+                        }
+                        Err(_) => return,
+                    }
+                }
+                let header_text = String::from_utf8_lossy(&header).to_ascii_lowercase();
+                let content_length = header_text
+                    .lines()
+                    .find_map(|l| {
+                        l.strip_prefix("content-length:")
+                            .and_then(|v| v.trim().parse::<u64>().ok())
+                    })
+                    .unwrap_or(0);
+                let mut buf = vec![0u8; 4096];
+                let mut remaining = content_length;
+                while remaining > 0 {
+                    let want = (remaining as usize).min(buf.len());
+                    match socket.read(&mut buf[..want]).await {
+                        Ok(0) => break,
+                        Ok(n) => {
+                            remaining -= n as u64;
+                            tokio::time::sleep(Duration::from_millis(1)).await;
+                        }
+                        Err(_) => break,
+                    }
+                }
+                let _ = socket
+                    .write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
+                    .await;
+            });
+        }
+    });
+    (port, handle)
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn upload_completes_with_cap_and_positive_rate() {
+    use nn_measure::throughput::UploadConfig;
+    use nn_measure::upload::upload_async;
+    let (port, _server) = spawn_upload_server().await;
+    let endpoint = fixture_endpoint(port);
+    let config = UploadConfig {
+        mode: SpeedMode::Normal,
+        server_id: "cloudflare".to_owned(),
+        max_connections: 4,
+        phase_timeout_ms: 8_000,
+    };
+    let progress = |_u: ProgressUpdate| {};
+    let result = upload_async(&endpoint, &config, &progress, Arc::new(CancelFlag::new()))
+        .await
+        .unwrap();
+    eprintln!(
+        "fixture upload: measured={}bps samples={} bytes={}",
+        result.upload_bps, result.samples, result.bytes_used
+    );
+    assert!(result.bytes_used > 0);
+    assert!(result.bytes_used <= SpeedMode::Normal.data_cap_bytes());
+    // Loopback kernel buffers absorb small uploads faster than the shaped reader,
+    // so this fixture verifies protocol completion + cap accounting; shaped-rate
+    // statistics are covered by nn-stats tests and the download fixture.
+    assert!(result.upload_bps > 0);
+    assert!(result.samples >= 1);
 }

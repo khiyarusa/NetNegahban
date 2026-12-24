@@ -90,6 +90,27 @@ impl DownloadConfig {
     }
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UploadConfig {
+    pub mode: SpeedMode,
+    pub server_id: String,
+    pub max_connections: u32,
+    pub phase_timeout_ms: u64,
+}
+
+impl UploadConfig {
+    pub fn validate(&self) -> Result<(), CoreError> {
+        resolve_server(&self.server_id)?;
+        if !(1..=CONNECTIONS_MAX).contains(&self.max_connections) {
+            return Err(CoreError::invalid("max_connections", "range_1_8"));
+        }
+        if !(5_000..=60_000).contains(&self.phase_timeout_ms) {
+            return Err(CoreError::invalid("phase_timeout_ms", "range_5000_60000"));
+        }
+        Ok(())
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct ProgressUpdate {
     pub phase: Phase,
@@ -99,6 +120,7 @@ pub struct ProgressUpdate {
     pub connections_active: u32,
     pub data_cap_bytes: u64,
     pub partial_bps: Option<f64>,
+    pub loaded_ping_us: Option<u64>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -113,7 +135,7 @@ pub struct DownloadResult {
     pub connections_peak: u32,
 }
 
-fn runtime() -> Option<&'static Runtime> {
+pub fn shared_runtime() -> Option<&'static Runtime> {
     static RUNTIME: OnceLock<Option<Runtime>> = OnceLock::new();
     RUNTIME
         .get_or_init(|| {
@@ -160,7 +182,7 @@ where
 {
     config.validate()?;
     let server = resolve_server(&config.server_id)?;
-    let rt = runtime().ok_or_else(|| CoreError::internal("runtime_init"))?;
+    let rt = shared_runtime().ok_or_else(|| CoreError::internal("runtime_init"))?;
     rt.block_on(download_async(
         &server.endpoint,
         config,
@@ -335,6 +357,7 @@ where
                         connections_active: active,
                         data_cap_bytes: cap,
                         partial_bps: partial,
+                        loaded_ping_us: None,
                     });
                     return Err(CoreError::Cancelled);
                 }
@@ -371,6 +394,7 @@ where
                         connections_active: active,
                         data_cap_bytes: cap,
                         partial_bps: None,
+                        loaded_ping_us: None,
                     });
                 }
 
@@ -431,6 +455,7 @@ where
             connections_active: 0,
             data_cap_bytes: cap,
             partial_bps: None,
+            loaded_ping_us: None,
         },
     );
     Ok(result)

@@ -165,7 +165,7 @@ impl CoreError {
 /// FFI schema version. Bump additive = minor in `ffi_schema_version_minor`; this value
 /// is the major contract used by Kotlin at startup.
 pub const FFI_SCHEMA_VERSION: u32 = 1;
-pub const FFI_SCHEMA_MINOR: u32 = 2;
+pub const FFI_SCHEMA_MINOR: u32 = 3;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
 pub enum LogLevel {
@@ -653,6 +653,8 @@ pub struct ProgressSnapshot {
     pub data_cap_bytes: u64,
     /// Present when a cancelled partial result has at least one steady window.
     pub partial_bps: Option<u64>,
+    /// Latest loaded-latency probe (TCP connect, microseconds) during download/upload.
+    pub loaded_ping_us: Option<u64>,
 }
 
 #[uniffi::export(callback_interface)]
@@ -706,6 +708,7 @@ fn progress_ffi(u: ProgressUpdate) -> ProgressSnapshot {
         connections_active: u.connections_active,
         data_cap_bytes: u.data_cap_bytes,
         partial_bps: u.partial_bps.map(|v| v.max(0.0) as u64),
+        loaded_ping_us: u.loaded_ping_us,
     }
 }
 
@@ -740,6 +743,120 @@ pub fn run_speed_test(
             duration_ms: result.duration_ms,
             confidence: result.confidence.into(),
             connections_peak: result.connections_peak,
+        })
+    })
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct FullSpeedTestConfig {
+    pub server_id: String,
+    pub mode: SpeedModeFfi,
+    pub max_connections: u32,
+    pub phase_timeout_ms: u64,
+    pub metered_confirmed: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum BufferbloatGradeFfi {
+    A,
+    B,
+    C,
+    D,
+    E,
+    F,
+}
+
+impl From<nn_stats::BufferbloatGrade> for BufferbloatGradeFfi {
+    fn from(g: nn_stats::BufferbloatGrade) -> Self {
+        match g {
+            nn_stats::BufferbloatGrade::A => Self::A,
+            nn_stats::BufferbloatGrade::B => Self::B,
+            nn_stats::BufferbloatGrade::C => Self::C,
+            nn_stats::BufferbloatGrade::D => Self::D,
+            nn_stats::BufferbloatGrade::E => Self::E,
+            nn_stats::BufferbloatGrade::F => Self::F,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct FullSpeedTestResult {
+    pub server_id: String,
+    pub server_city: String,
+    pub download_bps: u64,
+    pub download_samples: u32,
+    pub upload_bps: Option<u64>,
+    pub upload_samples: u32,
+    pub upload_bytes: u64,
+    pub upload_failed: bool,
+    pub bytes_used: u64,
+    pub duration_ms: u64,
+    pub confidence: ConfidenceFfi,
+    pub connections_peak: u32,
+    pub idle_ping_us: Option<u64>,
+    pub loaded_down_us: Option<u64>,
+    pub loaded_up_us: Option<u64>,
+    pub bloat_delta_us: Option<u64>,
+    pub grade: Option<BufferbloatGradeFfi>,
+}
+
+#[uniffi::export]
+pub fn run_full_speed_test(
+    config: FullSpeedTestConfig,
+    progress: Box<dyn ProgressSink>,
+    cancel: Arc<CancelToken>,
+) -> Result<FullSpeedTestResult, CoreError> {
+    catch_ffi(|| {
+        if !config.metered_confirmed {
+            return Err(CoreError::invalid(
+                "metered_confirmed",
+                "data_use_confirmation_required",
+            ));
+        }
+        let server =
+            throughput_engine::resolve_server(&config.server_id).map_err(CoreError::from)?;
+        let download_cfg = DownloadConfig {
+            mode: config.mode.into(),
+            server_id: config.server_id.clone(),
+            max_connections: config.max_connections,
+            phase_timeout_ms: config.phase_timeout_ms,
+        };
+        download_cfg.validate().map_err(CoreError::from)?;
+        let full_cfg = nn_measure::full::FullTestConfig {
+            server_id: config.server_id,
+            mode: config.mode.into(),
+            max_connections: config.max_connections,
+            phase_timeout_ms: config.phase_timeout_ms,
+        };
+        let rt = throughput_engine::shared_runtime()
+            .ok_or_else(|| CoreError::internal("runtime_init"))?;
+        let sink = |u: ProgressUpdate| progress.on_progress(progress_ffi(u));
+        let result = rt
+            .block_on(nn_measure::full::full_test_async(
+                &server.endpoint,
+                &full_cfg,
+                &sink,
+                Arc::clone(&cancel.flag),
+            ))
+            .map_err(CoreError::from)?;
+        Ok(FullSpeedTestResult {
+            server_id: result.download.server_id,
+            server_city: result.download.server_city,
+            download_bps: result.download.download_bps,
+            download_samples: result.download.samples,
+            upload_bps: result.upload_bps,
+            upload_samples: result.upload_samples,
+            upload_bytes: result.upload_bytes,
+            upload_failed: result.upload_failed,
+            bytes_used: result.download.bytes_used,
+            duration_ms: result.download.duration_ms,
+            confidence: result.download.confidence.into(),
+            connections_peak: result.download.connections_peak,
+            idle_ping_us: result.idle_ping_us,
+            loaded_down_us: result.loaded_down_us,
+            loaded_up_us: result.loaded_up_us,
+            bloat_delta_us: result.bloat_delta_us,
+            grade: result.grade.map(Into::into),
         })
     })
 }
@@ -788,7 +905,7 @@ mod tests {
     #[test]
     fn version_is_stable() {
         assert_eq!(ffi_schema_version(), 1);
-        assert_eq!(ffi_version_string(), "1.2");
+        assert_eq!(ffi_version_string(), "1.3");
         assert!(!core_version().is_empty());
     }
 
@@ -859,6 +976,37 @@ mod tests {
         assert_eq!(servers.len(), 1);
         assert_eq!(servers[0].id, "cloudflare");
         assert!(servers[0].tls);
+    }
+
+    #[test]
+    fn full_speed_test_validates_confirmation_and_server() {
+        struct NullSink2;
+        impl ProgressSink for NullSink2 {
+            fn on_progress(&self, _snapshot: ProgressSnapshot) {}
+        }
+        let token = Arc::new(CancelToken::new());
+        let base = FullSpeedTestConfig {
+            server_id: "cloudflare".to_owned(),
+            mode: SpeedModeFfi::Full,
+            max_connections: 4,
+            phase_timeout_ms: 5_000,
+            metered_confirmed: false,
+        };
+        let err =
+            run_full_speed_test(base.clone(), Box::new(NullSink2), Arc::clone(&token)).unwrap_err();
+        assert_eq!(err.numeric_code(), 1001);
+        let bad_server = FullSpeedTestConfig {
+            metered_confirmed: true,
+            server_id: "evil.example".to_owned(),
+            ..base
+        };
+        let err2 = run_full_speed_test(
+            bad_server,
+            Box::new(NullSink2),
+            Arc::new(CancelToken::new()),
+        )
+        .unwrap_err();
+        assert_eq!(err2.numeric_code(), 1001);
     }
 
     #[test]
