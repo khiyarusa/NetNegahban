@@ -22,11 +22,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.netnegahban.app.R
+import com.netnegahban.app.core.data.DiagnosisHistoryStore
 import com.netnegahban.app.core.ffi.CoreFacade
+import com.netnegahban.app.core.model.ExportDiagnosisData
 import com.netnegahban.app.core.model.ConnectionSnapshot
 import com.netnegahban.app.core.model.DiagnosisCauseData
 import com.netnegahban.app.core.model.DiagnosisInputData
@@ -96,6 +99,7 @@ private fun fixText(id: String): Int = when (id) {
 
 @Composable
 fun DiagnosisRoute(onBack: () -> Unit) {
+    val context = LocalContext.current
     val connection = rememberConnectionSnapshot()
     val scope = rememberCoroutineScope()
     var state by remember { mutableStateOf<DiagnosisUiState>(DiagnosisUiState.Intro) }
@@ -125,6 +129,21 @@ fun DiagnosisRoute(onBack: () -> Unit) {
             val input = inputFor(connection)
             val report = withContext(Dispatchers.IO) { CoreFacade.diagnoseNetwork(input) }
             val recs = withContext(Dispatchers.IO) { CoreFacade.recommendNetwork(input) }
+            if (report != null) {
+                withContext(Dispatchers.IO) {
+                    runCatching {
+                        DiagnosisHistoryStore(context.applicationContext).append(
+                            ExportDiagnosisData(
+                                createdAtMs = System.currentTimeMillis(),
+                                healthy = report.healthy,
+                                primaryCauseId = report.causes.firstOrNull()?.causeId,
+                                causeIds = report.causes.map { it.causeId },
+                                transport = input.transport,
+                            ),
+                        )
+                    }
+                }
+            }
             state = DiagnosisUiState.Result(
                 report ?: DiagnosisReportData(true, emptyList()),
                 recs,

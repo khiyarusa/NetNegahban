@@ -367,6 +367,10 @@ object CoreFacade {
         is CoreException.PermissionMissing -> CoreResult.Err(1008, "error.permission_missing")
         is CoreException.Unsupported -> CoreResult.Err(1009, "error.unsupported")
         is CoreException.RateLimitedLocal -> CoreResult.Err(1010, "error.rate_limited_local")
+        is CoreException.ImportNotBundle -> CoreResult.Err(1011, "error.import_not_bundle")
+        is CoreException.ImportNewerVersion -> CoreResult.Err(1012, "error.import_newer_version")
+        is CoreException.ImportCorrupt -> CoreResult.Err(1013, "error.import_corrupt")
+        is CoreException.ImportTooLarge -> CoreResult.Err(1014, "error.import_too_large")
         is CoreException.Internal -> CoreResult.Err(1099, "error.internal")
     }
 
@@ -738,6 +742,158 @@ object CoreFacade {
             networkProbeBudgetBytes = out.networkProbeBudgetBytes.toLong(),
             alertsPaused = out.alertsPaused,
         )
+    } catch (_: Throwable) {
+        null
+    }
+
+    private fun toFfiBundle(input: com.netnegahban.app.core.model.ExportBundleData): uniffi.netnegahban_core.ExportBundleInputFfi =
+        uniffi.netnegahban_core.ExportBundleInputFfi(
+            exportedAtMs = input.exportedAtMs.coerceAtLeast(0L).toULong(),
+            tests = input.tests.map { t ->
+                uniffi.netnegahban_core.ExportTestFfi(
+                    startedAtMs = t.startedAtMs.coerceAtLeast(0L).toULong(),
+                    serverId = t.serverId.take(128),
+                    serverCity = t.serverCity.take(128),
+                    downloadBps = t.downloadBps.coerceAtLeast(0L).toULong(),
+                    uploadBps = t.uploadBps?.coerceAtLeast(0L)?.toULong(),
+                    pingUs = t.pingUs?.coerceAtLeast(0L)?.toULong(),
+                    samples = t.samples.coerceAtLeast(0).toUInt(),
+                    bytesUsed = t.bytesUsed.coerceAtLeast(0L).toULong(),
+                    confidence = t.confidence.uppercase(),
+                )
+            },
+            usageDays = input.usageDays.map { d ->
+                uniffi.netnegahban_core.ExportUsageDayFfi(
+                    epochDay = d.epochDay.coerceAtLeast(0L).toULong(),
+                    mobileBytes = d.mobileBytes.coerceAtLeast(0L).toULong(),
+                    wifiBytes = d.wifiBytes.coerceAtLeast(0L).toULong(),
+                    backfilled = d.backfilled,
+                )
+            },
+            plans = listOfNotNull(input.plan).map { p ->
+                uniffi.netnegahban_core.ExportPlanFfi(
+                    operatorId = p.operatorId.take(64),
+                    volumeBytes = p.volumeBytes.coerceAtLeast(0L).toULong(),
+                    rolloverBytes = p.rolloverBytes.coerceAtLeast(0L).toULong(),
+                    rolloverCapBytes = p.rolloverCapBytes.coerceAtLeast(0L).toULong(),
+                    usedBytes = p.usedBytes.coerceAtLeast(0L).toULong(),
+                    manualOffsetBytes = p.manualOffsetBytes.coerceIn(-1_000_000_000_000_000L, 1_000_000_000_000_000L),
+                    periodDays = p.periodDays.coerceIn(1, 400).toUInt(),
+                    elapsedDays = p.elapsedDays.coerceIn(0, p.periodDays.coerceIn(1, 400)).toUInt(),
+                    nightStartHour = p.nightStartHour.coerceIn(0, 23).toUByte(),
+                    nightEndHour = p.nightEndHour.coerceIn(0, 23).toUByte(),
+                    nightVolumeBytes = p.nightVolumeBytes.coerceAtLeast(0L).toULong(),
+                    nightUsedBytes = p.nightUsedBytes.coerceAtLeast(0L).toULong(),
+                )
+            },
+            outages = input.outages.map { o ->
+                uniffi.netnegahban_core.ExportOutageFfi(
+                    id = o.id.take(128),
+                    kind = o.kind.take(128),
+                    startMs = o.startMs.coerceAtLeast(0L).toULong(),
+                    endMs = o.endMs?.coerceAtLeast(o.startMs)?.toULong(),
+                    inferred = o.inferred,
+                )
+            },
+            diagnoses = input.diagnoses.map { d ->
+                uniffi.netnegahban_core.ExportDiagnosisFfi(
+                    createdAtMs = d.createdAtMs.coerceAtLeast(0L).toULong(),
+                    healthy = d.healthy,
+                    primaryCauseId = d.primaryCauseId?.take(128),
+                    causeIds = d.causeIds.take(16).map { it.take(128) },
+                    transport = d.transport.take(16),
+                )
+            },
+            settings = uniffi.netnegahban_core.ExportSettingsFfi(
+                language = input.settings.language.uppercase(),
+                numerals = input.settings.numerals.uppercase(),
+                warningEnabled = input.settings.warningEnabled,
+                warningThresholds = input.settings.warningThresholds
+                    .filter { it in 1..100 }.take(8).map { it.toUByte() },
+                paceWarning = input.settings.paceWarning,
+                warningQuietStartHour = input.settings.warningQuietStartHour.coerceIn(0, 23).toUByte(),
+                warningQuietEndHour = input.settings.warningQuietEndHour.coerceIn(0, 23).toUByte(),
+            ),
+        )
+
+    fun exportBundleJson(bundle: com.netnegahban.app.core.model.ExportBundleData): CoreResult<String> = try {
+        CoreResult.Ok(uniffi.netnegahban_core.exportBundleJson(toFfiBundle(bundle)))
+    } catch (e: CoreException) {
+        mapError(e)
+    } catch (_: Throwable) {
+        CoreResult.Err(1099, "error.internal")
+    }
+
+    fun importBundleJson(
+        json: String,
+        existing: com.netnegahban.app.core.model.ExportBundleData,
+    ): CoreResult<com.netnegahban.app.core.model.ImportSummaryData> = try {
+        val out = uniffi.netnegahban_core.importBundleJson(json, toFfiBundle(existing))
+        CoreResult.Ok(
+            com.netnegahban.app.core.model.ImportSummaryData(
+                schemaVersion = out.schemaVersion.toInt(),
+                testsAdded = out.testsAdded.toInt(),
+                testsDuplicates = out.testsDuplicates.toInt(),
+                usageAdded = out.usageAdded.toInt(),
+                usageMerged = out.usageMerged.toInt(),
+                outagesAdded = out.outagesAdded.toInt(),
+                outagesDuplicates = out.outagesDuplicates.toInt(),
+                diagnosesAdded = out.diagnosesAdded.toInt(),
+                diagnosesDuplicates = out.diagnosesDuplicates.toInt(),
+                planUpdated = out.planUpdated,
+                settingsUpdated = out.settingsUpdated,
+                mergedJson = out.mergedJson,
+            ),
+        )
+    } catch (e: CoreException) {
+        mapError(e)
+    } catch (_: Throwable) {
+        CoreResult.Err(1099, "error.internal")
+    }
+
+    fun exportTestsCsv(tests: List<com.netnegahban.app.core.model.ExportTestData>): CoreResult<String> = try {
+        val out = uniffi.netnegahban_core.exportTestsCsv(
+            tests.map { t ->
+                uniffi.netnegahban_core.ExportTestFfi(
+                    startedAtMs = t.startedAtMs.coerceAtLeast(0L).toULong(),
+                    serverId = t.serverId.take(128),
+                    serverCity = t.serverCity.take(128),
+                    downloadBps = t.downloadBps.coerceAtLeast(0L).toULong(),
+                    uploadBps = t.uploadBps?.coerceAtLeast(0L)?.toULong(),
+                    pingUs = t.pingUs?.coerceAtLeast(0L)?.toULong(),
+                    samples = t.samples.coerceAtLeast(0).toUInt(),
+                    bytesUsed = t.bytesUsed.coerceAtLeast(0L).toULong(),
+                    confidence = t.confidence.uppercase(),
+                )
+            },
+        )
+        CoreResult.Ok(out)
+    } catch (e: CoreException) {
+        mapError(e)
+    } catch (_: Throwable) {
+        CoreResult.Err(1099, "error.internal")
+    }
+
+    fun exportUsageCsv(days: List<com.netnegahban.app.core.model.ExportUsageDayData>): CoreResult<String> = try {
+        val out = uniffi.netnegahban_core.exportUsageCsv(
+            days.map { d ->
+                uniffi.netnegahban_core.ExportUsageDayFfi(
+                    epochDay = d.epochDay.coerceAtLeast(0L).toULong(),
+                    mobileBytes = d.mobileBytes.coerceAtLeast(0L).toULong(),
+                    wifiBytes = d.wifiBytes.coerceAtLeast(0L).toULong(),
+                    backfilled = d.backfilled,
+                )
+            },
+        )
+        CoreResult.Ok(out)
+    } catch (e: CoreException) {
+        mapError(e)
+    } catch (_: Throwable) {
+        CoreResult.Err(1099, "error.internal")
+    }
+
+    fun computeStatsSummary(samples: List<Double>): uniffi.netnegahban_core.StatsSummary? = try {
+        uniffi.netnegahban_core.computeStatsSummary(samples)
     } catch (_: Throwable) {
         null
     }

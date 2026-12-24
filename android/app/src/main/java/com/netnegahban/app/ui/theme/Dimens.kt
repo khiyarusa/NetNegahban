@@ -25,6 +25,7 @@ object NnRadius {
     val md = 18.dp
     val lg = 24.dp
     val xl = 28.dp
+    val hero = 28.dp
     val pill = 999.dp
 }
 

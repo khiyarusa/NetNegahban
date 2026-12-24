@@ -76,6 +76,16 @@ class UsageHistoryStore(private val context: Context) {
 
     suspend fun readAll(): List<UsageDayRecord> = records.first()
 
+    suspend fun replaceAll(records: List<UsageDayRecord>) {
+        context.usageHistoryStore.edit { prefs ->
+            val next = records.filter { it.epochDay >= 0 }
+                .distinctBy { it.epochDay }
+                .sortedBy { it.epochDay }
+                .takeLast(400)
+            prefs[daysKey] = next.joinToString("\n") { UsageHistoryCodec.encode(it) }
+        }
+    }
+
     companion object {
         fun tehranEpochDay(nowMs: Long = System.currentTimeMillis()): Long {
             val tz = TimeZone.getTimeZone("Asia/Tehran")

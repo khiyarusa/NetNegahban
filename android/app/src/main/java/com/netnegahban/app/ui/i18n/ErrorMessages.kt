@@ -18,6 +18,10 @@ object ErrorMessages {
         1008 -> R.string.speed_error_permission
         1009 -> R.string.speed_error_unsupported
         1010 -> R.string.speed_error_rate_limited
+        1011 -> R.string.export_error_not_bundle
+        1012 -> R.string.export_error_newer
+        1013 -> R.string.export_error_corrupt
+        1014 -> R.string.export_error_too_large
         1099 -> R.string.speed_error_unknown
         else -> R.string.speed_error_unknown
     }
@@ -34,6 +38,10 @@ object ErrorMessages {
         "error.permission_missing" -> R.string.speed_error_permission
         "error.unsupported" -> R.string.speed_error_unsupported
         "error.rate_limited_local" -> R.string.speed_error_rate_limited
+        "error.import_not_bundle" -> R.string.export_error_not_bundle
+        "error.import_newer_version" -> R.string.export_error_newer
+        "error.import_corrupt" -> R.string.export_error_corrupt
+        "error.import_too_large" -> R.string.export_error_too_large
         "error.cancelled" -> R.string.speed_error_cancelled
         else -> R.string.speed_error_unknown
     }

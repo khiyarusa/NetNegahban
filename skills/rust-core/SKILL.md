@@ -75,3 +75,5 @@ line in stage-01 brief; verified panic→`Internal{code:"panic.ffi"}` at the FFI
 2026-12-24 (stage 09): DNS parser is borrowing/bounded with no panic paths; catalogue/purpose labels are data returned to Kotlin, all localization stays in resources.
 
 2026-12-24 (stage 11): Pure Jalali + plan math lives in nn-plan with proptest JDN round-trips; FFI additive minor bumped and version snapshot updated in same commit.
+
+2026-12-24 (stage 23): Export/import models, CSV escaping (RFC4180 + formula-injection guard), merge/dedupe and schema/version validation stay in nn-core with proptest round-trips/malformed corpus; FFI only converts records and maps typed CoreError codes (1011-1014) so Kotlin never parses raw exceptions.

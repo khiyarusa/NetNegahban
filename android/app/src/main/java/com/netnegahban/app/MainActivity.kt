@@ -25,12 +25,14 @@ class MainActivity : ComponentActivity() {
         const val DESTINATION_SPEED = "speed"
         const val DESTINATION_PLAN = "plan"
         const val DESTINATION_SETTINGS = "settings"
+        const val DESTINATION_EXPORT = "export"
 
         fun routeForDestination(destination: String?): String? = when (destination) {
             DESTINATION_SPEED -> com.netnegahban.app.ui.Routes.SPEED
             DESTINATION_USAGE -> com.netnegahban.app.ui.Routes.USAGE
             DESTINATION_PLAN -> com.netnegahban.app.ui.Routes.PLAN
             DESTINATION_SETTINGS -> com.netnegahban.app.ui.Routes.SETTINGS
+            DESTINATION_EXPORT -> com.netnegahban.app.ui.Routes.EXPORT
             DESTINATION_HOME -> com.netnegahban.app.ui.Routes.HOME
             else -> null
         }

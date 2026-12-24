@@ -17,6 +17,10 @@ pub enum ErrorCode {
     PermissionMissing = 1008,
     Unsupported = 1009,
     RateLimitedLocal = 1010,
+    ImportNotBundle = 1011,
+    ImportNewerVersion = 1012,
+    ImportCorrupt = 1013,
+    ImportTooLarge = 1014,
     Internal = 1099,
 }
 
@@ -41,6 +45,10 @@ impl ErrorCode {
             Self::PermissionMissing => "error.permission_missing",
             Self::Unsupported => "error.unsupported",
             Self::RateLimitedLocal => "error.rate_limited_local",
+            Self::ImportNotBundle => "error.import_not_bundle",
+            Self::ImportNewerVersion => "error.import_newer_version",
+            Self::ImportCorrupt => "error.import_corrupt",
+            Self::ImportTooLarge => "error.import_too_large",
             Self::Internal => "error.internal",
         }
     }
@@ -131,6 +139,14 @@ pub enum CoreError {
     Unsupported { feature: String },
     #[error("rate limited locally")]
     RateLimitedLocal,
+    #[error("import file is not a NetNegahban export")]
+    ImportNotBundle,
+    #[error("import file uses a newer schema version")]
+    ImportNewerVersion,
+    #[error("import file is corrupt")]
+    ImportCorrupt,
+    #[error("import file is too large")]
+    ImportTooLarge,
     #[error("internal error: {code}")]
     Internal { code: String },
 }
@@ -150,6 +166,10 @@ impl CoreError {
             Self::PermissionMissing { .. } => ErrorCode::PermissionMissing,
             Self::Unsupported { .. } => ErrorCode::Unsupported,
             Self::RateLimitedLocal => ErrorCode::RateLimitedLocal,
+            Self::ImportNotBundle => ErrorCode::ImportNotBundle,
+            Self::ImportNewerVersion => ErrorCode::ImportNewerVersion,
+            Self::ImportCorrupt => ErrorCode::ImportCorrupt,
+            Self::ImportTooLarge => ErrorCode::ImportTooLarge,
             Self::Internal { .. } => ErrorCode::Internal,
         }
     }
@@ -286,6 +306,30 @@ mod tests {
                 ErrorCode::RateLimitedLocal,
                 1010,
                 "error.rate_limited_local",
+                false,
+            ),
+            (
+                ErrorCode::ImportNotBundle,
+                1011,
+                "error.import_not_bundle",
+                false,
+            ),
+            (
+                ErrorCode::ImportNewerVersion,
+                1012,
+                "error.import_newer_version",
+                false,
+            ),
+            (
+                ErrorCode::ImportCorrupt,
+                1013,
+                "error.import_corrupt",
+                false,
+            ),
+            (
+                ErrorCode::ImportTooLarge,
+                1014,
+                "error.import_too_large",
                 false,
             ),
             (ErrorCode::Internal, 1099, "error.internal", false),

@@ -43,6 +43,7 @@ import com.netnegahban.app.core.data.AppSettings
 import com.netnegahban.app.core.data.NumeralStyle
 import com.netnegahban.app.ui.components.NnCard
 import com.netnegahban.app.ui.components.NnChip
+import com.netnegahban.app.ui.components.NnSecondaryButton
 import com.netnegahban.app.ui.components.NnTopBar
 import com.netnegahban.app.ui.i18n.Formatters
 import com.netnegahban.app.ui.theme.NnRadius
@@ -64,6 +65,9 @@ fun SettingsScreen(
     onLanguageChange: (AppLanguage) -> Unit,
     onNumeralsChange: (NumeralStyle) -> Unit,
     modifier: Modifier = Modifier,
+    onOpenExport: () -> Unit = {},
+    onOpenShare: () -> Unit = {},
+    onOpenReport: () -> Unit = {},
 ) {
     val systemTag = LocalConfiguration.current.locales[0]?.language ?: "fa"
     val effective = effectiveLanguage(settings.language, systemTag)
@@ -191,6 +195,18 @@ fun SettingsScreen(
 
             PlanWarningSettingsCard()
             GuardianSettingsCard()
+            NnCard(modifier = Modifier.fillMaxWidth()) {
+                Column(verticalArrangement = Arrangement.spacedBy(NnSpacing.md)) {
+                    Text(
+                        text = stringResource(R.string.settings_data_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    NnSecondaryButton(text = stringResource(R.string.settings_open_export), onClick = onOpenExport)
+                    NnSecondaryButton(text = stringResource(R.string.settings_open_share), onClick = onOpenShare)
+                    NnSecondaryButton(text = stringResource(R.string.settings_open_report), onClick = onOpenReport)
+                }
+            }
         }
     }
 }

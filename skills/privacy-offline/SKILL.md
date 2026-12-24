@@ -70,3 +70,5 @@ After each stage that uses this skill, append one dated line under a `## Lessons
 2026-12-24 (stage 14): Wi-Fi scan needs location permission on modern Android; show education and degrade to current connection only; neighbour SSIDs stay on-device and are never stored.
 
 2026-12-24 (stage 21): Guardian stores only local prefs/counters/heartbeat; no background network probes (policy budget 0), no location, no wake locks, off by default with education; outage samples remain local. New manifest permissions FOREGROUND_SERVICE, FOREGROUND_SERVICE_DATA_SYNC, RECEIVE_BOOT_COMPLETED documented in docs/05/13.
+
+2026-12-24 (stage 23): Export schema v1 carries only user data; CI privacy fixture asserts no SSID/BSSID/IP/location/password fields. Imports are validated in Rust before any store write, rejects newer schema/corrupt/not-bundle distinctly, imported diagnoses/outages join local DataStore inventory for future wipe/export; guardian opt-in is never imported.

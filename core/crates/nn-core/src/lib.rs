@@ -14,6 +14,7 @@ pub mod cancellation;
 pub mod clock;
 pub mod connection;
 pub mod error;
+pub mod export;
 pub mod types;
 
 pub use cancellation::CancelFlag;

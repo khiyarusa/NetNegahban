@@ -31,6 +31,10 @@ pub enum CoreError {
     PermissionMissing { kind: PermissionKind },
     Unsupported { feature: String },
     RateLimitedLocal,
+    ImportNotBundle,
+    ImportNewerVersion,
+    ImportCorrupt,
+    ImportTooLarge,
     Internal { code: String },
 }
 
@@ -104,6 +108,10 @@ impl From<DomainError> for CoreError {
             }
             DomainError::Unsupported { feature } => Self::Unsupported { feature },
             DomainError::RateLimitedLocal => Self::RateLimitedLocal,
+            DomainError::ImportNotBundle => Self::ImportNotBundle,
+            DomainError::ImportNewerVersion => Self::ImportNewerVersion,
+            DomainError::ImportCorrupt => Self::ImportCorrupt,
+            DomainError::ImportTooLarge => Self::ImportTooLarge,
             DomainError::Internal { code } => Self::Internal { code },
         }
     }
@@ -125,6 +133,10 @@ impl CoreError {
             Self::PermissionMissing { .. } => 1008,
             Self::Unsupported { .. } => 1009,
             Self::RateLimitedLocal => 1010,
+            Self::ImportNotBundle => 1011,
+            Self::ImportNewerVersion => 1012,
+            Self::ImportCorrupt => 1013,
+            Self::ImportTooLarge => 1014,
             Self::Internal { .. } => 1099,
         }
     }
@@ -143,6 +155,10 @@ impl CoreError {
             Self::PermissionMissing { .. } => "error.permission_missing",
             Self::Unsupported { .. } => "error.unsupported",
             Self::RateLimitedLocal => "error.rate_limited_local",
+            Self::ImportNotBundle => "error.import_not_bundle",
+            Self::ImportNewerVersion => "error.import_newer_version",
+            Self::ImportCorrupt => "error.import_corrupt",
+            Self::ImportTooLarge => "error.import_too_large",
             Self::Internal { .. } => "error.internal",
         }
     }
@@ -166,7 +182,7 @@ impl CoreError {
 /// FFI schema version. Bump additive = minor in `ffi_schema_version_minor`; this value
 /// is the major contract used by Kotlin at startup.
 pub const FFI_SCHEMA_VERSION: u32 = 1;
-pub const FFI_SCHEMA_MINOR: u32 = 17;
+pub const FFI_SCHEMA_MINOR: u32 = 18;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
 pub enum LogLevel {
@@ -1898,6 +1914,266 @@ pub fn compute_readiness_scores(
     })
 }
 
+// ---------------------------------------------------------------------------
+// Export/import schema v1 + CSV (stage 23). All validation and merge rules stay in Rust.
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct ExportTestFfi {
+    pub started_at_ms: u64,
+    pub server_id: String,
+    pub server_city: String,
+    pub download_bps: u64,
+    pub upload_bps: Option<u64>,
+    pub ping_us: Option<u64>,
+    pub samples: u32,
+    pub bytes_used: u64,
+    pub confidence: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct ExportUsageDayFfi {
+    pub epoch_day: u64,
+    pub mobile_bytes: u64,
+    pub wifi_bytes: u64,
+    pub backfilled: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct ExportPlanFfi {
+    pub operator_id: String,
+    pub volume_bytes: u64,
+    pub rollover_bytes: u64,
+    pub rollover_cap_bytes: u64,
+    pub used_bytes: u64,
+    pub manual_offset_bytes: i64,
+    pub period_days: u32,
+    pub elapsed_days: u32,
+    pub night_start_hour: u8,
+    pub night_end_hour: u8,
+    pub night_volume_bytes: u64,
+    pub night_used_bytes: u64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct ExportOutageFfi {
+    pub id: String,
+    pub kind: String,
+    pub start_ms: u64,
+    pub end_ms: Option<u64>,
+    pub inferred: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct ExportDiagnosisFfi {
+    pub created_at_ms: u64,
+    pub healthy: bool,
+    pub primary_cause_id: Option<String>,
+    pub cause_ids: Vec<String>,
+    pub transport: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct ExportSettingsFfi {
+    pub language: String,
+    pub numerals: String,
+    pub warning_enabled: bool,
+    pub warning_thresholds: Vec<u8>,
+    pub pace_warning: bool,
+    pub warning_quiet_start_hour: u8,
+    pub warning_quiet_end_hour: u8,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct ExportBundleInputFfi {
+    pub exported_at_ms: u64,
+    pub tests: Vec<ExportTestFfi>,
+    pub usage_days: Vec<ExportUsageDayFfi>,
+    pub plans: Vec<ExportPlanFfi>,
+    pub outages: Vec<ExportOutageFfi>,
+    pub diagnoses: Vec<ExportDiagnosisFfi>,
+    pub settings: Option<ExportSettingsFfi>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct ImportOutcomeFfi {
+    pub schema_version: u32,
+    pub tests_added: u32,
+    pub tests_duplicates: u32,
+    pub usage_added: u32,
+    pub usage_merged: u32,
+    pub outages_added: u32,
+    pub outages_duplicates: u32,
+    pub diagnoses_added: u32,
+    pub diagnoses_duplicates: u32,
+    pub plan_updated: bool,
+    pub settings_updated: bool,
+    pub merged_json: String,
+}
+
+fn to_speed_record(t: ExportTestFfi) -> nn_core::export::ExportSpeedRecord {
+    nn_core::export::ExportSpeedRecord {
+        id: format!("t{}-{}-{}", t.started_at_ms, t.download_bps, t.samples),
+        timestamp_ms: t.started_at_ms,
+        server_id: t.server_id,
+        server_city: t.server_city,
+        download_bps: t.download_bps,
+        upload_bps: t.upload_bps,
+        samples: t.samples,
+        bytes_used: t.bytes_used,
+        duration_ms: 0,
+        confidence: t.confidence,
+        connections_peak: 0,
+        idle_ping_us: t.ping_us,
+        loaded_down_us: None,
+        loaded_up_us: None,
+        grade: None,
+    }
+}
+
+fn to_export_usage(d: ExportUsageDayFfi) -> nn_core::export::ExportUsageDay {
+    nn_core::export::ExportUsageDay {
+        epoch_day: i64::try_from(d.epoch_day).unwrap_or(i64::MAX),
+        mobile_bytes: d.mobile_bytes,
+        wifi_bytes: d.wifi_bytes,
+        backfilled: d.backfilled,
+    }
+}
+
+fn to_export_bundle(input: ExportBundleInputFfi) -> nn_core::export::ExportBundle {
+    let mut bundle = nn_core::export::ExportBundle::empty();
+    bundle.speed_tests = input.tests.into_iter().map(to_speed_record).collect();
+    bundle.usage_days = input.usage_days.into_iter().map(to_export_usage).collect();
+    bundle.plans = input
+        .plans
+        .into_iter()
+        .map(|p| nn_core::export::ExportPlan {
+            operator_id: p.operator_id,
+            volume_bytes: p.volume_bytes,
+            rollover_bytes: p.rollover_bytes,
+            rollover_cap_bytes: p.rollover_cap_bytes,
+            used_bytes: p.used_bytes,
+            manual_offset_bytes: p.manual_offset_bytes,
+            period_days: u16::try_from(p.period_days).unwrap_or(u16::MAX),
+            elapsed_days: u16::try_from(p.elapsed_days).unwrap_or(u16::MAX),
+            night_start_hour: p.night_start_hour,
+            night_end_hour: p.night_end_hour,
+            night_volume_bytes: p.night_volume_bytes,
+            night_used_bytes: p.night_used_bytes,
+        })
+        .collect();
+    bundle.outages = input
+        .outages
+        .into_iter()
+        .map(|o| nn_core::export::ExportOutage {
+            id: o.id,
+            kind: o.kind,
+            start_ms: o.start_ms,
+            end_ms: o.end_ms,
+            inferred: o.inferred,
+        })
+        .collect();
+    bundle.diagnoses = input
+        .diagnoses
+        .into_iter()
+        .map(|d| nn_core::export::ExportDiagnosis {
+            timestamp_ms: d.created_at_ms,
+            healthy: d.healthy,
+            cause_ids: if d.cause_ids.is_empty() {
+                d.primary_cause_id.into_iter().collect()
+            } else {
+                d.cause_ids
+            },
+        })
+        .collect();
+    if let Some(s) = input.settings {
+        bundle.settings = nn_core::export::ExportSettings {
+            language: s.language.to_lowercase(),
+            numerals: s.numerals.to_lowercase(),
+        };
+    }
+    bundle
+}
+
+#[uniffi::export]
+pub fn export_bundle_json(input: ExportBundleInputFfi) -> Result<String, CoreError> {
+    catch_ffi(|| {
+        let bundle = to_export_bundle(input);
+        let bytes = nn_core::export::serialize_export(&bundle).map_err(CoreError::from)?;
+        String::from_utf8(bytes).map_err(|_| CoreError::internal("export.utf8"))
+    })
+}
+
+#[uniffi::export]
+pub fn import_bundle_json(
+    json: String,
+    existing: ExportBundleInputFfi,
+) -> Result<ImportOutcomeFfi, CoreError> {
+    catch_ffi(|| {
+        let incoming = nn_core::export::parse_import(json.as_bytes()).map_err(CoreError::from)?;
+        let current = to_export_bundle(existing);
+        let incoming_tests = incoming.speed_tests.len();
+        let incoming_usage = incoming.usage_days.len();
+        let incoming_outages = incoming.outages.len();
+        let incoming_diagnoses = incoming.diagnoses.len();
+        let merged = nn_core::export::merge_dedupe(&current, incoming);
+        let merged_json =
+            String::from_utf8(nn_core::export::serialize_export(&merged).map_err(CoreError::from)?)
+                .map_err(|_| CoreError::internal("export.utf8"))?;
+        let tests_added = merged
+            .speed_tests
+            .len()
+            .saturating_sub(current.speed_tests.len());
+        let usage_added = merged
+            .usage_days
+            .len()
+            .saturating_sub(current.usage_days.len());
+        let outages_added = merged.outages.len().saturating_sub(current.outages.len());
+        let diagnoses_added = merged
+            .diagnoses
+            .len()
+            .saturating_sub(current.diagnoses.len());
+        Ok(ImportOutcomeFfi {
+            schema_version: nn_core::export::EXPORT_SCHEMA_VERSION,
+            tests_added: u32::try_from(tests_added).unwrap_or(u32::MAX),
+            tests_duplicates: u32::try_from(incoming_tests.saturating_sub(tests_added))
+                .unwrap_or(u32::MAX),
+            usage_added: u32::try_from(usage_added).unwrap_or(u32::MAX),
+            usage_merged: u32::try_from(incoming_usage.saturating_sub(usage_added))
+                .unwrap_or(u32::MAX),
+            outages_added: u32::try_from(outages_added).unwrap_or(u32::MAX),
+            outages_duplicates: u32::try_from(incoming_outages.saturating_sub(outages_added))
+                .unwrap_or(u32::MAX),
+            diagnoses_added: u32::try_from(diagnoses_added).unwrap_or(u32::MAX),
+            diagnoses_duplicates: u32::try_from(incoming_diagnoses.saturating_sub(diagnoses_added))
+                .unwrap_or(u32::MAX),
+            plan_updated: merged.plans != current.plans,
+            settings_updated: merged.settings != current.settings,
+            merged_json,
+        })
+    })
+}
+
+#[uniffi::export]
+pub fn export_tests_csv(tests: Vec<ExportTestFfi>) -> Result<String, CoreError> {
+    catch_ffi(|| {
+        let mut bundle = nn_core::export::ExportBundle::empty();
+        bundle.speed_tests = tests.into_iter().map(to_speed_record).collect();
+        nn_core::export::validate_export(&bundle).map_err(CoreError::from)?;
+        Ok(nn_core::export::speed_csv(&bundle.speed_tests))
+    })
+}
+
+#[uniffi::export]
+pub fn export_usage_csv(days: Vec<ExportUsageDayFfi>) -> Result<String, CoreError> {
+    catch_ffi(|| {
+        let mut bundle = nn_core::export::ExportBundle::empty();
+        bundle.usage_days = days.into_iter().map(to_export_usage).collect();
+        nn_core::export::validate_export(&bundle).map_err(CoreError::from)?;
+        Ok(nn_core::export::usage_csv(&bundle.usage_days))
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1930,6 +2206,10 @@ mod tests {
                 feature: "f".into(),
             },
             DomainErrorAlias::RateLimitedLocal,
+            DomainErrorAlias::ImportNotBundle,
+            DomainErrorAlias::ImportNewerVersion,
+            DomainErrorAlias::ImportCorrupt,
+            DomainErrorAlias::ImportTooLarge,
             DomainErrorAlias::internal("i"),
         ];
         for d in cases {
@@ -2133,9 +2413,72 @@ mod tests {
     }
 
     #[test]
+    fn export_ffi_round_trip_and_error_codes() {
+        let input = ExportBundleInputFfi {
+            exported_at_ms: 1000,
+            tests: vec![ExportTestFfi {
+                started_at_ms: 900,
+                server_id: "cloudflare".into(),
+                server_city: "تهران".into(),
+                download_bps: 20_000_000,
+                upload_bps: Some(5_000_000),
+                ping_us: Some(20_000),
+                samples: 12,
+                bytes_used: 5_000_000,
+                confidence: "HIGH".into(),
+            }],
+            usage_days: vec![ExportUsageDayFfi {
+                epoch_day: 20_000,
+                mobile_bytes: 1000,
+                wifi_bytes: 2000,
+                backfilled: false,
+            }],
+            plans: vec![],
+            outages: vec![],
+            diagnoses: vec![],
+            settings: Some(ExportSettingsFfi {
+                language: "PERSIAN".into(),
+                numerals: "PERSIAN".into(),
+                warning_enabled: true,
+                warning_thresholds: vec![50, 80],
+                pace_warning: true,
+                warning_quiet_start_hour: 23,
+                warning_quiet_end_hour: 7,
+            }),
+        };
+        let json = export_bundle_json(input.clone()).unwrap();
+        assert!(
+            json.contains("\"schema\":\"netnegahban.export\"")
+                || json.contains("\"schema\": \"netnegahban.export\"")
+        );
+        let outcome = import_bundle_json(json, input.clone()).unwrap();
+        assert_eq!(outcome.schema_version, 1);
+        assert_eq!(outcome.tests_added, 0);
+        assert_eq!(outcome.tests_duplicates, 1);
+        assert_eq!(outcome.usage_merged, 1);
+        let err = import_bundle_json(
+            "{\"app\":\"other\",\"schema_version\":1}".into(),
+            ExportBundleInputFfi {
+                exported_at_ms: 0,
+                tests: vec![],
+                usage_days: vec![],
+                plans: vec![],
+                outages: vec![],
+                diagnoses: vec![],
+                settings: None,
+            },
+        )
+        .unwrap_err();
+        assert_eq!(err.numeric_code(), 1011);
+        assert_eq!(err.i18n_key(), "error.import_not_bundle");
+        let csv = export_tests_csv(input.tests).unwrap();
+        assert!(csv.contains("server_city"));
+    }
+
+    #[test]
     fn version_is_stable() {
         assert_eq!(ffi_schema_version(), 1);
-        assert_eq!(ffi_version_string(), "1.17");
+        assert_eq!(ffi_version_string(), "1.18");
         assert!(!core_version().is_empty());
     }
 

@@ -203,6 +203,26 @@ property tests, privacy scrub (no neighbour identifiers), share cards rendered
 on-device (speed/plan/outage, fa/en, discreet NetNegahban mark, no creator credit
 on cards), plain-Persian report. No cloud sync ever.
 
+### 11.1 Export schema v1 (stage 23, normative)
+
+`schema = "netnegahban.export"`, `version = 1`, JSON UTF-8, hard 10 MB import cap
+(`MAX_IMPORT_BYTES`), validated in Rust before any store is touched. Sections:
+`speed_tests` (id, timestamp_ms, server_id, server_city, download_bps, upload_bps,
+samples, bytes_used, duration_ms, confidence, connections_peak, ping/loaded ping,
+grade), `usage_days` (epoch_day, mobile_bytes, wifi_bytes, backfilled), `plans`
+(operator_id, volume/rollover/used/offset, period_days, elapsed_days, night hours),
+`outages` (id, kind, start_ms, end_ms?, inferred), `diagnoses` (timestamp_ms,
+healthy, cause_ids), `settings` (language, numerals — never guardian opt-in).
+Merge is additive and never deletes: tests dedupe by id, usage days merge by
+epoch_day keeping max bytes/wifi and conservative backfilled flag, outages dedupe
+by id or kind+start, diagnoses dedupe by timestamp+claim set, imported plan
+replaces current plan, settings replace language/numerals; bundles are sorted and
+deterministic. CSV exports (tests/usage) are RFC4180-escaped, Persian safe, and
+formula-prefixed cells are quoted after an apostrophe. Error codes are append-only:
+1011 not a NetNegahban bundle, 1012 newer schema, 1013 corrupt, 1014 too large,
+each with fa/en/ru plain-language copy. Report output is text + HTML (not PDF) so
+the APK stays light; the HTML file prints/saves to PDF from a browser.
+
 ## 12. UI/UX law (Amin's taste)
 
 Spacious, tidy, lively, modern, professional — never dead, dry, old, or cluttered.

@@ -52,6 +52,9 @@ import com.netnegahban.app.ui.diagnosis.DiagnosisRoute
 import com.netnegahban.app.ui.onboarding.OnboardingScreen
 import com.netnegahban.app.ui.ping.PingRoute
 import com.netnegahban.app.ui.screens.PlaceholderScreen
+import com.netnegahban.app.ui.export.ExportScreen
+import com.netnegahban.app.ui.export.ReportScreen
+import com.netnegahban.app.ui.export.ShareCardsScreen
 import com.netnegahban.app.ui.settings.SettingsScreen
 import com.netnegahban.app.ui.usage.UsageRoute
 import com.netnegahban.app.ui.plan.PlanRoute
@@ -75,6 +78,10 @@ object Routes {
     const val PING = "ping"
     const val SETTINGS = "settings"
     const val OUTAGE = "outage"
+    const val EXPORT = "export"
+    const val EXPORT = "export"
+    const val SHARE_CARDS = "share_cards"
+    const val REPORT = "report"
 }
 
 @Composable
@@ -180,7 +187,7 @@ fun NetNegahbanApp(
         NavHost(
             navController = navController,
             startDestination = when (initialDestination) {
-                Routes.SPEED, Routes.USAGE, Routes.PLAN, Routes.SETTINGS, Routes.HOME -> initialDestination
+                Routes.SPEED, Routes.USAGE, Routes.PLAN, Routes.SETTINGS, Routes.HOME, Routes.EXPORT, Routes.SHARE_CARDS, Routes.REPORT -> initialDestination
                 else -> Routes.HOME
             },
             modifier = Modifier.safeDrawingPadding(),
@@ -243,13 +250,31 @@ fun NetNegahbanApp(
             composable(Routes.OUTAGE) {
                 OutageRoute(onBack = { navController.popBackStack() })
             }
+            composable(Routes.EXPORT) {
+                com.netnegahban.app.ui.export.ExportRoute(onBack = { navController.popBackStack() })
+            }
             composable(Routes.SETTINGS) {
                 SettingsScreen(
                     settings = settings,
                     onBack = { navController.popBackStack() },
                     onLanguageChange = onLanguageChange,
                     onNumeralsChange = onNumeralsChange,
+                    onOpenExport = { navController.navigate(Routes.EXPORT) },
+                    onOpenShare = { navController.navigate(Routes.SHARE_CARDS) },
+                    onOpenReport = { navController.navigate(Routes.REPORT) },
                 )
+            }
+            composable(Routes.EXPORT) {
+                ExportScreen(
+                    onBack = { navController.popBackStack() },
+                    onLanguageReopen = { onLanguageChange(settings.language) },
+                )
+            }
+            composable(Routes.SHARE_CARDS) {
+                ShareCardsScreen(onBack = { navController.popBackStack() })
+            }
+            composable(Routes.REPORT) {
+                ReportScreen(onBack = { navController.popBackStack() })
             }
         }
     }

@@ -65,4 +65,13 @@ class SpeedHistorySkeleton(private val context: Context) {
         val raw = context.speedHistoryStore.data.first()[key] ?: return emptyList()
         return raw.lines().mapNotNull(SpeedHistoryCodec::decode)
     }
+
+    suspend fun replaceAll(records: List<Pair<Long, SpeedResult>>) {
+        context.speedHistoryStore.edit { prefs ->
+            val lines = records.sortedBy { it.first }.takeLast(200).map { (ts, result) ->
+                SpeedHistoryCodec.encode(result, ts)
+            }
+            prefs[key] = lines.joinToString("\n")
+        }
+    }
 }
