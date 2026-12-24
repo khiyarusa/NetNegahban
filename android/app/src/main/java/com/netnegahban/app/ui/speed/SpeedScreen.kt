@@ -52,6 +52,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -534,49 +535,26 @@ private fun ResultContent(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(NnSpacing.md))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            text = stringResource(R.string.speed_result_upload_label),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Text(
-                            text = state.result.uploadBps?.let { formatter.bitrate(it) }
-                                ?: if (state.result.uploadFailed) {
-                                    stringResource(R.string.speed_result_upload_failed)
-                                } else {
-                                    stringResource(R.string.speed_result_ping_unavailable)
-                                },
-                            style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            textAlign = TextAlign.Center,
-                        )
+                val largeText = LocalDensity.current.fontScale >= 1.5f
+                if (largeText) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(NnSpacing.md),
+                    ) {
+                        UploadMetric(state.result, formatter)
+                        if (state.result.grade != null) {
+                            GradeChip(state.result.grade, onClick = { showGradeInfo = true })
+                        }
                     }
-                    if (state.result.grade != null) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(NnRadius.pill))
-                                .clickable { showGradeInfo = true }
-                                .padding(horizontal = NnSpacing.md, vertical = NnSpacing.xs),
-                        ) {
-                            Text(
-                                text = stringResource(R.string.speed_result_bufferbloat),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            Text(
-                                text = stringResource(
-                                    R.string.speed_grade_chip,
-                                    stringResource(gradeRes(state.result.grade)),
-                                ),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
+                } else {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                    ) {
+                        UploadMetric(state.result, formatter)
+                        if (state.result.grade != null) {
+                            GradeChip(state.result.grade, onClick = { showGradeInfo = true })
                         }
                     }
                 }
@@ -761,19 +739,65 @@ private fun ResultContent(
 }
 
 @Composable
+private fun UploadMetric(result: SpeedResult, formatter: Formatters) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            text = stringResource(R.string.speed_result_upload_label),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text = result.uploadBps?.let { formatter.bitrate(it) }
+                ?: if (result.uploadFailed) {
+                    stringResource(R.string.speed_result_upload_failed)
+                } else {
+                    stringResource(R.string.speed_result_ping_unavailable)
+                },
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+@Composable
+private fun GradeChip(grade: BufferbloatGrade, onClick: () -> Unit) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .clip(RoundedCornerShape(NnRadius.pill))
+            .clickable(onClick = onClick)
+            .padding(horizontal = NnSpacing.md, vertical = NnSpacing.xs),
+    ) {
+        Text(
+            text = stringResource(R.string.speed_result_bufferbloat),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text = stringResource(
+                R.string.speed_grade_chip,
+                stringResource(gradeRes(grade)),
+            ),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary,
+        )
+    }
+}
+
+@Composable
 private fun ResultRow(label: String, value: String) {
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = NnSpacing.xs),
-        verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = label,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(1f),
         )
+        Spacer(Modifier.height(2.dp))
         Text(
             text = value,
             style = MaterialTheme.typography.bodyMedium,
