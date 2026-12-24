@@ -306,7 +306,14 @@ jobs:
             exit 1
           fi
           bash scripts/ci/size-budget.sh "$APK"
+          bash scripts/ci/check-apk-budget.sh apks
           find apks -name '*.apk' -exec ls -lh {} \;
+      - name: Upload APK composition report
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-composition
+          path: apk-composition.txt
+          if-no-files-found: error
       - name: Self-test gate scripts
         run: |
           set -euo pipefail

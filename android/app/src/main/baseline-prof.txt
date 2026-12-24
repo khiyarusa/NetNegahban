@@ -1,0 +1,14 @@
+# NetNegahban startup baseline profile (stage 28).
+# Covers cold start -> home, home -> speed shell, and planner/usage/help entry points.
+# Regenerated when the cold-start navigation or class layout changes (release checklist stage 31/38).
+HSPLcom/netnegahban/app/MainActivity;->onCreate(Landroid/os/Bundle;)V
+HSPLcom/netnegahban/app/MainActivity;->attachBaseContext(Landroid/content/Context;)Landroid/content/Context;
+HSPLcom/netnegahban/app/ui/AppKt;->NetNegahbanRoot(Lkotlin/jvm/functions/Function0;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)V
+HSPLcom/netnegahban/app/ui/home/HomeScreenKt;->HomeScreen(Lcom/netnegahban/app/ui/home/HomeActions;Landroidx/compose/ui/Modifier;Ljava/lang/String;ZLkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;II)V
+HSPLcom/netnegahban/app/ui/theme/ThemeKt;->NetNegahbanTheme(ZIZZLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+HSPLcom/netnegahban/app/core/data/SettingsRepository;-><init>(Landroid/content/Context;)V
+HSPLcom/netnegahban/app/ui/i18n/LocaleManager;->wrap(Landroid/content/Context;)Landroid/content/Context;
+Lcom/netnegahban/app/**;
+Landroidx/compose/runtime/**;
+Landroidx/compose/foundation/layout/**;
+Landroidx/compose/material3/**;

@@ -41,6 +41,7 @@ import com.netnegahban.app.R
 import com.netnegahban.app.core.data.AppLanguage
 import com.netnegahban.app.core.data.AppSettings
 import com.netnegahban.app.core.data.NumeralStyle
+import com.netnegahban.app.core.data.WeakPhoneMode
 import com.netnegahban.app.ui.components.NnCard
 import com.netnegahban.app.ui.components.NnChip
 import com.netnegahban.app.ui.components.NnSecondaryButton
@@ -70,6 +71,8 @@ fun SettingsScreen(
     onOpenReport: () -> Unit = {},
     onOpenPrivacy: () -> Unit = {},
     onReduceMotionChange: (Boolean) -> Unit = {},
+    onWeakPhoneModeChange: (WeakPhoneMode) -> Unit = {},
+    weakPhoneActive: Boolean = false,
 ) {
     val systemTag = LocalConfiguration.current.locales[0]?.language ?: "fa"
     val effective = effectiveLanguage(settings.language, systemTag)
@@ -198,6 +201,11 @@ fun SettingsScreen(
             AccessibilitySettingsCard(
                 reduceMotion = settings.reduceMotion,
                 onReduceMotionChange = onReduceMotionChange,
+            )
+            PerformanceSettingsCard(
+                mode = settings.weakPhoneMode,
+                weakActive = weakPhoneActive,
+                onModeChange = onWeakPhoneModeChange,
             )
             PlanWarningSettingsCard()
             GuardianSettingsCard()

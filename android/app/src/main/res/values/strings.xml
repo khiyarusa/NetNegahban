@@ -812,4 +812,13 @@
     <string name="settings_talkback_body">هر دکمه و وضعیت توضیح متنی دارد؛ نتیجه اول خوانده می‌شود و اعداد نمودارها به‌صورت خلاصه متنی هستند.</string>
     <string name="settings_open_display">تنظیمات نمایش و اندازه متن</string>
     <string name="settings_open_accessibility">تنظیمات دسترس‌پذیری گوشی</string>
+
+    <string name="settings_perf_title">حالت گوشی ضعیف</string>
+    <string name="settings_perf_subtitle">برای روان ماندن روی گوشی‌های قدیمی، تزئینات سبک‌تر می‌شود؛ هیچ قابلیتی حذف نمی‌شود.</string>
+    <string name="settings_perf_auto">خودکار</string>
+    <string name="settings_perf_on">روشن</string>
+    <string name="settings_perf_off">خاموش</string>
+    <string name="settings_perf_hint">خودکار با حافظه، تعداد هسته و پرچم کم‌رم گوشی تصمیم می‌گیرد؛ هر وقت خواستی می‌توانی دستی عوضش کنی.</string>
+    <string name="settings_perf_current_weak">الان: حالت سبک روشن است — نمودار ساده‌تر، اتصال‌های تست کمتر و به‌روزرسانی آرام‌تر.</string>
+    <string name="settings_perf_current_normal">الان: حالت معمولی — همه انیمیشن‌ها و جزئیات کامل فعال است.</string>
 </resources>

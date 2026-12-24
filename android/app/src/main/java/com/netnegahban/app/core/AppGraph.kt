@@ -14,11 +14,11 @@ class AppGraph {
             is CoreResult.Err -> ""
         }
 
-    fun initCore(): Boolean {
+    fun initCore(weakPhoneMode: Boolean = false): Boolean {
         val schema = CoreFacade.schemaVersion()
         if (schema !is CoreResult.Ok || schema.value != CoreFacade.EXPECTED_SCHEMA_VERSION) {
             return false
         }
-        return CoreFacade.initialize() is CoreResult.Ok
+        return CoreFacade.initialize(weakPhoneMode) is CoreResult.Ok
     }
 }

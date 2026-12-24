@@ -5,6 +5,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import com.netnegahban.app.ui.theme.LocalWeakPhoneMode
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -14,12 +15,21 @@ import androidx.compose.ui.unit.dp
 /** Shared live strip graph; values are pre-scaled by the caller (never measurement logic). */
 @Composable
 fun LiveGraph(history: List<Float>, modifier: Modifier = Modifier) {
+    val weak = LocalWeakPhoneMode.current
     val lineColor = MaterialTheme.colorScheme.primary
     val fillColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+    val points = remember(history, weak) {
+        if (!weak || history.size <= 60) {
+            history
+        } else {
+            val step = (history.size - 1) / 59f
+            (0 until 60).map { i -> history[(i * step).toInt().coerceIn(0, history.lastIndex)] }
+        }
+    }
     val path = remember { Path() }
     val fill = remember { Path() }
     Canvas(modifier = modifier) {
-        if (history.size < 2) {
+        if (points.size < 2) {
             drawLine(
                 color = lineColor.copy(alpha = 0.25f),
                 start = Offset(0f, size.height / 2),
@@ -28,11 +38,11 @@ fun LiveGraph(history: List<Float>, modifier: Modifier = Modifier) {
             )
             return@Canvas
         }
-        val max = history.maxOrNull()?.coerceAtLeast(0.01f) ?: 1f
-        val stepX = size.width / (history.size - 1)
+        val max = points.maxOrNull()?.coerceAtLeast(0.01f) ?: 1f
+        val stepX = size.width / (points.size - 1)
         path.reset()
         fill.reset()
-        history.forEachIndexed { index, value ->
+        points.forEachIndexed { index, value ->
             val x = index * stepX
             val y = size.height - (value / max).coerceIn(0f, 1f) * (size.height - 6.dp.toPx()) - 3.dp.toPx()
             if (index == 0) {
@@ -46,7 +56,9 @@ fun LiveGraph(history: List<Float>, modifier: Modifier = Modifier) {
         }
         fill.lineTo(size.width, size.height)
         fill.close()
-        drawPath(fill, fillColor)
+        if (!weak) {
+            drawPath(fill, fillColor)
+        }
         drawPath(path, lineColor, style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round))
     }
 }

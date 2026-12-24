@@ -812,4 +812,13 @@
     <string name="settings_talkback_body">Every button and state has a text description; results are read first and charts provide text summaries.</string>
     <string name="settings_open_display">Display and text size settings</string>
     <string name="settings_open_accessibility">Phone accessibility settings</string>
+
+    <string name="settings_perf_title">Weak-phone mode</string>
+    <string name="settings_perf_subtitle">On older phones decoration gets lighter so the app stays smooth; no capability is removed.</string>
+    <string name="settings_perf_auto">Auto</string>
+    <string name="settings_perf_on">On</string>
+    <string name="settings_perf_off">Off</string>
+    <string name="settings_perf_hint">Auto decides from RAM, CPU cores and the low-RAM flag; you can always override it manually.</string>
+    <string name="settings_perf_current_weak">Now: light mode is on — simpler graphs, fewer test connections and calmer updates.</string>
+    <string name="settings_perf_current_normal">Now: normal mode — all animations and full detail are active.</string>
 </resources>

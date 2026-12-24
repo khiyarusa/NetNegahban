@@ -24,6 +24,13 @@ enum class NumeralStyle {
     PERSIAN,
 }
 
+/** Stage 28: weak-phone mode override. AUTO uses device tier detection. */
+enum class WeakPhoneMode {
+    AUTO,
+    ON,
+    OFF,
+}
+
 data class AppSettings(
     val language: AppLanguage = AppLanguage.SYSTEM,
     val numerals: NumeralStyle = NumeralStyle.LATIN,
@@ -31,6 +38,7 @@ data class AppSettings(
     val onboardingStep: Int = 0,
     val coachMarksDismissed: Boolean = false,
     val reduceMotion: Boolean = false,
+    val weakPhoneMode: WeakPhoneMode = WeakPhoneMode.AUTO,
 )
 
 /** Pure onboarding migration/step policy so version migration is unit-testable. */
@@ -54,6 +62,7 @@ object SettingsKeys {
     val ONBOARDING_STEP = intPreferencesKey("onboarding_step")
     val COACH_MARKS_DISMISSED = booleanPreferencesKey("coach_marks_dismissed")
     val REDUCE_MOTION = booleanPreferencesKey("reduce_motion")
+    val WEAK_PHONE_MODE = stringPreferencesKey("weak_phone_mode")
 }
 
 class SettingsRepository(private val context: Context) {
@@ -71,6 +80,8 @@ class SettingsRepository(private val context: Context) {
                 onboardingStep = prefs[SettingsKeys.ONBOARDING_STEP] ?: 0,
                 coachMarksDismissed = prefs[SettingsKeys.COACH_MARKS_DISMISSED] ?: false,
                 reduceMotion = prefs[SettingsKeys.REDUCE_MOTION] ?: false,
+                weakPhoneMode = WeakPhoneMode.entries.firstOrNull { it.name == prefs[SettingsKeys.WEAK_PHONE_MODE] }
+                    ?: WeakPhoneMode.AUTO,
             )
         }
 
@@ -99,6 +110,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setReduceMotion(enabled: Boolean) {
         context.settingsDataStore.edit { it[SettingsKeys.REDUCE_MOTION] = enabled }
+    }
+
+    suspend fun setWeakPhoneMode(mode: WeakPhoneMode) {
+        context.settingsDataStore.edit { it[SettingsKeys.WEAK_PHONE_MODE] = mode.name }
     }
 
     suspend fun clear() {

@@ -812,4 +812,13 @@
     <string name="settings_talkback_body">У каждой кнопки и состояния есть текстовое описание; результат читается первым, а графики имеют текстовую сводку.</string>
     <string name="settings_open_display">Настройки экрана и размера текста</string>
     <string name="settings_open_accessibility">Настройки доступности телефона</string>
+
+    <string name="settings_perf_title">Режим слабого телефона</string>
+    <string name="settings_perf_subtitle">На старых телефонах оформление становится легче, чтобы приложение работало плавно; возможности не удаляются.</string>
+    <string name="settings_perf_auto">Авто</string>
+    <string name="settings_perf_on">Вкл</string>
+    <string name="settings_perf_off">Выкл</string>
+    <string name="settings_perf_hint">Авто решает по памяти, числу ядер и флагу мало памяти; всегда можно переключить вручную.</string>
+    <string name="settings_perf_current_weak">Сейчас: лёгкий режим включён — простые графики, меньше соединений теста и спокойнее обновления.</string>
+    <string name="settings_perf_current_normal">Сейчас: обычный режим — все анимации и полные детали активны.</string>
 </resources>

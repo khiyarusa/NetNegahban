@@ -45,12 +45,12 @@ object CoreFacade {
         CoreResult.Err(1099, "error.native_load")
     }
 
-    fun initialize(): CoreResult<Unit> = try {
+    fun initialize(weakPhoneMode: Boolean = false): CoreResult<Unit> = try {
         initCore(
             CoreConfig(
                 logLevel = LogLevel.WARN,
                 workerThreads = 0u,
-                weakPhoneMode = false,
+                weakPhoneMode = weakPhoneMode,
                 dataSaver = false,
             ),
         )

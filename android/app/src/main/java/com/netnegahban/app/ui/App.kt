@@ -37,6 +37,8 @@ import com.netnegahban.app.core.data.AppLanguage
 import com.netnegahban.app.core.data.AppSettings
 import com.netnegahban.app.core.data.NumeralStyle
 import com.netnegahban.app.core.data.OnboardingPolicy
+import com.netnegahban.app.core.data.WeakPhoneMode
+import com.netnegahban.app.core.platform.WeakPhonePolicy
 import com.netnegahban.app.core.data.SettingsRepository
 import com.netnegahban.app.core.platform.PermissionPlatform
 import com.netnegahban.app.core.platform.PermissionSnapshot
@@ -92,12 +94,11 @@ fun NetNegahbanRoot(onLanguageChanged: () -> Unit = {}, initialDestination: Stri
     val settingsState by repository.settings.collectAsStateWithLifecycle(initialValue = null)
     val scope = rememberCoroutineScope()
     val systemMotion = systemAnimationsEnabled()
-    val weakPhone = remember(context.applicationContext) {
-        runCatching {
-            (context.applicationContext.getSystemService(android.content.Context.ACTIVITY_SERVICE) as android.app.ActivityManager)
-                .isLowRamDevice
-        }.getOrDefault(false)
-    }
+    val deviceTier = remember(context.applicationContext) { WeakPhonePolicy.detect(context.applicationContext) }
+    val weakPhone = WeakPhonePolicy.shouldUseWeakMode(
+        settingsState?.weakPhoneMode ?: WeakPhoneMode.AUTO,
+        deviceTier,
+    )
     var permissions by remember { mutableStateOf(PermissionPlatform.snapshot(context)) }
     val refreshPermissions: () -> Unit = { permissions = PermissionPlatform.snapshot(context) }
 
@@ -177,6 +178,10 @@ fun NetNegahbanRoot(onLanguageChanged: () -> Unit = {}, initialDestination: Stri
                         onReduceMotionChange = { enabled ->
                             scope.launch { repository.setReduceMotion(enabled) }
                         },
+                        onWeakPhoneModeChange = { mode ->
+                            scope.launch { repository.setWeakPhoneMode(mode) }
+                        },
+                        weakPhoneActive = weakPhone,
                     )
                 }
             }
@@ -194,6 +199,8 @@ fun NetNegahbanApp(
     showCoachMarks: Boolean = false,
     onDismissCoachMarks: () -> Unit = {},
     onReduceMotionChange: (Boolean) -> Unit = {},
+    onWeakPhoneModeChange: (WeakPhoneMode) -> Unit = {},
+    weakPhoneActive: Boolean = false,
 ) {
     val motion = LocalMotionEnabled.current
     val transitionMs = if (motion) NnMotion.TRANSITION_MS else 0
@@ -276,6 +283,8 @@ fun NetNegahbanApp(
                     onOpenReport = { navController.navigate(Routes.REPORT) },
                     onOpenPrivacy = { navController.navigate(Routes.PRIVACY) },
                     onReduceMotionChange = onReduceMotionChange,
+                    onWeakPhoneModeChange = onWeakPhoneModeChange,
+                    weakPhoneActive = weakPhoneActive,
                 )
             }
             composable(Routes.EXPORT) {

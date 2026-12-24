@@ -50,15 +50,17 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        PlanWarningNotifier.ensureChannels(applicationContext)
-        com.netnegahban.app.service.GuardianNotifier.ensureChannel(applicationContext)
-        PlanWarningScheduler.schedule(applicationContext)
+        // Cold-start law (docs/06): only theme + first composition run before the first frame.
+        // Channels, schedules, guardian sync, widgets and tile refresh are deferred to IO.
         lifecycleScope.launch(Dispatchers.IO) {
+            runCatching { PlanWarningNotifier.ensureChannels(applicationContext) }
+            runCatching { com.netnegahban.app.service.GuardianNotifier.ensureChannel(applicationContext) }
+            runCatching { PlanWarningScheduler.schedule(applicationContext) }
             runCatching { GuardianController.syncEnabled(applicationContext) }
+            runCatching { WidgetUpdateScheduler.schedule(applicationContext) }
+            runCatching { WidgetUpdateBus.requestRefresh(applicationContext, force = true) }
+            runCatching { GuardianTileService.requestSync(applicationContext) }
         }
-        WidgetUpdateScheduler.schedule(applicationContext)
-        WidgetUpdateBus.requestRefresh(applicationContext, force = true)
-        GuardianTileService.requestSync(applicationContext)
         enableEdgeToEdge()
         setContent {
             NetNegahbanRoot(

@@ -3,7 +3,11 @@ package com.netnegahban.app.ui.speed
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.netnegahban.app.core.data.SettingsRepository
 import com.netnegahban.app.core.data.SpeedHistorySkeleton
+import com.netnegahban.app.core.data.WeakPhoneMode
+import com.netnegahban.app.core.platform.WeakPhonePolicy
+import kotlinx.coroutines.flow.first
 import com.netnegahban.app.widget.WidgetUpdateBus
 import com.netnegahban.app.core.ffi.CancelHandle
 import com.netnegahban.app.core.ffi.CoreFacade
@@ -35,29 +39,40 @@ class SpeedViewModel(application: Application) : AndroidViewModel(application) {
         val pre = _state.value as? SpeedUiState.PreTest ?: return
         if (runJob?.isActive == true) return
         val mode = pre.mode
-        val config = SpeedRunConfig(
-            serverId = pre.serverId,
-            mode = mode,
-            maxConnections = 4,
-            phaseTimeoutMs = 15_000L,
-            meteredConfirmed = true,
-        )
         _state.value = SpeedUiState.Running(mode = mode)
         runJob = viewModelScope.launch {
+            val app = getApplication<Application>()
+            val modeSetting = runCatching { SettingsRepository(app).settings.first().weakPhoneMode }
+                .getOrDefault(WeakPhoneMode.AUTO)
+            val weak = WeakPhonePolicy.shouldUseWeakMode(modeSetting, WeakPhonePolicy.detect(app))
+            val config = SpeedRunConfig(
+                serverId = pre.serverId,
+                mode = mode,
+                maxConnections = WeakPhonePolicy.maxProbeConnections(weak),
+                phaseTimeoutMs = 15_000L,
+                meteredConfirmed = true,
+            )
+            val maxPoints = WeakPhonePolicy.maxGraphPoints(weak)
+            val minIntervalMs = WeakPhonePolicy.progressMinIntervalMs(weak)
+            var lastUiMs = 0L
             val handle = CoreFacade.createCancelHandle()
             cancelHandle = handle
             val outcome = CoreFacade.runSpeedTest(
                 config = config,
                 onProgress = { progress ->
-                    _state.update { current ->
-                        if (current is SpeedUiState.Running) {
-                            val next = current.history + (progress.instantBps / 1_000_000.0).toFloat()
-                            current.copy(
-                                progress = progress,
-                                history = if (next.size > 120) next.takeLast(120) else next,
-                            )
-                        } else {
-                            current
+                    val now = android.os.SystemClock.elapsedRealtime()
+                    if (now - lastUiMs >= minIntervalMs) {
+                        lastUiMs = now
+                        _state.update { current ->
+                            if (current is SpeedUiState.Running) {
+                                val next = current.history + (progress.instantBps / 1_000_000.0).toFloat()
+                                current.copy(
+                                    progress = progress,
+                                    history = if (next.size > maxPoints) next.takeLast(maxPoints) else next,
+                                )
+                            } else {
+                                current
+                            }
                         }
                     }
                 },

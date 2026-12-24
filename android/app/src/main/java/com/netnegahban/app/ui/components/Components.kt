@@ -59,6 +59,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.netnegahban.app.R
 import com.netnegahban.app.ui.theme.LocalMotionEnabled
+import com.netnegahban.app.ui.theme.LocalWeakPhoneMode
 import com.netnegahban.app.ui.theme.NnMotion
 import com.netnegahban.app.ui.theme.NnRadius
 import com.netnegahban.app.ui.theme.NnSpacing
@@ -327,7 +328,9 @@ fun NnSkeleton(
     lines: Int = 3,
     lineHeight: androidx.compose.ui.unit.Dp = 18.dp,
 ) {
-    val motion = LocalMotionEnabled.current
+    val weak = LocalWeakPhoneMode.current
+    val effectiveLines = if (weak) lines.coerceAtMost(3) else lines
+    val motion = LocalMotionEnabled.current && !weak
     val alpha = if (motion) {
         val transition = rememberInfiniteTransition(label = "skeleton")
         val value by transition.animateFloat(
@@ -344,8 +347,8 @@ fun NnSkeleton(
         0.5f
     }
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(NnSpacing.sm)) {
-        repeat(lines.coerceAtLeast(1)) { index ->
-            val fraction = if (index == lines - 1) 0.65f else 1f
+        repeat(effectiveLines.coerceAtLeast(1)) { index ->
+            val fraction = if (index == effectiveLines - 1) 0.65f else 1f
             Box(
                 modifier = Modifier
                     .fillMaxWidth(fraction)
