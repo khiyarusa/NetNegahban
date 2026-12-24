@@ -58,14 +58,14 @@
     <string name="permission_fallback">If the settings screen did not open, go manually: Phone settings → Apps → NetNegahban → Permissions.</string>
     <string name="permission_usage_title">Usage access</string>
     <string name="permission_usage_why">To show which apps used how much of your data plan.</string>
-    <string name="permission_usage_seen">Only each app's internet usage totals on this phone.</string>
+    <string name="permission_usage_seen">Only each app’s internet usage totals on this phone.</string>
     <string name="permission_usage_never">We never read messages or photos, and nothing leaves the phone.</string>
     <string name="permission_usage_revoke">Phone settings → Apps → Special access → Usage access.</string>
     <string name="permission_usage_degrades">Works without it; you will see device totals only, not per-app breakdown.</string>
     <string name="permission_usage_action">Open usage access settings</string>
     <string name="permission_notifications_title">Notifications</string>
     <string name="permission_notifications_why">To warn you before your data runs out, only if you enable alerts.</string>
-    <string name="permission_notifications_seen">Only this app's own alert text on your phone.</string>
+    <string name="permission_notifications_seen">Only this app’s own alert text on your phone.</string>
     <string name="permission_notifications_never">No ads and no data sent to us or anyone else.</string>
     <string name="permission_notifications_revoke">Phone settings → Apps → NetNegahban → Notifications.</string>
     <string name="permission_notifications_degrades">Works without it; warnings will appear inside the app only.</string>
