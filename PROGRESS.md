@@ -61,3 +61,7 @@ Rules:
 | 37 Accessibility audit final | pending | | | |
 | 38 Performance audit final | pending | | | |
 | 39 Ship verification and handover | pending | | | |
+
+## Session status note (honest)
+
+Stages 00-10 are implemented and verified on pushed commits with green CI on the cited SHA (see rows above). Stages 11-39 remain **pending** at the end of this session; no claim of completion or Release 1.0.0 is made. Remaining work starts with stage 11 (plan/Jalali model) as specified in `docs/stages/stage-11.md`; all work is committed on `main` with a clean tree and no parked bugs.
