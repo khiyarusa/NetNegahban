@@ -24,4 +24,16 @@
     <string name="core_label">هسته Rust</string>
     <string name="core_version_unknown">نسخه هسته در دسترس نیست</string>
     <string name="test_badge">تست</string>
+    <string name="settings_language_title">زبان</string>
+    <string name="settings_language_subtitle">زبان برنامه را انتخاب کن؛ چیدمان و متن‌ها هماهنگ می‌شوند.</string>
+    <string name="language_system">زبان گوشی</string>
+    <string name="language_persian">فارسی</string>
+    <string name="language_english">English</string>
+    <string name="language_russian">Русский</string>
+    <string name="settings_numerals_title">اعداد</string>
+    <string name="settings_numerals_subtitle">اعداد فارسی یا لاتین؛ فقط در نمایش، نه در محاسبه‌ها.</string>
+    <string name="numerals_latin">1234567890</string>
+    <string name="numerals_persian">۱۲۳۴۵۶۷۸۹۰</string>
+    <string name="settings_numerals_preview">پیش‌نمایش زنده</string>
+    <string name="settings_language_hint">تغییر زبان برنامه را دوباره باز می‌کند تا همه صفحه‌ها درست بچرخند.</string>
 </resources>

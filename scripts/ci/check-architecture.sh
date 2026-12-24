@@ -17,12 +17,11 @@ fi
 for d in "$SRC"/ui/*/; do
   [ -d "$d" ] || continue
   feature=$(basename "$d")
-  [ "$feature" = "theme" ] && continue
-  [ "$feature" = "components" ] && continue
+  case "$feature" in theme|components|i18n|permissions) continue ;; esac
   for other in "$SRC"/ui/*/; do
     other_name=$(basename "$other")
     [ "$other_name" = "$feature" ] && continue
-    case "$other_name" in theme|components|screens) continue ;; esac
+    case "$other_name" in theme|components|screens|i18n|permissions) continue ;; esac
     if grep -rn --include='*.kt' "import com\.netnegahban\.app\.ui\.${other_name}\." "$d" 2>/dev/null; then
       fail "feature ui/$feature imports ui/$other_name (features must not depend sideways)"
     fi

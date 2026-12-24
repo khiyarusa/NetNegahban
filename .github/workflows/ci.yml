@@ -67,6 +67,8 @@ jobs:
         run: bash scripts/ci/check-docs.sh
       - name: Check Android package boundaries (ADR 0001)
         run: bash scripts/ci/check-architecture.sh
+      - name: Check i18n fa/en/ru completeness and hardcoded strings
+        run: bash scripts/ci/check-i18n.sh
 
   secrets:
     name: Secret scan

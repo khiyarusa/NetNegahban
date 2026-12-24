@@ -8,18 +8,33 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.netnegahban.app.R
+import com.netnegahban.app.core.data.AppLanguage
+import com.netnegahban.app.core.data.AppSettings
+import com.netnegahban.app.core.data.NumeralStyle
+import com.netnegahban.app.core.data.SettingsRepository
 import com.netnegahban.app.ui.home.HomeActions
 import com.netnegahban.app.ui.home.HomeScreen
+import com.netnegahban.app.ui.i18n.LocalAppSettings
 import com.netnegahban.app.ui.screens.PlaceholderScreen
+import com.netnegahban.app.ui.settings.SettingsScreen
 import com.netnegahban.app.ui.theme.LocalMotionEnabled
+import com.netnegahban.app.ui.theme.NetNegahbanTheme
 import com.netnegahban.app.ui.theme.NnMotion
+import com.netnegahban.app.ui.theme.systemAnimationsEnabled
+import kotlinx.coroutines.launch
 
 object Routes {
     const val HOME = "home"
@@ -34,7 +49,37 @@ object Routes {
 }
 
 @Composable
-fun NetNegahbanApp(navController: NavHostController = rememberNavController()) {
+fun NetNegahbanRoot(onLanguageChanged: () -> Unit = {}) {
+    val context = LocalContext.current
+    val repository = remember(context.applicationContext) { SettingsRepository(context.applicationContext) }
+    val settings by repository.settings.collectAsStateWithLifecycle(initialValue = AppSettings())
+    val scope = rememberCoroutineScope()
+    val motion = systemAnimationsEnabled()
+    NetNegahbanTheme(motionEnabled = motion) {
+        CompositionLocalProvider(LocalAppSettings provides settings) {
+            NetNegahbanApp(
+                settings = settings,
+                onLanguageChange = { language: AppLanguage ->
+                    scope.launch {
+                        repository.setLanguage(language)
+                        onLanguageChanged()
+                    }
+                },
+                onNumeralsChange = { style: NumeralStyle ->
+                    scope.launch { repository.setNumerals(style) }
+                },
+            )
+        }
+    }
+}
+
+@Composable
+fun NetNegahbanApp(
+    navController: NavHostController = rememberNavController(),
+    settings: AppSettings = AppSettings(),
+    onLanguageChange: (AppLanguage) -> Unit = {},
+    onNumeralsChange: (NumeralStyle) -> Unit = {},
+) {
     val motion = LocalMotionEnabled.current
     val transitionMs = if (motion) NnMotion.TRANSITION_MS else 0
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -104,9 +149,11 @@ fun NetNegahbanApp(navController: NavHostController = rememberNavController()) {
                 )
             }
             composable(Routes.SETTINGS) {
-                PlaceholderScreen(
-                    title = stringResource(R.string.home_settings),
+                SettingsScreen(
+                    settings = settings,
                     onBack = { navController.popBackStack() },
+                    onLanguageChange = onLanguageChange,
+                    onNumeralsChange = onNumeralsChange,
                 )
             }
         }

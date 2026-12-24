@@ -93,6 +93,7 @@ android {
         abortOnError = true
         checkReleaseBuilds = false
         warningsAsErrors = false
+        error += setOf("MissingTranslation", "HardcodedText")
     }
 }
 
