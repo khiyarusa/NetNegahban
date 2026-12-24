@@ -529,4 +529,15 @@
     <string name="rec_change_wifi_channel_steps">Try channel 1, 6 or 11 in router settings; the app never logs in to the router.</string>
     <string name="rec_router_steps">Place the router high in an open spot; 2.4 GHz for range, 5 GHz for speed.</string>
     <string name="rec_apn_steps">Keep the carrier default APN in phone settings; do not apply unverified changes.</string>
+    <string name="gaming_title">Gaming stability score</string>
+    <string name="gaming_score_label">Score out of 100</string>
+    <string name="gaming_band_excellent">Excellent for gaming</string>
+    <string name="gaming_band_good">Good for gaming</string>
+    <string name="gaming_band_fair">Fair</string>
+    <string name="gaming_band_poor">Poor for gaming</string>
+    <string name="gaming_ping_component">Ping</string>
+    <string name="gaming_jitter_component">Jitter</string>
+    <string name="gaming_loss_component">Loss</string>
+    <string name="gaming_spike_component">Spikes</string>
+    <string name="gaming_note">This score comes from the same real measurements; there is no game booster.</string>
 </resources>

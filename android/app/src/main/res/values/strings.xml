@@ -529,4 +529,15 @@
     <string name="rec_change_wifi_channel_steps">در تنظیمات روتر کانال ۱، ۶ یا ۱۱ را امتحان کن؛ برنامه وارد روتر نمی‌شود.</string>
     <string name="rec_router_steps">روتر را در جای باز و بالا بگذار؛ برای فاصله ۲.۴ گیگاهرتز و برای سرعت ۵ گیگاهرتز.</string>
     <string name="rec_apn_steps">در تنظیمات گوشی، نقطه دسترسی (APN) پیش‌فرض اپراتور را نگه دار و تغییر غیرمجاز نده.</string>
+    <string name="gaming_title">امتیاز پایداری بازی</string>
+    <string name="gaming_score_label">امتیاز از ۱۰۰</string>
+    <string name="gaming_band_excellent">عالی برای بازی</string>
+    <string name="gaming_band_good">خوب برای بازی</string>
+    <string name="gaming_band_fair">متوسط</string>
+    <string name="gaming_band_poor">ضعیف برای بازی</string>
+    <string name="gaming_ping_component">پینگ</string>
+    <string name="gaming_jitter_component">لرزش</string>
+    <string name="gaming_loss_component">افت بسته</string>
+    <string name="gaming_spike_component">پرش</string>
+    <string name="gaming_note">این عدد از همان اندازه‌گیری‌های واقعی پینگ ساخته می‌شود؛ هیچ بوستری در کار نیست.</string>
 </resources>

@@ -166,7 +166,7 @@ impl CoreError {
 /// FFI schema version. Bump additive = minor in `ffi_schema_version_minor`; this value
 /// is the major contract used by Kotlin at startup.
 pub const FFI_SCHEMA_VERSION: u32 = 1;
-pub const FFI_SCHEMA_MINOR: u32 = 14;
+pub const FFI_SCHEMA_MINOR: u32 = 15;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
 pub enum LogLevel {
@@ -1756,6 +1756,44 @@ pub fn recommend_network(input: DiagnosisInputFfi) -> Result<RecommendationsFfi,
     })
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct GamingScoreFfi {
+    pub score: u32,
+    pub band: String,
+    pub ping_component: u32,
+    pub jitter_component: u32,
+    pub loss_component: u32,
+    pub spike_component: u32,
+}
+
+#[uniffi::export]
+pub fn compute_gaming_score(
+    ping_ms: f64,
+    jitter_ms: f64,
+    loss_bp: u16,
+    spikes: u32,
+    samples: u32,
+) -> Result<GamingScoreFfi, CoreError> {
+    catch_ffi(|| {
+        if samples == 0 || samples > 100_000 {
+            return Err(CoreError::invalid("samples", "range"));
+        }
+        if !ping_ms.is_finite() || !jitter_ms.is_finite() || ping_ms < 0.0 || jitter_ms < 0.0 {
+            return Err(CoreError::invalid("metric", "finite_non_negative"));
+        }
+        let s = nn_stats::gaming_score(ping_ms, jitter_ms, loss_bp.min(10_000), spikes, samples)
+            .ok_or_else(|| CoreError::invalid("metric", "range"))?;
+        Ok(GamingScoreFfi {
+            score: s.score,
+            band: s.band.to_owned(),
+            ping_component: s.ping_component,
+            jitter_component: s.jitter_component,
+            loss_component: s.loss_component,
+            spike_component: s.spike_component,
+        })
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1974,9 +2012,17 @@ mod tests {
     }
 
     #[test]
+    fn gaming_score_ffi_bands() {
+        let out = compute_gaming_score(15.0, 3.0, 0, 0, 10).unwrap();
+        assert!(out.score >= 85);
+        assert_eq!(out.band, "excellent");
+        assert!(compute_gaming_score(f64::NAN, 1.0, 0, 0, 10).is_err());
+    }
+
+    #[test]
     fn version_is_stable() {
         assert_eq!(ffi_schema_version(), 1);
-        assert_eq!(ffi_version_string(), "1.14");
+        assert_eq!(ffi_version_string(), "1.15");
         assert!(!core_version().is_empty());
     }
 
