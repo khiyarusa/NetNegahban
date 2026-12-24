@@ -68,7 +68,7 @@ class SecurityHardeningTest {
                 val name = node.getAttributeNS(androidNs, "name")
                 val exported = node.getAttributeNS(androidNs, "exported")
                 assertTrue("$tag $name must declare explicit exported", exported == "true" || exported == "false")
-                assertEquals("$tag $name exported mismatch", name in ALLOWED_EXPORTED[tag], exported == "true")
+                assertEquals("$tag $name exported mismatch", name in ALLOWED_EXPORTED[tag].orEmpty(), exported == "true")
                 if (tag == "provider") {
                     assertEquals("false", exported)
                     assertEquals("true", node.getAttributeNS(androidNs, "grantUriPermissions"))
