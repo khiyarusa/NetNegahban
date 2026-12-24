@@ -81,7 +81,13 @@ android {
                 it.dependsOn("extractJnaNative")
                 it.systemProperty("jna.library.path", hostLibDir)
                 it.systemProperty("jna.boot.library.path", project.layout.buildDirectory.dir("jna-native").get().asFile.absolutePath)
-                it.systemProperty("nn.screenshots.dir", project.layout.buildDirectory.dir("screenshots").get().asFile.absolutePath)
+                val screenshotsDir = project.layout.buildDirectory.dir("screenshots").get().asFile
+                it.systemProperty("nn.screenshots.dir", screenshotsDir.absolutePath)
+                // Screenshot PNGs are side outputs of unit tests; never serve tests from the
+                // Gradle build cache, and declare the directory so artifacts always exist.
+                it.outputs.dir(screenshotsDir)
+                it.outputs.upToDateWhen { false }
+                it.outputs.cacheIf { false }
                 it.jvmArgs("-Xmx1536m")
                 it.testLogging {
                     events("passed", "skipped", "failed")
