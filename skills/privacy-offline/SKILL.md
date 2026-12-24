@@ -60,3 +60,6 @@ After each stage that uses this skill, append one dated line under a `## Lessons
 2026-12-24 (stage 08): Ping is single-target, rate-capped, duration-capped, no port scan/flood; ICMP explicitly Unsupported on Android; targets and results stay on device.
 
 2026-12-24 (stage 09): DNS guidance only deep-links to Android Private DNS settings with manual fallback and states what DNS cannot fix; catalogue labels who sees queries; no DNS/VPN changes are performed by the app.
+
+## Lessons learned
+2026-12-24 (stage 12): Notifications use local NotificationManager, no push/analytics; only user-enabled plan warnings, quiet hours and per-threshold ID are stored locally.
