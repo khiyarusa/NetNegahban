@@ -166,7 +166,7 @@ impl CoreError {
 /// FFI schema version. Bump additive = minor in `ffi_schema_version_minor`; this value
 /// is the major contract used by Kotlin at startup.
 pub const FFI_SCHEMA_VERSION: u32 = 1;
-pub const FFI_SCHEMA_MINOR: u32 = 8;
+pub const FFI_SCHEMA_MINOR: u32 = 12;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
 pub enum LogLevel {
@@ -1416,6 +1416,190 @@ pub fn evaluate_plan_warnings(
     })
 }
 
+/// Aggregate day-keyed usage values into buckets (stage 13 chart series).
+#[uniffi::export]
+pub fn aggregate_series_buckets(values: Vec<u64>, bucket_days: u32) -> Vec<u64> {
+    let pairs: Vec<(u32, u64)> = values
+        .into_iter()
+        .enumerate()
+        .map(|(i, v)| (u32::try_from(i).unwrap_or(u32::MAX), v))
+        .collect();
+    nn_stats::series::bucket_days(&pairs, bucket_days.clamp(1, 400))
+}
+
+#[uniffi::export]
+pub fn downsample_series(values: Vec<u64>, max_points: u32) -> Vec<u64> {
+    nn_stats::series::downsample_max(&values, max_points as usize)
+}
+
+#[uniffi::export]
+pub fn series_trend_percent(previous: f64, current: f64) -> Option<f64> {
+    nn_stats::series::trend_percent(previous, current)
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct WifiNetworkFfi {
+    pub id: String,
+    pub channel: u8,
+    pub frequency_mhz: u16,
+    pub signal_dbm: i32,
+    pub width_mhz: u16,
+    pub is_own: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct ChannelScoreFfi {
+    pub channel: u8,
+    pub band: String,
+    pub congestion: f64,
+    pub own_network: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct WifiAnalysisFfi {
+    pub scores: Vec<ChannelScoreFfi>,
+    pub recommended_channel: u8,
+    pub recommended_band: String,
+    pub confidence: f64,
+    pub reason: String,
+}
+
+#[uniffi::export]
+pub fn analyze_wifi_channels(networks: Vec<WifiNetworkFfi>) -> Result<WifiAnalysisFfi, CoreError> {
+    catch_ffi(|| {
+        nn_core::error::validate::bounded_len("networks", &networks, 500)
+            .map_err(CoreError::from)?;
+        let inputs: Vec<nn_core::wifi::WifiNetwork> = networks
+            .into_iter()
+            .filter(|n| {
+                n.channel >= 1 && n.channel <= 196 && n.signal_dbm >= -120 && n.signal_dbm <= 0
+            })
+            .map(|n| nn_core::wifi::WifiNetwork {
+                id: n.id,
+                channel: n.channel,
+                frequency_mhz: n.frequency_mhz,
+                signal_dbm: n.signal_dbm,
+                width_mhz: n.width_mhz,
+                is_own: n.is_own,
+            })
+            .collect();
+        let out = nn_core::wifi::analyze_channels(&inputs);
+        Ok(WifiAnalysisFfi {
+            scores: out
+                .scores
+                .into_iter()
+                .map(|s| ChannelScoreFfi {
+                    channel: s.channel,
+                    band: s.band.to_owned(),
+                    congestion: s.congestion,
+                    own_network: s.own_network,
+                })
+                .collect(),
+            recommended_channel: out.recommended_channel,
+            recommended_band: out.recommended_band.to_owned(),
+            confidence: out.confidence,
+            reason: out.reason.to_owned(),
+        })
+    })
+}
+
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct SignalSampleFfi {
+    pub rsrp_dbm: Option<i32>,
+    pub rsrq_db: Option<i32>,
+    pub sinr_db: Option<f32>,
+    pub level: Option<u8>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct SignalAnalysisFfi {
+    pub verdict: String,
+    pub rsrp_band: String,
+    pub rsrq_band: String,
+    pub sinr_band: String,
+    pub level_band: String,
+}
+
+#[uniffi::export]
+pub fn analyze_signal(sample: SignalSampleFfi) -> Result<SignalAnalysisFfi, CoreError> {
+    catch_ffi(|| {
+        let s = nn_core::signal::SignalSample {
+            rsrp_dbm: sample.rsrp_dbm.filter(|v| (-160..=-20).contains(v)),
+            rsrq_db: sample.rsrq_db.filter(|v| (-40..=0).contains(v)),
+            sinr_db: sample
+                .sinr_db
+                .filter(|v| v.is_finite() && (-50.0..=60.0).contains(v)),
+            level: sample.level.map(|l| l.min(4)),
+        };
+        Ok(SignalAnalysisFfi {
+            verdict: nn_core::signal::verdict(&s).as_str().to_owned(),
+            rsrp_band: s.rsrp_dbm.map_or("unknown".into(), |v| {
+                nn_core::signal::band_rsrp(v).as_str().to_owned()
+            }),
+            rsrq_band: s.rsrq_db.map_or("unknown".into(), |v| {
+                nn_core::signal::band_rsrq(v).as_str().to_owned()
+            }),
+            sinr_band: s.sinr_db.map_or("unknown".into(), |v| {
+                nn_core::signal::band_sinr(v).as_str().to_owned()
+            }),
+            level_band: s.level.map_or("unknown".into(), |v| {
+                nn_core::signal::band_level(v).as_str().to_owned()
+            }),
+        })
+    })
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct OutageSampleFfi {
+    pub now_ms: u64,
+    pub transport_none: bool,
+    pub validated: bool,
+    pub captive_portal: bool,
+    pub signal_poor: bool,
+    pub foreground: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct OutageEpisodeFfi {
+    pub id: String,
+    pub kind: String,
+    pub start_ms: u64,
+    pub end_ms: Option<u64>,
+    pub inferred: bool,
+}
+
+#[uniffi::export]
+pub fn detect_outage_episodes(
+    samples: Vec<OutageSampleFfi>,
+    gap_threshold_ms: u64,
+) -> Result<Vec<OutageEpisodeFfi>, CoreError> {
+    catch_ffi(|| {
+        nn_core::error::validate::bounded_len("samples", &samples, 10_000)
+            .map_err(CoreError::from)?;
+        let domain: Vec<nn_core::outage::OutageSample> = samples
+            .into_iter()
+            .map(|s| nn_core::outage::OutageSample {
+                now_ms: s.now_ms,
+                transport_none: s.transport_none,
+                validated: s.validated,
+                captive_portal: s.captive_portal,
+                signal_poor: s.signal_poor,
+                foreground: s.foreground,
+            })
+            .collect();
+        Ok(nn_core::outage::detect_episodes(&domain, gap_threshold_ms)
+            .into_iter()
+            .map(|e| OutageEpisodeFfi {
+                id: e.id,
+                kind: e.kind.to_owned(),
+                start_ms: e.start_ms,
+                end_ms: e.end_ms,
+                inferred: e.inferred,
+            })
+            .collect())
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1493,9 +1677,101 @@ mod tests {
     }
 
     #[test]
+    fn series_ffi_buckets_preserve_totals() {
+        let out = aggregate_series_buckets(vec![1, 2, 3, 4, 5, 6, 7, 8], 7);
+        assert_eq!(out, vec![28, 8]);
+        assert!(downsample_series(out, 1).len() == 1);
+        assert_eq!(series_trend_percent(10.0, 12.0), Some(20.0));
+    }
+
+    #[test]
+    fn wifi_ffi_analysis_scores_and_recommends() {
+        let out = analyze_wifi_channels(vec![
+            WifiNetworkFfi {
+                id: "own".into(),
+                channel: 6,
+                frequency_mhz: 2437,
+                signal_dbm: -55,
+                width_mhz: 20,
+                is_own: true,
+            },
+            WifiNetworkFfi {
+                id: "b".into(),
+                channel: 6,
+                frequency_mhz: 2437,
+                signal_dbm: -50,
+                width_mhz: 20,
+                is_own: false,
+            },
+        ])
+        .unwrap();
+        assert_eq!(out.recommended_band, "2.4ghz");
+        assert!(out.scores.iter().any(|s| s.own_network && s.channel == 6));
+    }
+
+    #[test]
+    fn signal_ffi_verdict_and_unavailable() {
+        let out = analyze_signal(SignalSampleFfi {
+            rsrp_dbm: Some(-80),
+            rsrq_db: Some(-9),
+            sinr_db: Some(22.0),
+            level: Some(4),
+        })
+        .unwrap();
+        assert_eq!(out.verdict, "strong");
+        assert_eq!(out.sinr_band, "excellent");
+        let missing = analyze_signal(SignalSampleFfi {
+            rsrp_dbm: None,
+            rsrq_db: None,
+            sinr_db: None,
+            level: None,
+        })
+        .unwrap();
+        assert_eq!(missing.verdict, "unknown");
+        assert_eq!(missing.rsrp_band, "unknown");
+    }
+
+    #[test]
+    fn outage_ffi_detects_and_marks_inferred() {
+        let out = detect_outage_episodes(
+            vec![
+                OutageSampleFfi {
+                    now_ms: 0,
+                    transport_none: false,
+                    validated: true,
+                    captive_portal: false,
+                    signal_poor: false,
+                    foreground: true,
+                },
+                OutageSampleFfi {
+                    now_ms: 60_000,
+                    transport_none: false,
+                    validated: false,
+                    captive_portal: false,
+                    signal_poor: false,
+                    foreground: true,
+                },
+                OutageSampleFfi {
+                    now_ms: 61_000,
+                    transport_none: false,
+                    validated: true,
+                    captive_portal: false,
+                    signal_poor: false,
+                    foreground: true,
+                },
+            ],
+            30_000,
+        )
+        .unwrap();
+        assert_eq!(out.len(), 1);
+        assert_eq!(out[0].kind, "internet_loss");
+        assert!(out[0].inferred);
+    }
+
+    #[test]
     fn version_is_stable() {
         assert_eq!(ffi_schema_version(), 1);
-        assert_eq!(ffi_version_string(), "1.8");
+        assert_eq!(ffi_version_string(), "1.12");
         assert!(!core_version().is_empty());
     }
 

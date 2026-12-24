@@ -34,6 +34,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.netnegahban.app.R
+import com.netnegahban.app.core.data.UsageDayRecord
+import com.netnegahban.app.core.data.UsageHistoryStore
 import com.netnegahban.app.core.ffi.CoreFacade
 import com.netnegahban.app.core.model.RankedAppData
 import com.netnegahban.app.core.model.UsageSummaryData
@@ -74,6 +76,15 @@ fun UsageRoute(onBack: () -> Unit, onOpenPlan: () -> Unit = {}) {
                 if (!raw.permissionGranted) {
                     UsageUiState.Denied(fallback)
                 } else {
+                    runCatching {
+                        UsageHistoryStore(context).record(
+                            UsageDayRecord(
+                                epochDay = UsageHistoryStore.tehranEpochDay(),
+                                mobileBytes = raw.mobileBytes,
+                                wifiBytes = raw.wifiBytes,
+                            ),
+                        )
+                    }
                     val deviceTotal = raw.mobileBytes + raw.wifiBytes
                     val median = raw.apps.map { it.totalBytes }.sorted().let {
                         if (it.isEmpty()) 0L else it[it.size / 2]

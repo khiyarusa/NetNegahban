@@ -59,3 +59,6 @@ After each stage that uses this skill, append one dated line under a `## Lessons
 2026-12-24 (stage 07): Upload endpoint refusal/stall marks only upload as ناموفق with reason while keeping download result; cancel during upload keeps download partial and is labelled uncompleted.
 
 2026-12-24 (stage 09): All-skipped/UDP-blocked/TCP-fallback and suspicious-answer states are explicit plain-language states; settings intent failure shows manual path text.
+
+## Lessons learned
+2026-12-24 (stage 16): Episode detection closes on kind change or recovery; gaps >30s between foreground samples are marked inferred instead of pretending continuous monitoring; store stays local and bounded.

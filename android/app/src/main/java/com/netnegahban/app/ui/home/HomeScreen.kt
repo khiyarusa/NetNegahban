@@ -49,11 +49,13 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.netnegahban.app.R
+import com.netnegahban.app.core.data.OutageRecorder
 import com.netnegahban.app.ui.components.NnChip
 import com.netnegahban.app.ui.connection.LocalConnectionOverride
 import com.netnegahban.app.ui.connection.rememberConnectionSnapshot
@@ -94,6 +96,8 @@ fun HomeScreen(
     val motion = LocalMotionEnabled.current
     val connectionOverride = LocalConnectionOverride.current
     val connection = if (connectionOverride != null) connectionOverride else rememberConnectionSnapshot()
+    val appContext = LocalContext.current.applicationContext
+    LaunchedEffect(connection) { OutageRecorder.observe(appContext, connection) }
     var visible by remember { mutableStateOf(!motion) }
     LaunchedEffect(motion) {
         if (!motion) {

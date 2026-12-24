@@ -7,6 +7,7 @@
 //! Must never: open sockets, read clocks, persist data, or allocate in hot inner loops
 //! beyond caller-provided buffers.
 
+pub mod series;
 pub mod usage;
 
 use nn_core::Micros;

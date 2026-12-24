@@ -484,6 +484,119 @@ object CoreFacade {
         null
     }
 
+    fun aggregateSeriesBuckets(values: List<Long>, bucketDays: Int): List<Long> = try {
+        uniffi.netnegahban_core.aggregateSeriesBuckets(
+            values.map { it.coerceAtLeast(0L).toULong() },
+            bucketDays.coerceIn(1, 400).toUInt(),
+        ).map { it.toLong() }
+    } catch (_: Throwable) {
+        values
+    }
+
+    fun downsampleSeries(values: List<Long>, maxPoints: Int): List<Long> = try {
+        uniffi.netnegahban_core.downsampleSeries(
+            values.map { it.coerceAtLeast(0L).toULong() },
+            maxPoints.coerceIn(1, 2000).toUInt(),
+        ).map { it.toLong() }
+    } catch (_: Throwable) {
+        values.take(maxPoints.coerceAtLeast(1))
+    }
+
+    fun seriesTrendPercent(previous: Double, current: Double): Double? = try {
+        uniffi.netnegahban_core.seriesTrendPercent(previous, current)
+    } catch (_: Throwable) {
+        null
+    }
+
+    fun detectOutageEpisodes(samples: List<com.netnegahban.app.core.model.OutageSampleData>): List<com.netnegahban.app.core.model.OutageEpisodeData> = try {
+        uniffi.netnegahban_core.detectOutageEpisodes(
+            samples.map { s ->
+                uniffi.netnegahban_core.OutageSampleFfi(
+                    nowMs = s.nowMs.coerceAtLeast(0).toULong(),
+                    transportNone = s.transportNone,
+                    validated = s.validated,
+                    captivePortal = s.captivePortal,
+                    signalPoor = s.signalPoor,
+                    foreground = s.foreground,
+                )
+            },
+            30_000uL,
+        ).map {
+            com.netnegahban.app.core.model.OutageEpisodeData(
+                id = it.id,
+                kind = it.kind,
+                startMs = it.startMs.toLong(),
+                endMs = it.endMs?.toLong(),
+                inferred = it.inferred,
+            )
+        }
+    } catch (_: Throwable) {
+        emptyList()
+    }
+
+    fun analyzeSignal(sample: com.netnegahban.app.core.model.SignalSampleData): com.netnegahban.app.core.model.SignalAnalysisData? = try {
+        val out = uniffi.netnegahban_core.analyzeSignal(
+            uniffi.netnegahban_core.SignalSampleFfi(
+                rsrpDbm = sample.rsrpDbm,
+                rsrqDb = sample.rsrqDb,
+                sinrDb = sample.sinrDb,
+                level = sample.level?.coerceIn(0, 4)?.toUByte(),
+            ),
+        )
+        com.netnegahban.app.core.model.SignalAnalysisData(
+            verdict = out.verdict,
+            rsrpBand = out.rsrpBand,
+            rsrqBand = out.rsrqBand,
+            sinrBand = out.sinrBand,
+            levelBand = out.levelBand,
+        )
+    } catch (_: Throwable) {
+        null
+    }
+
+    fun analyzeWifiChannels(networks: List<com.netnegahban.app.core.model.WifiNetworkData>): com.netnegahban.app.core.model.WifiAnalysisData? = try {
+        val out = uniffi.netnegahban_core.analyzeWifiChannels(
+            networks.map { n ->
+                uniffi.netnegahban_core.WifiNetworkFfi(
+                    id = n.id,
+                    channel = n.channel.coerceIn(1, 196).toUByte(),
+                    frequencyMhz = n.frequencyMhz.coerceIn(0, 65_535).toUShort(),
+                    signalDbm = n.signalDbm.coerceIn(-120, 0),
+                    widthMhz = n.widthMhz.coerceIn(1, 320).toUShort(),
+                    isOwn = n.own,
+                )
+            },
+        )
+        com.netnegahban.app.core.model.WifiAnalysisData(
+            scores = out.scores.map {
+                com.netnegahban.app.core.model.ChannelScoreData(
+                    channel = it.channel.toInt(),
+                    band = it.band,
+                    congestion = it.congestion,
+                    ownNetwork = it.ownNetwork,
+                )
+            },
+            recommendedChannel = out.recommendedChannel.toInt(),
+            recommendedBand = out.recommendedBand,
+            confidence = out.confidence,
+            reason = out.reason,
+        )
+    } catch (_: Throwable) {
+        null
+    }
+
+    fun jalaliForMillis(ms: Long): Triple<Int, Int, Int>? = try {
+        val cal = java.util.Calendar.getInstance().apply { timeInMillis = ms }
+        val j = uniffi.netnegahban_core.gregorianToJalaliDate(
+            cal.get(java.util.Calendar.YEAR),
+            (cal.get(java.util.Calendar.MONTH) + 1).toUByte(),
+            cal.get(java.util.Calendar.DAY_OF_MONTH).toUByte(),
+        )
+        Triple(j.year, j.month.toInt(), j.day.toInt())
+    } catch (_: Throwable) {
+        null
+    }
+
     fun todayJalali(): Triple<Int, Int, Int>? = try {
         val cal = java.util.Calendar.getInstance()
         val j = uniffi.netnegahban_core.gregorianToJalaliDate(
