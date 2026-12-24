@@ -255,6 +255,64 @@ object CoreFacade {
             }
         }
 
+    fun listResolvers(): List<com.netnegahban.app.core.model.ResolverInfoData> = runCatching {
+        uniffi.netnegahban_core.listResolvers().map {
+            com.netnegahban.app.core.model.ResolverInfoData(
+                id = it.id,
+                nameKey = it.nameKey,
+                purposeKey = it.purposeKey,
+                privacyKey = it.privacyKey,
+                address = it.address,
+                protocol = it.protocol,
+            )
+        }
+    }.getOrDefault(emptyList())
+
+    suspend fun runDnsBenchmark(
+        resolverIds: List<String>,
+        handle: CancelHandle,
+    ): com.netnegahban.app.core.model.DnsRunOutcome =
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            val config = uniffi.netnegahban_core.DnsConfigFfi(
+                resolverIds = resolverIds,
+                rounds = 3u,
+                timeoutMs = 1_200uL,
+            )
+            try {
+                val results = uniffi.netnegahban_core.runDnsBenchmark(config, handle.token)
+                com.netnegahban.app.core.model.DnsRunOutcome.Completed(
+                    results.map {
+                        com.netnegahban.app.core.model.DnsResolverResultData(
+                            resolverId = it.resolverId,
+                            method = when (it.method) {
+                                uniffi.netnegahban_core.DnsMethodFfi.UDP ->
+                                    com.netnegahban.app.core.model.DnsMethodOption.UDP
+                                uniffi.netnegahban_core.DnsMethodFfi.TCP_FALLBACK ->
+                                    com.netnegahban.app.core.model.DnsMethodOption.TCP_FALLBACK
+                                uniffi.netnegahban_core.DnsMethodFfi.SKIPPED ->
+                                    com.netnegahban.app.core.model.DnsMethodOption.SKIPPED
+                            },
+                            medianUs = it.medianUs?.toLong(),
+                            worstUs = it.worstUs?.toLong(),
+                            successes = it.successes.toInt(),
+                            failures = it.failures.toInt(),
+                            hijackSuspected = it.hijackSuspected,
+                            skippedReason = it.skippedReason,
+                        )
+                    },
+                )
+            } catch (e: CoreException) {
+                if (e is CoreException.Cancelled) {
+                    com.netnegahban.app.core.model.DnsRunOutcome.Cancelled
+                } else {
+                    val mapped = mapError(e)
+                    com.netnegahban.app.core.model.DnsRunOutcome.Failed(mapped.code, mapped.i18nKey)
+                }
+            } catch (_: Throwable) {
+                com.netnegahban.app.core.model.DnsRunOutcome.Failed(1099, "error.native_load")
+            }
+        }
+
     private fun mapPingMethod(m: uniffi.netnegahban_core.ProbeMethodFfi): com.netnegahban.app.core.model.PingMethod =
         when (m) {
             uniffi.netnegahban_core.ProbeMethodFfi.ICMP -> com.netnegahban.app.core.model.PingMethod.ICMP

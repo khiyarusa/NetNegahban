@@ -165,7 +165,7 @@ impl CoreError {
 /// FFI schema version. Bump additive = minor in `ffi_schema_version_minor`; this value
 /// is the major contract used by Kotlin at startup.
 pub const FFI_SCHEMA_VERSION: u32 = 1;
-pub const FFI_SCHEMA_MINOR: u32 = 4;
+pub const FFI_SCHEMA_MINOR: u32 = 5;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
 pub enum LogLevel {
@@ -986,6 +986,97 @@ pub fn run_ping_session(
     })
 }
 
+// ---------------------------------------------------------------------------
+// DNS benchmark (stage 09).
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct ResolverInfoFfi {
+    pub id: String,
+    pub name_key: String,
+    pub purpose_key: String,
+    pub privacy_key: String,
+    pub address: String,
+    pub protocol: String,
+}
+
+#[uniffi::export]
+pub fn list_resolvers() -> Vec<ResolverInfoFfi> {
+    nn_measure::dns::resolver_catalogue()
+        .into_iter()
+        .map(|r| ResolverInfoFfi {
+            id: r.id,
+            name_key: r.name_key,
+            purpose_key: r.purpose_key,
+            privacy_key: r.privacy_key,
+            address: format!("{}:{}", r.ip, r.port),
+            protocol: "udp+tcp".to_owned(),
+        })
+        .collect()
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct DnsConfigFfi {
+    pub resolver_ids: Vec<String>,
+    pub rounds: u32,
+    pub timeout_ms: u64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum DnsMethodFfi {
+    Udp,
+    TcpFallback,
+    Skipped,
+}
+
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct DnsResolverResultFfi {
+    pub resolver_id: String,
+    pub method: DnsMethodFfi,
+    pub median_us: Option<u64>,
+    pub worst_us: Option<u64>,
+    pub successes: u32,
+    pub failures: u32,
+    pub hijack_suspected: bool,
+    pub skipped_reason: Option<String>,
+}
+
+#[uniffi::export]
+pub fn run_dns_benchmark(
+    config: DnsConfigFfi,
+    cancel: Arc<CancelToken>,
+) -> Result<Vec<DnsResolverResultFfi>, CoreError> {
+    catch_ffi(|| {
+        nn_core::error::validate::bounded_len("resolver_ids", &config.resolver_ids, 8)
+            .map_err(CoreError::from)?;
+        let engine_cfg = nn_measure::dns::DnsConfig {
+            resolver_ids: config.resolver_ids,
+            rounds: config.rounds,
+            timeout_ms: config.timeout_ms,
+        };
+        engine_cfg.validate().map_err(CoreError::from)?;
+        let results = nn_measure::dns::run_benchmark(&engine_cfg, Arc::clone(&cancel.flag))
+            .map_err(CoreError::from)?;
+        Ok(results
+            .into_iter()
+            .map(|r| DnsResolverResultFfi {
+                resolver_id: r.resolver_id,
+                method: match r.method {
+                    nn_measure::dns::DnsMethod::Udp => DnsMethodFfi::Udp,
+                    nn_measure::dns::DnsMethod::TcpFallback => DnsMethodFfi::TcpFallback,
+                    nn_measure::dns::DnsMethod::Skipped => DnsMethodFfi::Skipped,
+                },
+                median_us: r.median_us,
+                worst_us: r.worst_us,
+                successes: r.successes,
+                failures: r.failures,
+                hijack_suspected: r.hijack_suspected,
+                skipped_reason: r.skipped_reason,
+            })
+            .collect())
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1030,7 +1121,7 @@ mod tests {
     #[test]
     fn version_is_stable() {
         assert_eq!(ffi_schema_version(), 1);
-        assert_eq!(ffi_version_string(), "1.4");
+        assert_eq!(ffi_version_string(), "1.5");
         assert!(!core_version().is_empty());
     }
 
@@ -1163,6 +1254,26 @@ mod tests {
         let err2 = run_ping_session(bad_rate, Box::new(NullPing), Arc::new(CancelToken::new()))
             .unwrap_err();
         assert_eq!(err2.numeric_code(), 1001);
+    }
+
+    #[test]
+    fn dns_config_rejects_empty_or_huge_resolver_lists() {
+        let token = Arc::new(CancelToken::new());
+        let empty = DnsConfigFfi {
+            resolver_ids: vec![],
+            rounds: 2,
+            timeout_ms: 1000,
+        };
+        let err = run_dns_benchmark(empty, Arc::clone(&token)).unwrap_err();
+        assert_eq!(err.numeric_code(), 1001);
+        let too_many = DnsConfigFfi {
+            resolver_ids: vec!["cloudflare".into(); 9],
+            rounds: 2,
+            timeout_ms: 1000,
+        };
+        let err2 = run_dns_benchmark(too_many, Arc::new(CancelToken::new())).unwrap_err();
+        assert_eq!(err2.numeric_code(), 1001);
+        assert!(list_resolvers().iter().any(|r| r.id == "shecan"));
     }
 
     #[test]
