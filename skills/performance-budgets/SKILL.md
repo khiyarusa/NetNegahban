@@ -63,3 +63,5 @@ After each stage that uses this skill, append one dated line under a `## Lessons
 2026-12-24 (stage 26): Weak-phone detection via ActivityManager.isLowRamDevice feeds LocalWeakPhoneMode; stagger/pulse/welcome-ring motion skipped on low-RAM devices while press feedback remains; APK 4.70MB (<15MB). Frame-timing instrumentation not available in Robolectric CI; recorded waiver and measurements deferred to stage 28 (no claim of 60fps measurement).
 
 2026-12-24 (stage 28): `check-apk-budget.sh` enforces per-ABI .so/DEX/fonts and baseline.prof presence from the built APK; values-fa must stay key-synced with default values or lint MissingTranslation fails; emulator startup/frame/RAM measurements remain parked until emulator CI exists (no proxy number claimed as device truth).
+
+2026-12-24 (stage 32): Soak tests stay deterministic and time-boxed (30-day guardian policy fast-forward, 50k history aggregation/downsample, 200 plan/score loops); ANR watchdog uses a MIN_PRIORITY daemon heartbeat only while started.

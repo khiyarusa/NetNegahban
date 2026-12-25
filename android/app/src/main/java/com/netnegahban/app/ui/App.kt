@@ -1,6 +1,7 @@
 package com.netnegahban.app.ui
 
 import android.Manifest
+import android.content.Intent
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -36,12 +37,16 @@ import com.netnegahban.app.R
 import com.netnegahban.app.core.data.AppLanguage
 import com.netnegahban.app.core.data.AppSettings
 import com.netnegahban.app.core.data.NumeralStyle
+import com.netnegahban.app.core.data.GuardianRepository
 import com.netnegahban.app.core.data.OnboardingPolicy
 import com.netnegahban.app.core.data.WeakPhoneMode
 import com.netnegahban.app.core.platform.WeakPhonePolicy
 import com.netnegahban.app.core.data.SettingsRepository
 import com.netnegahban.app.core.platform.PermissionPlatform
 import com.netnegahban.app.core.platform.PermissionSnapshot
+import com.netnegahban.app.crash.LocalCrashHandler
+import com.netnegahban.app.ui.crash.CrashReportPrompt
+import com.netnegahban.app.ui.crash.SafeModeScreen
 import com.netnegahban.app.ui.home.HomeActions
 import com.netnegahban.app.ui.home.HomeScreen
 import com.netnegahban.app.ui.i18n.LocalAppSettings
@@ -100,6 +105,19 @@ fun NetNegahbanRoot(onLanguageChanged: () -> Unit = {}, initialDestination: Stri
         deviceTier,
     )
     var permissions by remember { mutableStateOf(PermissionPlatform.snapshot(context)) }
+    var pendingCrash by remember { mutableStateOf(LocalCrashHandler.pendingCrash(context.applicationContext)) }
+    var safeMode by remember { mutableStateOf(LocalCrashHandler.isSafeMode(context.applicationContext)) }
+    val shareCrash: (String) -> Unit = { report ->
+        runCatching {
+            val send = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.crash_share_subject))
+                putExtra(Intent.EXTRA_TEXT, report)
+            }
+            context.startActivity(Intent.createChooser(send, null))
+        }
+        Unit
+    }
     val refreshPermissions: () -> Unit = { permissions = PermissionPlatform.snapshot(context) }
 
     val notificationLauncher = rememberLauncherForActivityResult(
@@ -120,7 +138,39 @@ fun NetNegahbanRoot(onLanguageChanged: () -> Unit = {}, initialDestination: Stri
         weakPhoneMode = weakPhone,
     ) {
         val settings = settingsState
-        if (settings == null) {
+        if (safeMode) {
+            SafeModeScreen(
+                report = pendingCrash,
+                onShare = { pendingCrash?.let(shareCrash) },
+                onDelete = {
+                    LocalCrashHandler.deleteReports(context.applicationContext)
+                    pendingCrash = null
+                },
+                onContinue = {
+                    scope.launch {
+                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                            runCatching { GuardianRepository(context.applicationContext).setEnabled(false) }
+                            LocalCrashHandler.clearSafeMode(context.applicationContext)
+                        }
+                        safeMode = false
+                    }
+                },
+            )
+        } else if (pendingCrash != null) {
+            val report = pendingCrash ?: ""
+            CrashReportPrompt(
+                report = report,
+                onShare = { shareCrash(report) },
+                onDelete = {
+                    LocalCrashHandler.deleteReports(context.applicationContext)
+                    pendingCrash = null
+                },
+                onDismiss = {
+                    LocalCrashHandler.dismissPending(context.applicationContext)
+                    pendingCrash = null
+                },
+            )
+        } else if (settings == null) {
             // Preferences load is a tiny local read; render theme background only to avoid a
             // wrong-language or onboarding flash during the first frames.
             Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))

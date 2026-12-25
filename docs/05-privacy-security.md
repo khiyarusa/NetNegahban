@@ -37,7 +37,7 @@ Verified in stage 24 against repositories and stores. All storage is app-private
 | Widget update timestamps + launcher widget/tile state | SharedPreferences `widget_update_state`, system AppWidget state | Never | Wipe clears prefs and refreshes widgets to empty setup | Wipe |
 | Share-card cache files | App cache `cache/share/*.png` | Only when user shares/saves | Cleared on wipe / cache eviction | Wipe clears cache dir |
 | Exported files / share cards / reports | User-chosen SAF destination or system share target | Only when user explicitly initiates | User-controlled | User chooses destination |
-| Crash records | Not implemented until stage 32 (must be local-only, user-shared) | Only if user copies/shares | Last 5 | View/delete |
+| Crash records (stage 32) | App-private `filesDir/crash` (scrubbed stack + device context, no identifiers) and local `filesDir/anr` stall log | Never automatically; only if user chooses Share from the prompt | Last 5 crash / 3 ANR | View/delete from prompt; one-tap wipe; cleared on uninstall |
 
 **SSID/BSSID and neighbour data:** never persisted; Wi-Fi scan results live in memory
 while the Wi-Fi screen is open. **IP/hostnames:** user-entered ping targets and test

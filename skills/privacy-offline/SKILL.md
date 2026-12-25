@@ -76,3 +76,5 @@ After each stage that uses this skill, append one dated line under a `## Lessons
 2026-12-24 (stage 24): Added check-privacy.sh CI gate (banned SDKs, URL allowlist https://speed.cloudflare.com, cleartext network_security_config=false, no production Log/println) with planted-fixture self-tests; wipe clears 9 DataStores + SharedPrefs + share cache, stops guardian/work/notifications, refreshes widgets/tile and verifies empty inventory before claiming success; encryption decision documented (Android FBE + app sandbox, SQLCipher rejected on APK/CPU/key-loss grounds, measured APK 4.65 MB).
 
 2026-12-24 (stage 29): Added `check-security.sh` (TLS bypass grep, manifest exported-component exact allowlist, backup/cleartext rules, expiry-dated exception JSON), OSV Gradle direct-dependency audit job, and release APK secret scan; exceptions file is empty and any future entry must carry reason + expiry.
+
+2026-12-24 (stage 32): Local crash/ANR files live in app-private filesDir, scrubbed of IP/MAC/email/URL/SSID/password, capped at 5 crash + 3 ANR reports; no Logcat/network upload; safe mode skips guardian scheduling.

@@ -64,3 +64,5 @@ also matches a naive 2-space key pattern.
 2026-12-24 (stage 30): Emulator matrix reuses x86_64 debug + androidTest APKs built once in the android job via `assembleDebugAndroidTest`; matrix runs API 24/30/34 plus a 1536 MB weak-profile row with instrumentation arg `weakProfile`; quarantine JSON gate keeps flaky policy expiry-dated and empty.
 
 2026-12-24 (stage 31): Release workflow is the only write-permission workflow on tag push only; tag verification uses actions/workflows/ci.yml runs API filtered by head_sha+status=success; private R8 mapping uploaded as separate artifact never public release asset; actionlint validated release.yml locally and in workflows job.
+
+2026-12-24 (stage 32): Stress suites run inside existing android/rust jobs (no extra runner cost); beta feedback triage documented offline; pre-release channel uses the stage 31 tag pipeline.

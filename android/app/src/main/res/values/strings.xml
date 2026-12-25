@@ -824,4 +824,16 @@
 
     <string name="settings_version">نسخه برنامه: %1$s</string>
     <string name="settings_version_core">هسته Rust: %1$s</string>
+
+    <string name="crash_prompt_title">برنامه یه بار بسته شد</string>
+    <string name="crash_prompt_body">گزارش این اتفاق فقط روی همین گوشی توئه و هیچ‌جا فرستاده نمی‌شود. اگر دوست داشتی خودت بفرستش تا بهترش کنیم؛ می‌توانی ببینی یا پاکش کنی.</string>
+    <string name="crash_view">دیدن گزارش</string>
+    <string name="crash_hide">بستن گزارش</string>
+    <string name="crash_share">فرستادن گزارش</string>
+    <string name="crash_delete">پاک کردن گزارش</string>
+    <string name="crash_dismiss">بی‌خیال</string>
+    <string name="crash_share_subject">گزارش خطای نگهبان اینترنت</string>
+    <string name="safe_mode_title">حالت ایمن روشن است</string>
+    <string name="safe_mode_body">برنامه چند بار پشت سر هم بسته شد؛ برای اینکه دوباره اذیت نشی نگهبان پس‌زمینه فعلاً خاموش می‌مونه و فقط صفحه اصلی کار می‌کنه. می‌توانی گزارش‌ها را ببینی و بعد ادامه بدهی.</string>
+    <string name="safe_mode_continue">ادامه با حالت ایمن</string>
 </resources>

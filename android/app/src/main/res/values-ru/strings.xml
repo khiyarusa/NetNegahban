@@ -824,4 +824,16 @@
 
     <string name="settings_version">Версия приложения: %1$s</string>
     <string name="settings_version_core">Ядро Rust: %1$s</string>
+
+    <string name="crash_prompt_title">Приложение один раз закрылось</string>
+    <string name="crash_prompt_body">Отчёт хранится только на этом телефоне и никуда не отправляется. Если хотите, отправьте его сами, чтобы мы стали лучше; можно посмотреть или удалить.</string>
+    <string name="crash_view">Показать отчёт</string>
+    <string name="crash_hide">Скрыть отчёт</string>
+    <string name="crash_share">Отправить отчёт</string>
+    <string name="crash_delete">Удалить отчёт</string>
+    <string name="crash_dismiss">Закрыть</string>
+    <string name="crash_share_subject">Отчёт об ошибке NetNegahban</string>
+    <string name="safe_mode_title">Включён безопасный режим</string>
+    <string name="safe_mode_body">Приложение несколько раз подряд закрывалось; чтобы не беспокоить вас снова, фоновый сторож пока выключен и работает только главный экран. Можно посмотреть отчёты и продолжить.</string>
+    <string name="safe_mode_continue">Продолжить в безопасном режиме</string>
 </resources>

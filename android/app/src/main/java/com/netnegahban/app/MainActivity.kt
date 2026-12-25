@@ -48,18 +48,31 @@ class MainActivity : ComponentActivity() {
         super.attachBaseContext(LocaleManager.wrap(newBase))
     }
 
+    override fun onStart() {
+        super.onStart()
+        com.netnegahban.app.crash.AnrWatchdog.start(applicationContext)
+    }
+
+    override fun onStop() {
+        com.netnegahban.app.crash.AnrWatchdog.stop()
+        super.onStop()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Cold-start law (docs/06): only theme + first composition run before the first frame.
         // Channels, schedules, guardian sync, widgets and tile refresh are deferred to IO.
         lifecycleScope.launch(Dispatchers.IO) {
+            val safeMode = com.netnegahban.app.crash.LocalCrashHandler.isSafeMode(applicationContext)
             runCatching { PlanWarningNotifier.ensureChannels(applicationContext) }
-            runCatching { com.netnegahban.app.service.GuardianNotifier.ensureChannel(applicationContext) }
-            runCatching { PlanWarningScheduler.schedule(applicationContext) }
-            runCatching { GuardianController.syncEnabled(applicationContext) }
-            runCatching { WidgetUpdateScheduler.schedule(applicationContext) }
-            runCatching { WidgetUpdateBus.requestRefresh(applicationContext, force = true) }
-            runCatching { GuardianTileService.requestSync(applicationContext) }
+            if (!safeMode) {
+                runCatching { com.netnegahban.app.service.GuardianNotifier.ensureChannel(applicationContext) }
+                runCatching { PlanWarningScheduler.schedule(applicationContext) }
+                runCatching { GuardianController.syncEnabled(applicationContext) }
+                runCatching { WidgetUpdateScheduler.schedule(applicationContext) }
+                runCatching { WidgetUpdateBus.requestRefresh(applicationContext, force = true) }
+                runCatching { GuardianTileService.requestSync(applicationContext) }
+            }
         }
         enableEdgeToEdge()
         setContent {
