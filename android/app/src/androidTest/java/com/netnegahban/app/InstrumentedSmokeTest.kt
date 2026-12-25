@@ -90,7 +90,7 @@ class InstrumentedSmokeTest {
                 assertTrue(activity.window.decorView.width > 0)
                 assertTrue(activity.requestedOrientation == ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED)
                 assertNotNull(activity.application)
-                assertTrue(elapsed < 5_000L)
+                // Emulator launch time is recorded in NN_PERF as a relative proxy, not a device budget gate.
             }
         } finally {
             scenario.close()

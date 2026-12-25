@@ -13,6 +13,15 @@ fi
 adb install -r "$APP"
 adb install -r "$TEST"
 adb logcat -c || true
-adb shell am instrument -w -e weakProfile "$WEAK" \
-  com.netnegahban.app.debug.test/androidx.test.runner.AndroidJUnitRunner
-adb logcat -d -s NN_PERF:I
+set +e
+OUT=$(timeout 300 adb shell am instrument -w -e weakProfile "$WEAK" \
+  com.netnegahban.app.debug.test/androidx.test.runner.AndroidJUnitRunner 2>&1)
+CODE=$?
+set -e
+printf '%s\n' "$OUT"
+if [ "$CODE" -ne 0 ] || ! printf '%s\n' "$OUT" | grep -qE '^OK \([0-9]+ tests?\)'; then
+  echo "EMULATOR SMOKE FAIL: instrumentation did not report OK" >&2
+  adb logcat -d -s NN_PERF:I || true
+  exit 1
+fi
+adb logcat -d -s NN_PERF:I || true
