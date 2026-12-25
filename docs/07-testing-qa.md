@@ -234,10 +234,12 @@ module risk coverage above is the acceptance bar.
 an expiry date, and expired entries fail CI. Assertions are never auto-retried; emulator infra
 boot retries are handled by the emulator action and reported in logs.
 
-**CI time budget (target wall time <= 20 min on main):** docs/secrets/workflows/security ~1 min,
-rust ~5 min, android lint/unit/screenshots/build ~7-9 min, emulator matrix runs in parallel
-(~6-10 min incl. boot), size-budget ~1 min. Timings observed for the stage 30 commit are recorded
-in `PROGRESS.md`.
+**CI time budget (target wall time <= 20 min on main):** observed on stage-30 green run
+51690771292 (commit 6381ee2): docs/secrets/workflows/security ~10 s, Rust job 1m25s, Android
+lint/unit/screenshots/build 3m18s, size-budget ~10 s, emulator matrix (4 jobs in parallel, API
+26/30/34 + weak 1536 MB) ~2m30s incl. ~35-40 s boot each; total wall time ~6m from workflow start
+to last emulator. Assertions never auto-retried; emulator boot retries are handled by the action
+and visible in logs.
 
 ## Appendix A — CI job specifications (implement exactly; tune only with evidence)
 
