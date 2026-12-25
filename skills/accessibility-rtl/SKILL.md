@@ -63,3 +63,5 @@ After each stage that uses this skill, append one dated line under a `## Lessons
 2026-12-24 (stage 33): Help articles use numbered list paragraphs with heading semantics, readable bodyLarge text, vertical scroll at 1.3x/2x, and Persian-first normalization for search while labels come from resources.
 
 2026-12-24 (stage 34): QA sweep rechecked 2x font, reduced motion, contrast and TalkBack semantics across home/speed/plan/diagnosis/settings/help; remaining device speech checks explicitly listed as owner/beta checklist.
+
+2026-12-24 (stage 37): Final audit adds AccessibilityAuditTest scanning clickable semantics for >=48dp targets on home/help/about/crash/safe-mode and asserting Persian headings/credit; screenshot+contrast matrices re-verified; device TalkBack speech row stays parked honestly.
