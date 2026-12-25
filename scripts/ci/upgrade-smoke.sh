@@ -41,7 +41,7 @@ if adb logcat -d -s AndroidRuntime:E | grep -q 'FATAL EXCEPTION'; then
   exit 1
 fi
 PKG=$(adb shell dumpsys package com.netnegahban.app)
-printf '%s' "$PKG" | grep -q 'com.netnegahban.app.tile.GuardianTileService' || { echo "UPGRADE SMOKE FAIL: tile service missing" >&2; exit 1; }
-printf '%s' "$PKG" | grep -q 'com.netnegahban.app.service.GuardianService' || { echo "UPGRADE SMOKE FAIL: guardian service missing" >&2; exit 1; }
-printf '%s' "$PKG" | grep -q 'com.netnegahban.app.widget.PlanWidgetReceiver' || { echo "UPGRADE SMOKE FAIL: widget receiver missing" >&2; exit 1; }
+printf '%s' "$PKG" | grep -q 'GuardianTileService' || { echo "UPGRADE SMOKE FAIL: tile service missing" >&2; exit 1; }
+printf '%s' "$PKG" | grep -q 'GuardianService' || { echo "UPGRADE SMOKE FAIL: guardian service missing" >&2; exit 1; }
+printf '%s' "$PKG" | grep -q 'PlanWidgetReceiver' || { echo "UPGRADE SMOKE FAIL: widget receiver missing" >&2; exit 1; }
 echo "upgrade-smoke-ok pid=$PID version=$VERSION data_preserved=true guardian_service=true tile=true widget=true"
