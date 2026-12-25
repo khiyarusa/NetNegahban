@@ -61,3 +61,5 @@ After each stage that uses this skill, append one dated line under a `## Lessons
 2026-12-24 (stage 26): NnLoadingButton exposes disabled semantics while loading and keeps text label; ghost button contrast uses primary token on transparent surface; component states screenshots freeze motion for deterministic review.
 
 2026-12-24 (stage 33): Help articles use numbered list paragraphs with heading semantics, readable bodyLarge text, vertical scroll at 1.3x/2x, and Persian-first normalization for search while labels come from resources.
+
+2026-12-24 (stage 34): QA sweep rechecked 2x font, reduced motion, contrast and TalkBack semantics across home/speed/plan/diagnosis/settings/help; remaining device speech checks explicitly listed as owner/beta checklist.

@@ -99,3 +99,5 @@ After each stage that uses this skill, append one dated line under a `## Lessons
 2026-12-24 (stage 30): Robolectric unit tests read the source manifest path `src/main/AndroidManifest.xml` because debug merged manifest includes test-only activities; exported-component audit targets our own manifest plus CI source-manifest gate.
 
 2026-12-24 (stage 33): Help/About combine bundled raw JSON (fa/en/ru) with forgiving Persian search normalization (ي/ك, ZWNJ, diacritics), deep-link article ids, numbered spacious paragraphs, and a discreet creator credit only in About via string resource; check-help.sh enforces content parity and credit placement.
+
+2026-12-24 (stage 34): Final QA froze feature/string changes except P0/P1 fixes; golden-rules audit maps each UI law to screenshots/tests; physical-device rows (TalkBack speech, weak-device numbers) stay explicitly parked instead of claimed.

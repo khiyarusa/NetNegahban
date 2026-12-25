@@ -45,3 +45,5 @@ After each stage that uses this skill, append one dated line under a `## Lessons
 2026-12-24 (stage 27): State matrix screenshots for empty/error/skeleton components fa/en light/dark uploaded; dark-mode surface depth and contrast reviewed alongside shared components.
 
 2026-12-24 (stage 30): Emulator smoke records NN_PERF launch/PSS lines to logcat as labelled proxies; screenshot artifacts remain Robolectric software PNGs, rationalized per screen state matrix rather than duplicating every screen at every scale.
+
+2026-12-24 (stage 34): Final QA store screenshots are composed to 1080x1920 from real CI software-rendered PNGs with bordered safe padding (Play aspect limit), checked by check-store-assets.sh alongside icon 512x512 and feature graphic 1024x500; demo data stays in test fixtures only.

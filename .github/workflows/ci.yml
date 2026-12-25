@@ -83,6 +83,8 @@ jobs:
           bash scripts/ci/check-changelog.sh v1.0.0
       - name: Check help content completeness and creator credit placement
         run: bash scripts/ci/check-help.sh
+      - name: Check store listing assets and honest copy
+        run: bash scripts/ci/check-store-assets.sh
 
   secrets:
     name: Secret scan
