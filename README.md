@@ -28,8 +28,9 @@
 
 ### نصب
 
-- فایل APK را از بخش Releases گیت‌هاب دانلود کن (برای بیشتر گوشی‌ها `arm64-v8a`، برای گوشی‌های
-  قدیمی‌تر ۳۲بیتی `armeabi-v7a`، برای شبیه‌ساز `x86_64`).
+- فایل APK را از [انتشار نسخه ۱٫۰٫۰](https://github.com/khiyarusa/NetNegahban/releases/tag/v1.0.0)
+  دانلود کن (برای بیشتر گوشی‌ها `arm64-v8a`، برای گوشی‌های قدیمی‌تر ۳۲بیتی `armeabi-v7a`، برای
+  شبیه‌ساز `x86_64`).
 - فایل `SHA256SUMS.txt` را بگیر و با `sha256sum -c SHA256SUMS.txt` بررسی کن.
 - اگر نسخه با کلید مالک امضا نشده باشد، در یادداشت انتشار صریحاً «debug-signed» نوشته می‌شود؛
   برای نصب ممکن است لازم باشد «نصب از مرورگر/فایل‌ها» را در گوشی مجاز کنی.
@@ -67,8 +68,8 @@
 
 ### Install
 
-- Download an APK from GitHub Releases (`arm64-v8a` for most phones, `armeabi-v7a` for older
-  32-bit phones, `x86_64` for emulators).
+- Download an APK from [the v1.0.0 release](https://github.com/khiyarusa/NetNegahban/releases/tag/v1.0.0)
+  (`arm64-v8a` for most phones, `armeabi-v7a` for older 32-bit phones, `x86_64` for emulators).
 - Verify with `sha256sum -c SHA256SUMS.txt`.
 - When the owner signing key is not configured, releases are clearly labelled `debug-signed`; you
   may need to allow install from browser/files. Minimum Android 7.0 (API 24).

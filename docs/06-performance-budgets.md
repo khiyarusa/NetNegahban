@@ -217,10 +217,11 @@ Weak mode must be screenshot-tested too (it is a first-class UI, not a punishmen
 | Bundled fonts | 0 KB | 600 KB | pass (system fonts only) |
 | Baseline profile in release APK | present | required | pass (`assets/dexopt/baseline.prof` in APK) |
 | Criterion stats `median_10k` / `summarize_1k` | gate green vs baseline | <=2 ms hard + <=10% regression | pass (`check-bench.sh`, median of 3 runs) |
-| Emulator TTID / TTFD / warm start | not measured yet | 900 / 1500 / 400 ms | parked to stage 30 emulator matrix + stage 38 audit |
-| Idle PSS / speed-test PSS | not measured yet | 80 / 140 MB | parked to stage 30 emulator matrix + stage 38 audit |
-| Frame time / jank journeys | not measured yet | p50 8 / p95 16 / p99 32 ms | parked to stage 30 emulator matrix + stage 38 audit |
-| Guardian battery | policy simulation only (stage 21) | 0.5%/day | on-device measurement is owner device QA; no claim |
+| Emulator launch proxy (ActivityScenario debug + instrumentation) | API26 1348 ms · API30 2542 ms · API34 4804 ms · weak-1536MB 2082 ms | TTID 900 / TTFD 1500 ms (weak device) | **emulator debug proxy only**, not device truth; CI `NN_PERF` in stage 30 run 51690771292. Release APK launch/PSS recorded by release-smoke job in stage 35/38 audit. |
+| Emulator PSS proxy (debug + instrumentation process) | API26 ~48 MB · API30 ~110 MB · API34 ~100 MB · weak-1536MB ~112 MB | idle PSS 80 MB / speed-test 140 MB | debug test process includes instrumentation overhead; **not** idle release truth. Release idle PSS measured by release smoke (stage 35/38); real weak-device run unavailable (owner/beta checklist). |
+| Frame time / jank journeys | headless emulator frame metrics not available in CI; Robolectric/motion tests + visual review only | p50 8 / p95 16 / p99 32 ms | honest gap: owner/beta physical-device run required; no 60fps claim made |
+| Real weak-device cold start / FPS / battery | not available on owner week | weak tier budgets in §2 | stated honestly in release notes; owner/beta device checklist (no emulator number presented as device truth) |
+| Guardian battery | policy simulation only (stage 21/30): 720h fast-forward, probe budget 0, daily caps bounded | 0.5%/day | on-device measurement is owner device QA; no claim |
 
 Weak-phone mode: auto/on/off setting persisted; AUTO uses `isLowRamDevice`, RAM <= 3 GB, or <=4 cores
 on API <= 30 (conservative; user override always wins). It trims graph points 120→60, drops graph
