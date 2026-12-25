@@ -65,3 +65,5 @@ After each stage that uses this skill, append one dated line under a `## Lessons
 2026-12-24 (stage 28): `check-apk-budget.sh` enforces per-ABI .so/DEX/fonts and baseline.prof presence from the built APK; values-fa must stay key-synced with default values or lint MissingTranslation fails; emulator startup/frame/RAM measurements remain parked until emulator CI exists (no proxy number claimed as device truth).
 
 2026-12-24 (stage 32): Soak tests stay deterministic and time-boxed (30-day guardian policy fast-forward, 50k history aggregation/downsample, 200 plan/score loops); ANR watchdog uses a MIN_PRIORITY daemon heartbeat only while started.
+
+2026-12-24 (stage 38): Final 1.0.0 budgets: arm64 APK 4.77 MB, v7 3.89, x86_64 5.11, universal 9.99, AAB 11.91 MB; .so arm64 2458 KB; DEX 3.39 MB; fonts 0; release-smoke API34 emulator launch 2431 ms and idle PSS 31.2 MB (proxies, not weak-device truth); no threshold weakened; physical weak-device frame/battery rows remain owner QA.

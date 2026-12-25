@@ -68,3 +68,5 @@ also matches a naive 2-space key pattern.
 2026-12-24 (stage 32): Stress suites run inside existing android/rust jobs (no extra runner cost); beta feedback triage documented offline; pre-release channel uses the stage 31 tag pipeline.
 
 2026-12-24 (stage 36): v2 backlog freeze after 1.0.0 includes maintenance hotfix criteria/CI budget review cadence; traceability from stage-34 P2/known-limitations to backlog or owner items is recorded in PROGRESS.
+
+2026-12-24 (stage 38): Encoded docs/06 noise protocol in CI bench step (one automatic rerun of median-of-3 then fail); added verify-release workflow_dispatch for published-asset checksum + shared-key upgrade smoke; verified tag/commit/release/checksums end to end.

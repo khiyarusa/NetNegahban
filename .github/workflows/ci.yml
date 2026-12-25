@@ -208,15 +208,20 @@ jobs:
       - name: Deny licenses and tracker crates
         working-directory: core
         run: cargo deny check bans licenses sources
-      - name: Criterion benchmarks (3 runs, median-of-runs per docs/14 noise policy)
-        working-directory: core
+      - name: Criterion benchmarks and budget gate (retry once on CI noise per docs/06 §8)
         run: |
           set -euo pipefail
-          for run in runA runB runC; do
-            cargo bench -p nn-stats --bench stats --locked -- --warm-up-time 0.3 --measurement-time 1.5 --sample-size 20 --save-baseline "$run" --noplot
-          done
-      - name: Bench budget gate
-        run: bash scripts/ci/check-bench.sh
+          run_benches() {
+            for run in runA runB runC; do
+              (cd core && cargo bench -p nn-stats --bench stats --locked -- --warm-up-time 0.3 --measurement-time 1.5 --sample-size 20 --save-baseline "$run" --noplot)
+            done
+          }
+          run_benches
+          if ! bash scripts/ci/check-bench.sh; then
+            echo "Bench gate failed once; re-running benchmarks once per docs/06 flaky perf protocol (no threshold change)"
+            run_benches
+            bash scripts/ci/check-bench.sh
+          fi
       - name: Upload bench artifact
         uses: actions/upload-artifact@v4
         with:

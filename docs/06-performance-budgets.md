@@ -182,7 +182,7 @@ Amin's UI law: every button/panel/transition animated, spacious, alive. Performa
 | Gate | Job | Failure action |
 |---|---|---|
 | APK/AAB/`.so` size | CI assemble + size script vs §2.4 | Fail; report delta table |
-| Criterion benches | Rust bench job vs baseline | Fail > 10 % regression |
+| Criterion benches | Rust bench job vs baseline (median-of-3, one automatic noise rerun per §8 then fail) | Fail > 10 % regression |
 | Macrobenchmark startup/frames | Emulator (API 34/35) nightly + release; PR job smoke | Fail on budget breach / profile missing |
 | Compose compiler metrics | CI report diff (skippable/restartable) | Warn → fail for new unstable params in hot components |
 | Lint/detekt/ktlint/clippy | Every PR | Fail |
@@ -190,7 +190,9 @@ Amin's UI law: every button/panel/transition animated, spacious, alive. Performa
 | Battery/data caps | Unit tests on caps + guardian sampling logic; device run per release | Fail / release block |
 
 Flaky perf job protocol: re-run once automatically; second failure = real until proven otherwise;
-never raise threshold to make it pass — investigate, fix, or ADR with owner visibility.
+never raise threshold to make it pass — investigate, fix, or ADR with owner visibility. Stage 38
+CI now encodes this one-time rerun for the benchmark step (same 3 runs, same gate, no threshold
+change).
 
 ## 9. Weak-phone mode specification
 

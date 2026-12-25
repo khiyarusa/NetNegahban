@@ -46,3 +46,18 @@ The only unmeasured rows are physical weak-device frame timing/real-device batte
 explicitly owner/beta device QA items in this report, `CHANGELOG.md` known limitations and
 `docs/handover.md`; they do not block the unsigned/debug-signed 1.0.0 verification but must be
 recorded when a weak device run is done (docs/06 §1).
+
+## 4. Stage 38 audit execution notes
+
+- Final budget numbers above come from the published `v1.0.0` release assets and Release run
+  51706783574 smoke log (`RELEASE_PERF`), plus the CI APK composition report and Rust bench
+  artifact on the 1.0.0 code line.
+- CI now encodes the docs/06 §8 noise protocol: the benchmark step runs median-of-3, and if the
+  budget/regression gate fails once it re-runs the same 3-run benchmark once before failing;
+  thresholds were not changed. This was triggered by one observed 13% host-runner noise failure on
+  an unchanged Rust tree (stage 35 commit a0e0754); the rerun passed with median 94,880 ns /
+  15,113 ns against baseline 94,929 / 15,187 ns.
+- No new Rust hot-path code was added in stages 29-39; all other changes are tests/docs/UI/crash/
+  help/store/release tooling. `.so` size and bench gates stayed unchanged and green.
+- All budgets are green or explicitly reported as unmeasured (physical weak-device frame/battery),
+  with no silent threshold change and no emulator number presented as device truth.
