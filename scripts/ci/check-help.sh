@@ -31,8 +31,8 @@ for loc in locales:
     cat_ids = set(cats)
     art_ids = set(arts)
     for c in data["categories"]:
-        if not str(c.get("title", "")).strip():
-            print(f"HELP GATE FAIL: empty category title in {loc}: {c}", file=sys.stderr); sys.exit(1)
+        if len(str(c.get("title", "")).strip()) < 4:
+            print(f"HELP GATE FAIL: category title too short in {loc}: {c}", file=sys.stderr); sys.exit(1)
     for a in data["articles"]:
         for key in ("title", "summary"):
             if not str(a.get(key, "")).strip():

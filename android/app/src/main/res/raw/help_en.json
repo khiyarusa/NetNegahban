@@ -3,27 +3,27 @@
   "categories": [
     {
       "id": "quick",
-      "title": "u"
+      "title": "Quick start"
     },
     {
       "id": "speed",
-      "title": "p"
+      "title": "Speed test"
     },
     {
       "id": "usage",
-      "title": "s"
+      "title": "Usage and plan"
     },
     {
       "id": "network",
-      "title": "i"
+      "title": "Wi-Fi, signal and DNS"
     },
     {
       "id": "guardian",
-      "title": "u"
+      "title": "Guardian and battery"
     },
     {
       "id": "privacy",
-      "title": "r"
+      "title": "Privacy"
     }
   ],
   "articles": [

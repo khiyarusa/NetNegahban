@@ -3,27 +3,27 @@
   "categories": [
     {
       "id": "quick",
-      "title": "ش"
+      "title": "شروع سریع"
     },
     {
       "id": "speed",
-      "title": "ت"
+      "title": "تست سرعت"
     },
     {
       "id": "usage",
-      "title": "م"
+      "title": "مصرف و بسته"
     },
     {
       "id": "network",
-      "title": "و"
+      "title": "وای‌فای، سیگنال و DNS"
     },
     {
       "id": "guardian",
-      "title": "ن"
+      "title": "نگهبان و باتری"
     },
     {
       "id": "privacy",
-      "title": "ح"
+      "title": "حریم خصوصی"
     }
   ],
   "articles": [

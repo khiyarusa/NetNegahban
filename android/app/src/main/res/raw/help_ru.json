@@ -3,27 +3,27 @@
   "categories": [
     {
       "id": "quick",
-      "title": "с"
+      "title": "Быстрый старт"
     },
     {
       "id": "speed",
-      "title": "с"
+      "title": "Тест скорости"
     },
     {
       "id": "usage",
-      "title": "с"
+      "title": "Расход и тариф"
     },
     {
       "id": "network",
-      "title": "-"
+      "title": "Wi-Fi, сигнал и DNS"
     },
     {
       "id": "guardian",
-      "title": "о"
+      "title": "Сторож и батарея"
     },
     {
       "id": "privacy",
-      "title": "н"
+      "title": "Конфиденциальность"
     }
   ],
   "articles": [

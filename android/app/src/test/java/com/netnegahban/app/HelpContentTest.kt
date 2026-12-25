@@ -36,7 +36,8 @@ class HelpContentTest {
                 assertTrue(article.body.size >= 2)
                 assertTrue(article.body.all { it.isNotBlank() })
                 assertTrue(article.related.all { it in ids })
-                assertTrue(content.categoryTitle(article.categoryId).isNotBlank())
+                assertTrue(content.categoryTitle(article.categoryId).length >= 4)
+                assertTrue("category title single char: ${content.categoryTitle(article.categoryId)}", content.categoryTitle(article.categoryId) != article.categoryId)
             }
         }
     }
