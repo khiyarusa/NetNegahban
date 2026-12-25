@@ -38,6 +38,23 @@ jobs:
             --pattern "*x86_64.apk" --pattern "SHA256SUMS.txt" -D assets/final
           (cd assets/beta && sha256sum -c --ignore-missing SHA256SUMS.txt)
           (cd assets/final && sha256sum -c --ignore-missing SHA256SUMS.txt)
+          # Re-sign test copies with one shared ephemeral key so the cross-version upgrade test
+          # exercises app migration/data preservation (published debug keys differ per runner).
+          BT=$(find "$ANDROID_SDK_ROOT/build-tools" -maxdepth 2 -name apksigner -type f | sort -V | tail -1)
+          ZA=$(find "$ANDROID_SDK_ROOT/build-tools" -maxdepth 2 -name zipalign -type f | sort -V | tail -1)
+          keytool -genkeypair -keystore "$RUNNER_TEMP/upgrade.keystore" -storepass upgrade123 -keypass upgrade123 \
+            -alias upgrade -keyalg RSA -keysize 2048 -validity 30 -dname "CN=Upgrade Test" >/dev/null 2>&1
+          mkdir -p assets/signed
+          BETA_APK=$(find assets/beta -name '*x86_64.apk' | head -1)
+          FINAL_APK=$(find assets/final -name '*x86_64.apk' | head -1)
+          "$ZA" -f 4 "$BETA_APK" assets/signed/beta-aligned.apk
+          "$BT" sign --ks "$RUNNER_TEMP/upgrade.keystore" --ks-pass pass:upgrade123 --key-pass pass:upgrade123 \
+            --out assets/signed/beta-signed.apk assets/signed/beta-aligned.apk
+          "$ZA" -f 4 "$FINAL_APK" assets/signed/final-aligned.apk
+          "$BT" sign --ks "$RUNNER_TEMP/upgrade.keystore" --ks-pass pass:upgrade123 --key-pass pass:upgrade123 \
+            --out assets/signed/final-signed.apk assets/signed/final-aligned.apk
+          "$BT" verify assets/signed/beta-signed.apk
+          "$BT" verify assets/signed/final-signed.apk
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
