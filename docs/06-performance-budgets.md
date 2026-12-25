@@ -223,6 +223,14 @@ Weak mode must be screenshot-tested too (it is a first-class UI, not a punishmen
 | Real weak-device cold start / FPS / battery | not available on owner week | weak tier budgets in §2 | stated honestly in release notes; owner/beta device checklist (no emulator number presented as device truth) |
 | Guardian battery | policy simulation only (stage 21/30): 720h fast-forward, probe budget 0, daily caps bounded | 0.5%/day | on-device measurement is owner device QA; no claim |
 
+Release 1.0.0 verification (tag v1.0.0, commit a0e0754, Release run 51706783574, asset
+`netnegahban-1.0.0-arm64-v8a.apk` 4,998,792 B sha256 fd4cadc3…22827): arm64 APK 4.77 MB,
+armeabi-v7a 3.89 MB, x86_64 5.11 MB, universal 9.99 MB, AAB 11.91 MB (<=12 MB target); Rust `.so`
+arm64 2458.0 KB; DEX 3.39 MB; fonts 0 KB; baseline profile present; release-smoke API34 x86_64
+emulator `am start -W TotalTime` 2431 ms (emulator proxy, not weak-device truth) and idle
+`TOTAL PSS` 31.2 MB (<=80 MB budget); criterion bench gate green after one documented noise rerun
+(no threshold changed).
+
 Weak-phone mode: auto/on/off setting persisted; AUTO uses `isLowRamDevice`, RAM <= 3 GB, or <=4 cores
 on API <= 30 (conservative; user override always wins). It trims graph points 120→60, drops graph
 fill, simplifies skeleton shimmer/lines, caps speed-test probe connections 8→4 and progress UI updates
