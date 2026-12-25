@@ -124,7 +124,10 @@ private fun HelpListScreen(
                         text = category.title,
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onBackground,
-                        modifier = Modifier.semantics { heading() },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = NnSpacing.sm)
+                            .semantics { heading() },
                     )
                     content.articles.filter { it.categoryId == category.id }.forEach { article ->
                         ArticleCard(content, article, onOpenArticle)
