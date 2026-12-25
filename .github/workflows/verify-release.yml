@@ -55,6 +55,12 @@ jobs:
             --out assets/signed/final-signed.apk assets/signed/final-aligned.apk
           "$BT" verify assets/signed/beta-signed.apk
           "$BT" verify assets/signed/final-signed.apk
+          AAPT=$(find "$ANDROID_SDK_ROOT/build-tools" -maxdepth 2 -name aapt2 -type f | sort -V | tail -1)
+          "$AAPT" dump xmltree "$FINAL_APK" --file AndroidManifest.xml > /tmp/final-manifest.txt
+          grep -q 'GuardianService' /tmp/final-manifest.txt
+          grep -q 'GuardianTileService' /tmp/final-manifest.txt
+          grep -q 'PlanWidgetReceiver' /tmp/final-manifest.txt
+          echo "manifest components verified: GuardianService, GuardianTileService, PlanWidgetReceiver"
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
