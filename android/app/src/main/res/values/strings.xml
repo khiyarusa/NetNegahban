@@ -821,4 +821,7 @@
     <string name="settings_perf_hint">خودکار با حافظه، تعداد هسته و پرچم کم‌رم گوشی تصمیم می‌گیرد؛ هر وقت خواستی می‌توانی دستی عوضش کنی.</string>
     <string name="settings_perf_current_weak">الان: حالت سبک روشن است — نمودار ساده‌تر، اتصال‌های تست کمتر و به‌روزرسانی آرام‌تر.</string>
     <string name="settings_perf_current_normal">الان: حالت معمولی — همه انیمیشن‌ها و جزئیات کامل فعال است.</string>
+
+    <string name="settings_version">نسخه برنامه: %1$s</string>
+    <string name="settings_version_core">هسته Rust: %1$s</string>
 </resources>

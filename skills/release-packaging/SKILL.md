@@ -43,3 +43,5 @@ Golden rules from `AGENTS.md` always apply: beginner brain never hangs (max 3 ma
 
 ## Update this skill
 After each stage that uses this skill, append one dated line under a `## Lessons learned` heading: what surprised you, what broke, what to do differently. Keep it factual and short; delete lessons that stop being true.
+
+2026-12-24 (stage 31): Release workflow verifies tag semver/versionCode formula, changelog fa+en+known limitations, main ancestry and an existing green CI run on the exact commit via API; builds per-ABI/universal APKs + AAB, converts unsigned pace to debug-signed `-PnnDebugSignRelease=true` when owner secrets absent (labelled debug-signed), generates checksums+SBOM, enforces size/secret gates and smoke-installs exact x86_64 asset on API34 emulator.

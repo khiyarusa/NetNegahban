@@ -821,4 +821,7 @@
     <string name="settings_perf_hint">Авто решает по памяти, числу ядер и флагу мало памяти; всегда можно переключить вручную.</string>
     <string name="settings_perf_current_weak">Сейчас: лёгкий режим включён — простые графики, меньше соединений теста и спокойнее обновления.</string>
     <string name="settings_perf_current_normal">Сейчас: обычный режим — все анимации и полные детали активны.</string>
+
+    <string name="settings_version">Версия приложения: %1$s</string>
+    <string name="settings_version_core">Ядро Rust: %1$s</string>
 </resources>

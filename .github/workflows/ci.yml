@@ -77,6 +77,10 @@ jobs:
         run: bash scripts/ci/check-ui-states.sh
       - name: Check flaky-test quarantine list
         run: bash scripts/ci/check-quarantine.sh
+      - name: Check version scheme and changelog completeness
+        run: |
+          bash scripts/ci/check-version.sh v1.0.0
+          bash scripts/ci/check-changelog.sh v1.0.0
 
   secrets:
     name: Secret scan

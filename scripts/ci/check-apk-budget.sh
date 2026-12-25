@@ -25,6 +25,7 @@ check_kb_budget() {
 }
 
 ARM64=$(find "$DIR" -name '*arm64-v8a*release*.apk' | head -1)
+[ -n "$ARM64" ] || ARM64=$(find "$DIR" -name 'netnegahban-*-arm64-v8a.apk' | head -1)
 [ -n "$ARM64" ] || fail "arm64 release APK missing"
 report "arm64 APK size = $(awk -v b="$(stat -c %s "$ARM64")" 'BEGIN {printf "%.2f", b/1048576}') MB (budget ${BASE_APK_MAX_MB} MB)"
 awk -v mb="$(awk -v b="$(stat -c %s "$ARM64")" 'BEGIN {printf "%.4f", b/1048576}')" -v max="$BASE_APK_MAX_MB" 'BEGIN {exit !(mb > max)}' \
@@ -51,6 +52,7 @@ report "baseline profile present in release APK"
 for entry in "armeabi-v7a:$RUST_SO_ARMV7_MAX_KB" "x86_64:$RUST_SO_X86_64_MAX_KB"; do
   abi="${entry%%:*}"; max="${entry##*:}"
   APK=$(find "$DIR" -name "*${abi}*release*.apk" | head -1)
+  [ -n "$APK" ] || APK=$(find "$DIR" -name "netnegahban-*-${abi}.apk" | head -1)
   [ -n "$APK" ] || continue
   unzip -l "$APK" > /tmp/apk-list-$abi.txt
   SO=$(awk -v pat="lib/${abi}/libnetnegahban_core\\.so" '$0 ~ pat {print $1}' /tmp/apk-list-$abi.txt | head -1)

@@ -5,7 +5,7 @@ set -euo pipefail
 DIR="${1:-apks}"
 [ -d "$DIR" ] || { echo "APK SECRET SCAN FAIL: directory not found: $DIR" >&2; exit 1; }
 fail() { echo "APK SECRET SCAN FAIL: $*" >&2; exit 1; }
-mapfile -t APKS < <(find "$DIR" -name '*release*.apk' | sort)
+mapfile -t APKS < <(find "$DIR" -name '*.apk' ! -name '*androidTest*' | sort)
 [ "${#APKS[@]}" -gt 0 ] || fail "no release APK found in $DIR"
 
 for apk in "${APKS[@]}"; do

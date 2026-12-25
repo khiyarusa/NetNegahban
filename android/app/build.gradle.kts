@@ -22,6 +22,18 @@ android {
         vectorDrawables.useSupportLibrary = true
     }
 
+    signingConfigs {
+        val keystoreFile = System.getenv("KEYSTORE_FILE")
+        if (!keystoreFile.isNullOrBlank()) {
+            create("release") {
+                storeFile = file(keystoreFile)
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEY_ALIAS")
+                keyPassword = System.getenv("KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
@@ -35,7 +47,15 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            // Stage 31 wires owner signing secrets; until then release is unsigned and labelled.
+            // Owner signing comes from CI secrets only. Without them, regular CI builds stay
+            // unsigned; the release workflow may opt into debug signing for the clearly labelled
+            // installable release candidate (never pretending to be owner-signed).
+            val ownerSigning = signingConfigs.findByName("release")
+            if (ownerSigning != null) {
+                signingConfig = ownerSigning
+            } else if ((project.findProperty("nnDebugSignRelease") as? String)?.toBoolean() == true) {
+                signingConfig = signingConfigs.getByName("debug")
+            }
         }
     }
 

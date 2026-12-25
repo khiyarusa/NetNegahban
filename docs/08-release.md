@@ -115,6 +115,36 @@ Evidence (device, Android, SHA, numbers, screenshots) goes in `PROGRESS.md` + re
   privacy complaint, measurement-integrity bug. No remote kill switch exists (offline law) — halt
   rollout + hotfix PATCH is the mechanism; say so in runbook.
 
+### 7.1 Owner runbook (stage 31, concrete)
+
+1. **Release keystore (owner-only, never committed):** on the owner machine or an offline safe,
+   generate e.g. `keytool -genkeypair -keystore release.jks -alias netnegahban -keyalg RSA
+   -keysize 4096 -validity 10000`; back up the keystore file and passwords in two offline places.
+   Losing the key means installed apps cannot be updated under the same identity (Play App Signing
+   mitigates on Play only).
+2. **Wire CI signing when ready:** store `KEYSTORE_BASE64` (`base64 -w0 release.jks`),
+   `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD` as GitHub Actions **Secrets** (never variables
+   or files). Until all four exist the release workflow builds with the Android debug key and
+   labels every asset `debug-signed — NOT owner-signed`; it never pretends to be owner-signed.
+3. **Local signing of the CI-built unsigned artifact (alternative):** download the unsigned APK
+   artifact, run `apksigner sign --ks release.jks --out netnegahban-signed.apk <unsigned.apk>`,
+   `apksigner verify --print-certs`, recompute `SHA256SUMS.txt` and publish manually only through
+   the release workflow notes; prefer CI secrets so artifacts never leave CI unsigned.
+4. **Tag a release:** bump `versionName`/`versionCode` (formula in §2), update `CHANGELOG.md`
+   (fa + en + honest known limitations), ensure CI is green on the commit, then
+   `git tag -a vX.Y.Z -m "NetNegahban vX.Y.Z" && git push origin vX.Y.Z`. The Release workflow
+   refuses tags not on `main`, tags without a green CI run on the exact commit, version/changelog
+   mismatches, missing checksums or size/secret gate failures.
+5. **Stores (owner accounts, non-blocking):** Play Console (upload AAB, use Play App Signing,
+   separate upload key), Cafe Bazaar and Myket (owner account + APK/AAB per store rules). Use
+   `store/` assets from stage 34, the data-safety answers mirroring `docs/05`, and explicitly
+   declare usage access + optional foreground guardian; there is no VPN/circumvention feature.
+6. **After publish:** download assets from the GitHub Release, verify `sha256sum -c SHA256SUMS.txt`,
+   and rely on the `smoke` job evidence (install exact published x86_64 release APK, launch home,
+   confirm process alive) plus stage 35 verification pack for 1.0.0.
+7. **R8 mapping:** `release-mapping` workflow artifact is private (not a public release asset);
+   archive it for crash de-obfuscation if needed.
+
 ## 8. Hotfix & rollback
 
 - Severity: P0 privacy/security/data-loss/crash-on-launch → immediate PATCH, fix-first, changelog

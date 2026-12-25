@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.netnegahban.app.BuildConfig
 import com.netnegahban.app.R
 import com.netnegahban.app.core.data.AppLanguage
 import com.netnegahban.app.core.data.AppSettings
@@ -222,6 +223,12 @@ fun SettingsScreen(
                     NnSecondaryButton(text = stringResource(R.string.settings_open_privacy), onClick = onOpenPrivacy)
                 }
             }
+            Text(
+                text = stringResource(R.string.settings_version, BuildConfig.VERSION_NAME),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(bottom = NnSpacing.lg),
+            )
         }
     }
 }

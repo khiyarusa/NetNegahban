@@ -821,4 +821,7 @@
     <string name="settings_perf_hint">Auto decides from RAM, CPU cores and the low-RAM flag; you can always override it manually.</string>
     <string name="settings_perf_current_weak">Now: light mode is on — simpler graphs, fewer test connections and calmer updates.</string>
     <string name="settings_perf_current_normal">Now: normal mode — all animations and full detail are active.</string>
+
+    <string name="settings_version">App version: %1$s</string>
+    <string name="settings_version_core">Rust core: %1$s</string>
 </resources>

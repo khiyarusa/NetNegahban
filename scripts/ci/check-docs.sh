@@ -9,7 +9,7 @@ fail() { echo "DOCS GATE FAIL: $*" >&2; exit 1; }
 ok() { echo "docs-ok: $*"; }
 
 # 1. Mandatory root documents
-for f in README.md AGENTS.md PROGRESS.md prompts/master-prompt.md; do
+for f in README.md AGENTS.md PROGRESS.md CHANGELOG.md prompts/master-prompt.md; do
   [ -s "$f" ] || fail "missing or empty: $f (fix: restore the document)"
 done
 
