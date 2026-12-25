@@ -45,14 +45,20 @@ private fun ReportCard(
     onExtraAction: (() -> Unit)? = null,
     dismissLabel: String? = null,
     onDismiss: (() -> Unit)? = null,
+    embedded: Boolean = false,
 ) {
     var expanded by remember { mutableStateOf(initiallyExpanded) }
-    Column(
-        modifier = Modifier
+    val columnModifier = if (embedded) {
+        Modifier.fillMaxWidth()
+    } else {
+        Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
-            .screenPadding(),
+            .screenPadding()
+    }
+    Column(
+        modifier = columnModifier,
         verticalArrangement = Arrangement.spacedBy(NnSpacing.lg),
     ) {
         NnCard(modifier = Modifier.fillMaxWidth()) {
@@ -155,6 +161,7 @@ fun SafeModeScreen(
                 initiallyExpanded = false,
                 onShare = onShare,
                 onDelete = onDelete,
+                embedded = true,
             )
         }
         NnPrimaryButton(text = stringResource(R.string.safe_mode_continue), onClick = onContinue)
