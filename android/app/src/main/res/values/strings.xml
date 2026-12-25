@@ -836,4 +836,18 @@
     <string name="safe_mode_title">حالت ایمن روشن است</string>
     <string name="safe_mode_body">برنامه چند بار پشت سر هم بسته شد؛ برای اینکه دوباره اذیت نشی نگهبان پس‌زمینه فعلاً خاموش می‌مونه و فقط صفحه اصلی کار می‌کنه. می‌توانی گزارش‌ها را ببینی و بعد ادامه بدهی.</string>
     <string name="safe_mode_continue">ادامه با حالت ایمن</string>
+
+    <string name="home_help">راهنما</string>
+    <string name="settings_open_help">راهنما و پرسش‌های پرتکرار</string>
+    <string name="settings_open_about">درباره برنامه</string>
+    <string name="help_title">راهنما</string>
+    <string name="help_search_hint">جست‌وجو در راهنما</string>
+    <string name="help_search_empty_title">چیزی پیدا نشد</string>
+    <string name="help_search_empty_body">کلمه دیگری را امتحان کن؛ مثلاً «پینگ»، «بسته» یا «حریم خصوصی».</string>
+    <string name="help_related">مطالب مرتبط</string>
+    <string name="about_title">درباره</string>
+    <string name="about_licenses_title">مجوزها</string>
+    <string name="about_licenses_body">این برنامه از هسته Rust و کتابخانه‌های متن‌باز اندروید استفاده می‌کند؛ فهرست کامل مجوزها در فایل THIRD_PARTY_NOTICES مخزن آمده است. هیچ کتابخانه تبلیغات، ردیابی یا گزارش خودکار در برنامه نیست.</string>
+    <string name="about_open_privacy">حریم خصوصی و پاک کردن داده‌ها</string>
+    <string name="about_credit">Amin · Telegram @mozrd</string>
 </resources>

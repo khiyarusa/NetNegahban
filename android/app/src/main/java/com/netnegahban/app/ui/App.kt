@@ -62,6 +62,8 @@ import com.netnegahban.app.ui.screens.PlaceholderScreen
 import com.netnegahban.app.ui.export.ExportScreen
 import com.netnegahban.app.ui.privacy.PrivacyRoute
 import com.netnegahban.app.ui.export.ReportScreen
+import com.netnegahban.app.ui.help.HelpRoute
+import com.netnegahban.app.ui.about.AboutScreen
 import com.netnegahban.app.ui.export.ShareCardsScreen
 import com.netnegahban.app.ui.settings.SettingsScreen
 import com.netnegahban.app.ui.usage.UsageRoute
@@ -90,6 +92,8 @@ object Routes {
     const val SHARE_CARDS = "share_cards"
     const val REPORT = "report"
     const val PRIVACY = "privacy"
+    const val HELP = "help"
+    const val ABOUT = "about"
 }
 
 @Composable
@@ -258,7 +262,7 @@ fun NetNegahbanApp(
         NavHost(
             navController = navController,
             startDestination = when (initialDestination) {
-                Routes.SPEED, Routes.USAGE, Routes.PLAN, Routes.SETTINGS, Routes.HOME, Routes.EXPORT, Routes.SHARE_CARDS, Routes.REPORT, Routes.PRIVACY -> initialDestination
+                Routes.SPEED, Routes.USAGE, Routes.PLAN, Routes.SETTINGS, Routes.HOME, Routes.EXPORT, Routes.SHARE_CARDS, Routes.REPORT, Routes.PRIVACY, Routes.HELP, Routes.ABOUT -> initialDestination
                 else -> Routes.HOME
             },
             modifier = Modifier.safeDrawingPadding(),
@@ -279,6 +283,7 @@ fun NetNegahbanApp(
                         onDns = { navController.navigate(Routes.DNS) },
                         onSettings = { navController.navigate(Routes.SETTINGS) },
                         onPing = { navController.navigate(Routes.PING) },
+                        onHelp = { navController.navigate(Routes.HELP) },
                     ),
                     showCoachMarks = showCoachMarks,
                     onDismissCoachMarks = onDismissCoachMarks,
@@ -332,6 +337,8 @@ fun NetNegahbanApp(
                     onOpenShare = { navController.navigate(Routes.SHARE_CARDS) },
                     onOpenReport = { navController.navigate(Routes.REPORT) },
                     onOpenPrivacy = { navController.navigate(Routes.PRIVACY) },
+                    onOpenHelp = { navController.navigate(Routes.HELP) },
+                    onOpenAbout = { navController.navigate(Routes.ABOUT) },
                     onReduceMotionChange = onReduceMotionChange,
                     onWeakPhoneModeChange = onWeakPhoneModeChange,
                     weakPhoneActive = weakPhoneActive,
@@ -353,6 +360,15 @@ fun NetNegahbanApp(
                 PrivacyRoute(
                     onBack = { navController.popBackStack() },
                     onOpenExport = { navController.navigate(Routes.EXPORT) },
+                )
+            }
+            composable(Routes.HELP) {
+                HelpRoute(onBack = { navController.popBackStack() })
+            }
+            composable(Routes.ABOUT) {
+                AboutScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenPrivacy = { navController.navigate(Routes.PRIVACY) },
                 )
             }
         }

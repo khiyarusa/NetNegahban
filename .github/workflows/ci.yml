@@ -81,6 +81,8 @@ jobs:
         run: |
           bash scripts/ci/check-version.sh v1.0.0
           bash scripts/ci/check-changelog.sh v1.0.0
+      - name: Check help content completeness and creator credit placement
+        run: bash scripts/ci/check-help.sh
 
   secrets:
     name: Secret scan

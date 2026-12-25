@@ -78,3 +78,5 @@ After each stage that uses this skill, append one dated line under a `## Lessons
 2026-12-24 (stage 29): Added `check-security.sh` (TLS bypass grep, manifest exported-component exact allowlist, backup/cleartext rules, expiry-dated exception JSON), OSV Gradle direct-dependency audit job, and release APK secret scan; exceptions file is empty and any future entry must carry reason + expiry.
 
 2026-12-24 (stage 32): Local crash/ANR files live in app-private filesDir, scrubbed of IP/MAC/email/URL/SSID/password, capped at 5 crash + 3 ANR reports; no Logcat/network upload; safe mode skips guardian scheduling.
+
+2026-12-24 (stage 33): Help content is bundled in res/raw JSON (offline, no WebView, no network); About credit is the only place containing "Amin · Telegram @mozrd" and is enforced by check-help.sh.

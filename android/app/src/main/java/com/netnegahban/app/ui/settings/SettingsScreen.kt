@@ -71,6 +71,8 @@ fun SettingsScreen(
     onOpenShare: () -> Unit = {},
     onOpenReport: () -> Unit = {},
     onOpenPrivacy: () -> Unit = {},
+    onOpenHelp: () -> Unit = {},
+    onOpenAbout: () -> Unit = {},
     onReduceMotionChange: (Boolean) -> Unit = {},
     onWeakPhoneModeChange: (WeakPhoneMode) -> Unit = {},
     weakPhoneActive: Boolean = false,
@@ -220,7 +222,9 @@ fun SettingsScreen(
                     NnSecondaryButton(text = stringResource(R.string.settings_open_export), onClick = onOpenExport)
                     NnSecondaryButton(text = stringResource(R.string.settings_open_share), onClick = onOpenShare)
                     NnSecondaryButton(text = stringResource(R.string.settings_open_report), onClick = onOpenReport)
+                    NnSecondaryButton(text = stringResource(R.string.settings_open_help), onClick = onOpenHelp)
                     NnSecondaryButton(text = stringResource(R.string.settings_open_privacy), onClick = onOpenPrivacy)
+                    NnSecondaryButton(text = stringResource(R.string.settings_open_about), onClick = onOpenAbout)
                 }
             }
             Text(

@@ -836,4 +836,18 @@
     <string name="safe_mode_title">Safe mode is on</string>
     <string name="safe_mode_body">The app closed several times in a row; so it does not bother you again, background guardian stays off for now and only the home screen runs. You can view the reports and continue.</string>
     <string name="safe_mode_continue">Continue in safe mode</string>
+
+    <string name="home_help">Help</string>
+    <string name="settings_open_help">Help and FAQ</string>
+    <string name="settings_open_about">About the app</string>
+    <string name="help_title">Help</string>
+    <string name="help_search_hint">Search help</string>
+    <string name="help_search_empty_title">Nothing found</string>
+    <string name="help_search_empty_body">Try another word; for example "ping", "plan" or "privacy".</string>
+    <string name="help_related">Related articles</string>
+    <string name="about_title">About</string>
+    <string name="about_licenses_title">Licenses</string>
+    <string name="about_licenses_body">This app uses a Rust core and open-source Android libraries; the full license list is in the repository THIRD_PARTY_NOTICES file. No ads, tracking or automatic crash-reporting library is included.</string>
+    <string name="about_open_privacy">Privacy and erase data</string>
+    <string name="about_credit">Amin · Telegram @mozrd</string>
 </resources>

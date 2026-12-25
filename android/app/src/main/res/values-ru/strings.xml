@@ -836,4 +836,18 @@
     <string name="safe_mode_title">Включён безопасный режим</string>
     <string name="safe_mode_body">Приложение несколько раз подряд закрывалось; чтобы не беспокоить вас снова, фоновый сторож пока выключен и работает только главный экран. Можно посмотреть отчёты и продолжить.</string>
     <string name="safe_mode_continue">Продолжить в безопасном режиме</string>
+
+    <string name="home_help">Помощь</string>
+    <string name="settings_open_help">Помощь и частые вопросы</string>
+    <string name="settings_open_about">О приложении</string>
+    <string name="help_title">Помощь</string>
+    <string name="help_search_hint">Поиск по справке</string>
+    <string name="help_search_empty_title">Ничего не найдено</string>
+    <string name="help_search_empty_body">Попробуйте другое слово: например «пинг», «тариф» или «конфиденциальность».</string>
+    <string name="help_related">Связанные статьи</string>
+    <string name="about_title">О приложении</string>
+    <string name="about_licenses_title">Лицензии</string>
+    <string name="about_licenses_body">Приложение использует ядро на Rust и открытые библиотеки Android; полный список лицензий находится в файле THIRD_PARTY_NOTICES репозитория. Рекламных, следящих и автоматически отправляющих отчёты библиотек нет.</string>
+    <string name="about_open_privacy">Конфиденциальность и удаление данных</string>
+    <string name="about_credit">Amin · Telegram @mozrd</string>
 </resources>

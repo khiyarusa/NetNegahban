@@ -74,3 +74,5 @@ After each stage that uses this skill, append one dated line under a `## Lessons
 2026-12-24 (stage 29): Crafted intents/deep links and malicious import files now have regression tests producing reified null/typed-error states only; no parser/input path throws raw exceptions.
 
 2026-12-24 (stage 32): Crash prompt and safe mode are designed states (view/share/delete/dismiss; safe mode skips guardian scheduling and continue disables guardian); reports are scrubbed locally and never uploaded; ANR watchdog is log-only with an 8 s conservative threshold.
+
+2026-12-24 (stage 33): Help search empty state uses shared NnEmptyState with a printed hint example; malformed/missing deep-link article id falls back to article list instead of blank screen.

@@ -59,3 +59,5 @@ After each stage that uses this skill, append one dated line under a `## Lessons
 2026-12-24 (stage 25): NnChip touch targets raised to 48dp with 2-line wrapped labels; Settings now has Accessibility card (reduce-motion persisted preference, text-size guidance up to 2x, TalkBack tips + system accessibility/display deep links); speed result verdict marked polite live region; contrast test computes AA >=4.5 for all 12 scheme text pairs in light+dark (Amber600 darkened to #B45309, dark error=Rose400 / container #4C0519); 2.0x font screenshots + deuteranopia simulation artifacts reviewed.
 
 2026-12-24 (stage 26): NnLoadingButton exposes disabled semantics while loading and keeps text label; ghost button contrast uses primary token on transparent surface; component states screenshots freeze motion for deterministic review.
+
+2026-12-24 (stage 33): Help articles use numbered list paragraphs with heading semantics, readable bodyLarge text, vertical scroll at 1.3x/2x, and Persian-first normalization for search while labels come from resources.
