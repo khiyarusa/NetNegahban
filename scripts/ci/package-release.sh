@@ -35,10 +35,16 @@ AAB=$(find "$BUNDLE_DIR" -maxdepth 1 -name '*.aab' | head -1)
 [ -n "$AAB" ] || { echo "PACKAGE FAIL: AAB missing in $BUNDLE_DIR" >&2; exit 1; }
 cp "$AAB" "$OUT/netnegahban-${VERSION}.aab"
 
-# Signing state must be truthful: verify a signature block exists in every APK.
+# Signing state must be truthful: verify APK Signature Scheme with apksigner (v2/v3 signatures
+# live in the APK signing block, not META-INF, so unzip cannot detect them).
+APKSIGNER="${APKSIGNER:-$(command -v apksigner || true)}"
+if [ -z "$APKSIGNER" ]; then
+  APKSIGNER=$(find "${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}/build-tools" -name apksigner -type f 2>/dev/null | sort -V | tail -1)
+fi
+[ -n "$APKSIGNER" ] && [ -x "$APKSIGNER" ] || { echo "PACKAGE FAIL: apksigner not found" >&2; exit 1; }
 for apk in "$OUT"/*.apk; do
-  if ! unzip -l "$apk" | grep -qE 'META-INF/[^/]+\.(RSA|DSA|EC)$'; then
-    echo "PACKAGE FAIL: $apk is unsigned (cannot smoke-install or label)" >&2
+  if ! "$APKSIGNER" verify "$apk" >/dev/null 2>&1; then
+    echo "PACKAGE FAIL: $apk failed apksigner verification (unsigned or corrupt)" >&2
     exit 1
   fi
 done
