@@ -49,3 +49,5 @@ After each stage that uses this skill, append one dated line under a `## Lessons
 2026-12-24 (stage 34): Final QA store screenshots are composed to 1080x1920 from real CI software-rendered PNGs with bordered safe padding (Play aspect limit), checked by check-store-assets.sh alongside icon 512x512 and feature graphic 1024x500; demo data stays in test fixtures only.
 
 2026-12-24 (stage 37): Final accessibility audit re-reviewed fa/en light/dark + font 200%/133% + reduced-motion + deuteranopia screenshots; visual review remains mandatory because tests alone missed help heading clipping until screenshot was opened.
+
+2026-12-24 (stage 39): Store screenshots 1080x1920 and final QA screenshots came from real CI artifacts; final handover mentions artifact reviews and points to v2 backlog for pixel-diff golden gate rather than claiming pixel-diff coverage.

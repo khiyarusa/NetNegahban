@@ -64,4 +64,28 @@ Rules:
 
 ## Session status note (honest)
 
-Stages 00-22 are implemented and verified on pushed commits with green CI on the cited SHA (see rows above). Stages 23-39 remain **pending**; no claim of completion or Release 1.0.0 is made. Remaining work starts with stage 23 (export/import, reports and share cards) as specified in `docs/stages/stage-23.md`; all work is committed on `main` with a clean tree and no parked bugs.
+Stages 00–39 are implemented and verified on pushed commits with green CI on the cited SHAs
+(see rows above). Release 1.0.0 is published at
+https://github.com/khiyarusa/NetNegahban/releases/tag/v1.0.0 (tag `v1.0.0` on commit `a0e0754`,
+Release run 51706783574, published assets checksum-verified after download 9/9, published x86_64
+APK installed/launched in smoke, shared-key upgrade smoke run 51709923943 green with data
+preserved and components verified).
+
+Honest status of limits and owner items:
+
+- **Signing:** owner keystore/secrets are not configured, so 1.0.0 is clearly labelled
+  `debug-signed — NOT owner-signed`. Ephemeral CI debug keys differ per runner, so the exact
+  published beta.1 and 1.0.0 APKs cannot upgrade over each other; cross-version data preservation
+  was verified with a shared ephemeral test key, and app-level migration/process-death tests are
+  green. Configuring `KEYSTORE_BASE64`/`KEYSTORE_PASSWORD`/`KEY_ALIAS`/`KEY_PASSWORD` GitHub
+  Secrets (or local signing per docs/08 §7.1) makes future releases owner-signed and upgradeable.
+- **Owner-only non-blocking items:** release keystore + backup, Play/Cafe Bazaar/Myket accounts and
+  submission using `store/` assets, hosted privacy-policy URL, licence decision, R8 mapping archive
+  location, physical weak-device QA (TTID/FPS/battery, Persian TalkBack speech, OEM battery
+  killers).
+- **Honest measurement gaps:** emulator numbers (API 26/30/34 + weak 1536 MB) and release smoke
+  emulator proxies are labelled as emulator proxies, not weak-device truth; no 60fps/1.5s/battery
+  device claim is made. Frame timing/pixel-diff golden gate/weak-mode→guardian wiring are frozen in
+  `docs/v2-backlog.md` (B5/B1 etc.), no v2 work started.
+- **Repo state:** all work is committed on `main` with a clean tree; no parked unfixable bugs.
+  Handover summary for Amin: `docs/handover.md`; maintenance policy: `docs/maintenance.md`.

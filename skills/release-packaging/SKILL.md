@@ -47,3 +47,5 @@ After each stage that uses this skill, append one dated line under a `## Lessons
 2026-12-24 (stage 31): Release workflow verifies tag semver/versionCode formula, changelog fa+en+known limitations, main ancestry and an existing green CI run on the exact commit via API; builds per-ABI/universal APKs + AAB, converts unsigned pace to debug-signed `-PnnDebugSignRelease=true` when owner secrets absent (labelled debug-signed), generates checksums+SBOM, enforces size/secret gates and smoke-installs exact x86_64 asset on API34 emulator.
 
 2026-12-24 (stage 34): Store listings fa/en/ru + data_safety.md derive from docs/05 inventory and manifest snapshot; banned-hype regex in check-store-assets prevents exaggerated claims; store accounts/submission and hosted privacy URL remain owner-only items.
+
+2026-12-24 (stage 39): Ship verification confirmed published v1.0.0 assets/checksums/SBOM/smoke and documented that ephemeral CI debug signing keys block cross-release upgrades between debug-signed assets; shared-test-key upgrade smoke verifies data migration while owner signing secrets remain the production upgrade path.

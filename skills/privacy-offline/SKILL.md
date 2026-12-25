@@ -82,3 +82,5 @@ After each stage that uses this skill, append one dated line under a `## Lessons
 2026-12-24 (stage 33): Help content is bundled in res/raw JSON (offline, no WebView, no network); About credit is the only place containing "Amin · Telegram @mozrd" and is enforced by check-help.sh.
 
 2026-12-24 (stage 36): Backlog re-rejects VPN/booster/tracking/silent-DNS ideas; maintenance policy requires privacy/security/help/store gates on every patch and honest owner-item tracking.
+
+2026-12-24 (stage 39): Final handover and ship verification re-checked privacy inventory/owner items: no tracking/account/cloud added through stages 28-39; crash reports local/user-shared; store data-safety mirrors docs/05; privacy policy URL hosting remains owner item.
