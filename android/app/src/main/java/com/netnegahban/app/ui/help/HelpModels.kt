@@ -74,16 +74,18 @@ object HelpRepository {
 
     /** Forgiving Persian/Arabic search normalization (ي/ك variants, ZWNJ, diacritics). */
     fun normalize(text: String): String {
-        val base = text.lowercase()
-            .replace('ي', 'ی')
-            .replace('ك', 'ک')
-            .replace('ۀ', 'ه')
-            .replace('ة', 'ه')
-            .replace('\u200c', ' ')
-            .replace('\u200d', '')
-            .replace('\u200e', '')
-            .replace('\u200f', '')
-        val noDiacritics = base.replace(Regex("[\\u064B-\\u065F\\u0670]"), "")
+        val cleaned = StringBuilder(text.length)
+        for (ch in text.lowercase()) {
+            when {
+                ch == 'ي' -> cleaned.append('ی')
+                ch == 'ك' -> cleaned.append('ک')
+                ch == 'ۀ' || ch == 'ة' -> cleaned.append('ه')
+                ch.code == 0x200C -> cleaned.append(' ')
+                ch.code in 0x200B..0x200F || ch.code == 0xFEFF -> Unit
+                else -> cleaned.append(ch)
+            }
+        }
+        val noDiacritics = cleaned.toString().replace(Regex("[\\u064B-\\u065F\\u0670]"), "")
         return noDiacritics.replace(Regex("\\s+"), " ").trim()
     }
 
