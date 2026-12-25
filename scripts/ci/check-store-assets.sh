@@ -5,27 +5,29 @@ ROOT="${1:-$(cd "$(dirname "$0")/../.." && pwd)}"
 cd "$ROOT"
 python3 - "$ROOT" <<'PY'
 import re, sys
+import struct
 from pathlib import Path
-from PIL import Image
 root = Path(sys.argv[1])
+def png_size(path):
+    data = path.read_bytes()
+    if data[:8] != b"\x89PNG\r\n\x1a\n":
+        return (0, 0)
+    return struct.unpack(">II", data[16:24])
 store = root / "store"
 fail = lambda m: (print(f"STORE GATE FAIL: {m}", file=sys.stderr), sys.exit(1))
 icon = store / "icon_512.png"
 if not icon.exists(): fail("missing store/icon_512.png")
-with Image.open(icon) as im:
-    if im.format != "PNG" or im.size != (512, 512): fail(f"icon must be 512x512 PNG, got {im.format} {im.size}")
+if png_size(icon) != (512, 512): fail(f"icon must be 512x512 PNG, got {png_size(icon)}")
 fg = store / "feature_graphic_1024x500.png"
 if not fg.exists(): fail("missing store/feature_graphic_1024x500.png")
-with Image.open(fg) as im:
-    if im.format != "PNG" or im.size != (1024, 500): fail(f"feature graphic must be 1024x500 PNG, got {im.format} {im.size}")
+if png_size(fg) != (1024, 500): fail(f"feature graphic must be 1024x500 PNG, got {png_size(fg)}")
 for lang, minimum in (("fa", 6), ("en", 4)):
     d = store / "screenshots" / lang
     shots = sorted(d.glob("*.png")) if d.exists() else []
     if len(shots) < minimum: fail(f"need >= {minimum} {lang} screenshots, found {len(shots)}")
     for s in shots:
-        with Image.open(s) as im:
-            if im.format != "PNG" or im.size != (1080, 1920):
-                fail(f"screenshot {s} must be 1080x1920 PNG, got {im.format} {im.size}")
+        if png_size(s) != (1080, 1920):
+            fail(f"screenshot {s} must be 1080x1920 PNG, got {png_size(s)}")
 # Listings: fa primary + en + ru complete, honest copy (no hype/forbidden claims).
 required = {
     "listing_fa.md": ["## توضیح کوتاه", "## توضیح کامل", "## دسته‌بندی و کلیدواژه‌ها"],
